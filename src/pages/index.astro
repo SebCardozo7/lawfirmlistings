@@ -246,21 +246,25 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
 <Base title="Law Firm Directory: Verified, Not Advertised" description={desc} nav="home">
 
 <!-- HERO -->
+{/*
+  The hero carried three things that made a register look like a software product: drifting
+  gradient blobs, a graph-paper grid, and the word "verification" in a violet-to-mint gradient.
+  All three are gone. The ground was already var(--ground), so what is left is the page's own
+  paper, and the only colour above the fold is on the score inside the card.
+
+  The pill was five gold stars and an average rating, which is the shape of a testimonial
+  widget on a sales page. It now states the size of the register, which is the claim that
+  matters and is also the one thing a reader cannot check anywhere else.
+*/}
 <section class="hm-hero">
-  <div class="hm-aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
-  <div class="hm-grid-lines" aria-hidden="true"></div>
   <div class="container hm-hero-grid">
     <div>
-      {ratingAvg && (
-        <div class="hm-pill">
-          <span class="hm-stars" aria-hidden="true">
-            <Icon name="star" /><Icon name="star" /><Icon name="star" /><Icon name="star" /><Icon name="star" />
-          </span>
-          <span><b>{reviewTotal.toLocaleString('en-US')}</b> client reviews read &middot; <b>{ratingAvg.toFixed(2)}</b> average</span>
-        </div>
-      )}
+      <div class="hm-pill">
+        <span><b>{published.length.toLocaleString('en-US')}</b> firms read in full &middot;
+          <b>{certified.length}</b> clear certification &middot; read again every month</span>
+      </div>
 
-      <h1>The law firm directory built on <span class="grad-text">verification</span>, not advertising.</h1>
+      <h1>Every firm here was read. None of them paid to be.</h1>
 
       <p class="hm-lede"><b>No firm can buy a place here.</b> Not the top spot, not a point, not a
         badge. All <b>{published.length.toLocaleString('en-US')}</b> of them are read from their
@@ -288,9 +292,6 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
 
     {top && (
       <div class="hm-art">
-        <div class="hm-orbit" aria-hidden="true"></div>
-        <div class="hm-orbit hm-orbit--in" aria-hidden="true"></div>
-
         <div class="hm-chip hm-chip--l"><span class="hm-tick"><Icon name="check" /></span>Licence active</div>
         <div class="hm-chip hm-chip--r"><span class="hm-live" aria-hidden="true"></span>Re-measured monthly</div>
 
@@ -351,7 +352,6 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
 
 <!-- THE RECORD -->
 <section class="hm-record">
-  <div class="hm-aurora hm-aurora--low" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="container">
     <h2>The record behind the rankings</h2>
     <div class="hm-stats">
