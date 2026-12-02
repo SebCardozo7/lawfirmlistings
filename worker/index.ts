@@ -233,12 +233,19 @@ async function submit(request: Request, env: Env): Promise<Response> {
  */
 const CANONICAL_HOST = 'lawfirmlistings.com';
 
-function canonicalRedirect(url: URL): Response | null {
+function canonicalRedirect(url: URL, method: string): Response | null {
   if (url.hostname !== `www.${CANONICAL_HOST}`) return null;
   const to = new URL(url.toString());
   to.hostname = CANONICAL_HOST;
-  // 301 rather than 302: a crawler only drops the old address from its index for a permanent one.
-  return Response.redirect(to.toString(), 301);
+  // 301 for a read, because a crawler only drops the old address from its index for a permanent
+  // one. 308 for anything else, because a 301 is where a form submission goes to die: the fetch
+  // standard tells the browser to change POST to GET and throw the body away on a 301, so the
+  // listing form on the www copy of the page reached /api/list-your-firm as a GET and was told
+  // 405, which the visitor reads as "that did not send". A firm wrote to us by email to say the
+  // form was broken, and it was, for everybody who arrived on the www address. 308 is the same
+  // permanent redirect with the method and the body kept.
+  const permanent = method === 'GET' || method === 'HEAD' ? 301 : 308;
+  return new Response(null, { status: permanent, headers: { Location: to.toString() } });
 }
 
 /**
@@ -326,7 +333,7 @@ function retiredRedirect(url: URL): Response | null {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const redirect = canonicalRedirect(url);
+    const redirect = canonicalRedirect(url, request.method);
     if (redirect) return redirect;
     const retired = retiredRedirect(url);
     if (retired) return retired;
