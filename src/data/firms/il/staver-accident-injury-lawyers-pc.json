@@ -346,7 +346,8 @@
   "digital": {
     "trust_pages": {
       "privacy_policy": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -507,7 +508,7 @@
     "pages_read": 2,
     "bios_published": 0,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 11,
@@ -547,10 +548,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 72,
+    "total": 71,
     "tier": "Certified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -659,9 +660,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 1.5,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · no disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · no disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -724,17 +725,17 @@
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
-      "gap": 6,
+      "gap": 7,
       "floor_met": true,
       "coverage_met": true,
       "path": [
-        "D1 Website trust & experience: +3.5 available",
+        "D1 Website trust & experience: +4.5 available",
         "A5 Accountability: +3 available",
         "E3 Languages & accessibility: +2.5 available"
       ]
     },
     "raw": 49.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.776,
     "gates_unavailable": [
@@ -743,7 +744,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

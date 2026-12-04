@@ -135,7 +135,8 @@
   "results": [],
   "digital": {
     "trust_pages": {
-      "attorney_bios": true
+      "attorney_bios": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": false,
     "psi": {
@@ -284,7 +285,7 @@
     "pages_read": 2,
     "bios_published": 0,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "readable": true,
@@ -297,10 +298,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 34,
+    "total": 33,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -409,9 +410,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -474,17 +475,17 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 31,
+      "gap": 32,
       "floor_met": false,
       "coverage_met": true,
       "path": [
         "B1 Results published: +6 available",
-        "B2 Specificity: +5 available",
-        "D1 Website trust & experience: +5.0 available"
+        "D1 Website trust & experience: +6.0 available",
+        "B2 Specificity: +5 available"
       ]
     },
     "raw": 23.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.421,
     "gates_unavailable": [
@@ -493,7 +494,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

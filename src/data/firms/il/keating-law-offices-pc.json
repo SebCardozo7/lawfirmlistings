@@ -163,7 +163,8 @@
       "disclaimer": true,
       "attorney_bios": true,
       "privacy_policy": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": false,
     "psi": {
@@ -318,27 +319,37 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
+        "name": "American Association for Justice",
+        "source_url": "https://keatinglegal.com/our-attorneys/michael-keating",
+        "quote": "ctive member of the national trial lawyers association, the American Association for Justice (AAJ). He currently serves as a Committee Chair for a litig"
+      },
+      {
         "name": "American Bar Association",
         "source_url": "https://keatinglegal.com/our-attorneys/michael-keating",
         "quote": "State Bar Association, the Chicago Bar Association, and the American Bar Association. Mike represents the firm’s clients in personal injury and"
       },
       {
-        "name": "Indiana Trial Lawyers Association",
+        "name": "Illinois State Bar Association",
         "source_url": "https://keatinglegal.com/our-attorneys/michael-keating",
-        "quote": "ard of Managers for the Illinois Trial Lawyers Association (ITLA). Mike also serves as a Chair of the Legislative Committee"
+        "quote": "cle and motor vehicle accidents. He is also a member of the Illinois State Bar Association, the Chicago Bar Association, and the American Bar Associat"
       },
       {
-        "name": "American Association for Justice",
-        "source_url": "https://keatinglegal.com/our-attorneys/m-catelyn-viggiano",
-        "quote": "Illinois State Bar Association, Chicago Bar Association and American Association for Justice. Catelyn recently received the William J. Harte Amicus Volu"
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://keatinglegal.com/our-attorneys/michael-keating",
+        "quote": "zations. He has been named to the Board of Managers for the Illinois Trial Lawyers Association (ITLA). Mike also serves as a Chair of the Legislative Comm"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://keatinglegal.com/our-attorneys/michael-keating",
+        "quote": "is also a member of the Illinois State Bar Association, the Chicago Bar Association, and the American Bar Association. Mike represents the firm"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Bar Association, Indiana Trial Lawyers Association, American Association for Justice · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of American Association for Justice, American Bar Association, Illinois State Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 6,
     "bios_published": 3,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 57,
@@ -425,10 +436,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 60,
+    "total": 59,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -457,7 +468,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Bar Association, Indiana Trial Lawyers Association, American Association for Justice · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Association for Justice, American Bar Association, Illinois State Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -537,9 +548,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 3.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -602,7 +613,7 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 5,
+      "gap": 6,
       "floor_met": true,
       "coverage_met": true,
       "path": [
@@ -612,7 +623,7 @@
       ]
     },
     "raw": 41.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.789,
     "gates_unavailable": [
@@ -621,7 +632,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

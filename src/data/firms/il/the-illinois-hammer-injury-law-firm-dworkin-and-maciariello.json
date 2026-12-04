@@ -270,7 +270,8 @@
       "disclaimer": true,
       "privacy_policy": true,
       "attorney_bios": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -436,22 +437,32 @@
         "quote": "s’ Compensation Lawyers Association Chicago Bar Association American Bar Association Illinois State Bar Association Kenneth B. Gore began practi"
       },
       {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://illinoishammer.com/attorneys/kenneth-gore",
+        "quote": "ssociation Chicago Bar Association American Bar Association Illinois State Bar Association Kenneth B. Gore began practicing law, focusing on personal"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://illinoishammer.com/attorneys/kenneth-gore",
+        "quote": "ation Memberships Workers’ Compensation Lawyers Association Chicago Bar Association American Bar Association Illinois State Bar Association Ken"
+      },
+      {
         "name": "American Association for Justice",
         "source_url": "https://illinoishammer.com/attorneys/ann-louise-kleper",
         "quote": "emberships Chicago Bar Association Illinois Bar Association American Association for Justice Illinois Trial Lawyers Association Workers’ Compensation La"
       },
       {
-        "name": "Indiana State Bar Association",
-        "source_url": "https://illinoishammer.com/attorneys/yosef-arviv",
-        "quote": "Bar Association Memberships Illinois State Bar Association (ISBA) Chicago Bar Association (CBA) Yosef “Joe” Arviv graduated"
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://illinoishammer.com/attorneys/ann-louise-kleper",
+        "quote": "n Illinois Bar Association American Association for Justice Illinois Trial Lawyers Association Workers’ Compensation Lawyers Association Ann-Louise Kleper"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Bar Association, American Association for Justice, Indiana State Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of American Bar Association, Illinois State Bar Association, Chicago Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 29,
     "bios_published": 26,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 23,
@@ -501,10 +512,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 64,
+    "total": 63,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -533,7 +544,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Bar Association, American Association for Justice, Indiana State Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Bar Association, Illinois State Bar Association, Chicago Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -613,9 +624,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -678,17 +689,17 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 1,
+      "gap": 2,
       "floor_met": true,
       "coverage_met": true,
       "path": [
         "B3 Results disclosure: +4 available",
-        "C2 Rating quality: +3 available",
-        "D1 Website trust & experience: +3.0 available"
+        "D1 Website trust & experience: +4.0 available",
+        "C2 Rating quality: +3 available"
       ]
     },
     "raw": 43.5,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.671,
     "gates_unavailable": [
@@ -697,7 +708,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

@@ -223,13 +223,24 @@
   "accountability": {
     "malpractice_insurance": false,
     "insurance_evidence": null,
-    "bar_associations": [],
-    "pts": 0,
-    "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "bar_associations": [
+      {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://timdeffetlaw.com/about-timothy-deffet/",
+        "quote": "and a member of the Illinois Trial Lawyers Association, the Illinois State Bar Association and is a Federal Trial Bar Member in the Northern and Centr"
+      },
+      {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://timdeffetlaw.com/about-timothy-deffet/",
+        "quote": "Deffet is an Illinois licensed attorney and a member of the Illinois Trial Lawyers Association, the Illinois State Bar Association and is a Federal Trial"
+      }
+    ],
+    "pts": 3,
+    "evidence": "member of Illinois State Bar Association, Illinois Trial Lawyers Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 2,
     "bios_published": 0,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 20,
@@ -276,14 +287,14 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 40,
+    "total": 45,
     "tier": "Listed",
-    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar E (0/15).",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 0,
+        "score": 3,
         "max": 25,
         "subs": [
           {
@@ -305,10 +316,10 @@
           {
             "code": "A5",
             "label": "Accountability",
-            "pts": 0,
+            "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois State Bar Association, Illinois Trial Lawyers Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -449,11 +460,11 @@
         ]
       }
     },
-    "floor_abc": 26,
+    "floor_abc": 28,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 25,
+      "gap": 20,
       "floor_met": true,
       "coverage_met": true,
       "path": [
@@ -462,10 +473,10 @@
         "D1 Website trust & experience: +5.0 available"
       ]
     },
-    "raw": 27.5,
+    "raw": 30.5,
     "assessed": 68,
     "coverage": 1.0,
-    "floor_abc_pct": 0.671,
+    "floor_abc_pct": 0.75,
     "gates_unavailable": [
       "G1",
       "G2",

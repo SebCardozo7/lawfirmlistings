@@ -465,7 +465,8 @@
       "blog": true,
       "disclaimer": true,
       "attorney_bios": true,
-      "privacy_policy": true
+      "privacy_policy": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -620,6 +621,11 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://www.levinperconti.com/about-us/",
+        "quote": "table Women’s Lawyers Women’s Bar Association Service Award Illinois Trial Lawyers Association President’s Award Top 40 Attorneys Under 40 to Watch Super"
+      },
+      {
         "name": "American Association for Justice",
         "source_url": "https://www.levinperconti.com/es/abogados/seth-l-cardeli",
         "quote": "asociación profesional de abogados litigantes del país, la American Association for Justice (AAJ), de la cual es egresado de la Academia de Liderazgo."
@@ -635,9 +641,19 @@
         "quote": "J, 2022-2024 Miembro de la Junta de Gobernadores, 2022-2025 Maryland Association for Justice (MAJ) New York State Trial Lawyers Association (NYSTLA) Ill"
       },
       {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://www.levinperconti.com/es/abogados/seth-l-cardeli",
+        "quote": "ice (MAJ) New York State Trial Lawyers Association (NYSTLA) Illinois State Bar Association (ISBA) National Trial Lawyers (NTL) Miembro del Comité Naci"
+      },
+      {
         "name": "American Bar Association",
         "source_url": "https://www.levinperconti.com/attorneys/brooke-keenan",
         "quote": "oke Keenan Director of Case Intake & Referrals Licensed by: ABA Approved Paralegal 312-332-2872 bkeenan@levinperconti.com G"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.levinperconti.com/es/abogados/jaime-koziol-delaney",
+        "quote": "ist) Membresías profesionales y en asociaciones de abogados Chicago Bar Association Miembro Illinois Bar Association Miembro Women’s Bar Associ"
       },
       {
         "name": "Association of Trial Lawyers of America",
@@ -645,14 +661,9 @@
         "quote": "hyxia: Causes and Prevention) Conferencia de Invierno de la ATLA (ATLA Winter Conference), Nueva Orleans, febrero de 2009. T"
       },
       {
-        "name": "Indiana State Bar Association",
-        "source_url": "https://www.levinperconti.com/es/abogados/aleah-m-severin",
-        "quote": "active memberships with the Illinois State Bar Association (ISBA), the Black Women Lawyer’s Association, and the Chicago Bar"
-      },
-      {
         "name": "Indiana Trial Lawyers Association",
-        "source_url": "https://www.levinperconti.com/es/abogados/margaret-battersby-black",
-        "quote": "bogados Litigantes de Illinois: Premio del Presidente de la ITLA, 2018 Facultad de Derecho Chicago-Kent: Exalumna Joven Dest"
+        "source_url": "https://www.levinperconti.com/es/abogados/michael-f-bonamarte-iv",
+        "quote": "e LULAC de Lake County*, 12 de marzo de 2014, Waukegan, IL. Indiana Trial Lawyers Association 49th Annual Institute, Litigio de hogares de ancianos – Cóm"
       },
       {
         "name": "Lake County Bar Association",
@@ -671,11 +682,11 @@
       }
     ],
     "pts": 3,
-    "evidence": "member of American Association for Justice, New York State Trial Lawyers Association, Maryland Association for Justice and 7 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of Illinois Trial Lawyers Association, American Association for Justice, New York State Trial Lawyers Association and 9 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 63,
     "bios_published": 72,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "readable": true,
@@ -691,7 +702,7 @@
     "total": 57,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar B (0/15).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -720,7 +731,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Association for Justice, New York State Trial Lawyers Association, Maryland Association for Justice and 7 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois Trial Lawyers Association, American Association for Justice, New York State Trial Lawyers Association and 9 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -800,9 +811,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -875,7 +886,7 @@
       ]
     },
     "raw": 39.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.553,
     "gates_unavailable": [
@@ -884,7 +895,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

@@ -132,9 +132,9 @@
     "quotes": [],
     "google": {
       "rating": 5.0,
-      "count_label": "154",
+      "count_label": "157",
       "source": "Google Business Profile via Places API. 2 listings, counts summed and rating weighted by count",
-      "fetched_at": "2026-09-23"
+      "fetched_at": "2026-10-21"
     },
     "sample": [
       {
@@ -184,7 +184,8 @@
     "trust_pages": {
       "blog": true,
       "privacy_policy": true,
-      "disclaimer": true
+      "disclaimer": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "_ahrefs_partial_from_cohort": {
@@ -194,7 +195,7 @@
     },
     "places": {
       "listing_count": 2,
-      "review_count_total": 154,
+      "review_count_total": 157,
       "rating_weighted": 5.0,
       "completeness": {
         "categories": 5,
@@ -207,10 +208,10 @@
           "questions and answers",
           "recent posts"
         ],
-        "note": "Categories, opening hours, photo count and description come from the Places API. The services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way."
+        "note": "Categories, opening hours and photo count come from the Places API. The owner's own description, the services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way. The API does expose Google's editorial summary, which is a different thing: Google writes those about notable places and has written one for no firm in this directory."
       },
       "source": "Google Places API (New) places:searchText",
-      "measured_at": "2026-09-23"
+      "measured_at": "2026-10-21"
     },
     "ahrefs": {
       "dr": 8,
@@ -226,12 +227,12 @@
     },
     "psi": {
       "value": {
-        "performance": 96,
-        "cwv_pass": true
+        "performance": 67,
+        "cwv_pass": false
       },
       "source": "PageSpeed Insights API (mobile, lab only)",
-      "measured_at": "2026-09-22",
-      "note": "LCP 2.1 s / CLS 0.000 / TBT 0 ms"
+      "measured_at": "2026-10-21",
+      "note": "LCP 7.9 s / CLS 0.000 / TBT 222 ms"
     }
   },
   "gates": {
@@ -367,7 +368,7 @@
     "pages_read": 6,
     "bios_published": 4,
     "source": "observed",
-    "checked_at": "2026-09-21"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 23,
@@ -417,10 +418,10 @@
     "checked_at": "2026-09-15"
   },
   "score": {
-    "total": 76,
+    "total": 72,
     "tier": "Certified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -493,7 +494,7 @@
             "pts": 4,
             "max": 5,
             "source": "observed",
-            "evidence": "154 Google reviews · Google Business Profile via Places API. 2 listings, counts summed and rating weighted by count"
+            "evidence": "157 Google reviews · Google Business Profile via Places API. 2 listings, counts summed and rating weighted by count"
           },
           {
             "code": "C2",
@@ -501,7 +502,7 @@
             "pts": 6,
             "max": 6,
             "source": "observed",
-            "evidence": "Google rating 5.0 over 154 reviews → Bayesian 4.93 (prior 4.83 weighted as 100 reviews, from 1501 scored firms) · single platform, Google only"
+            "evidence": "Google rating 5.0 over 157 reviews → Bayesian 4.93 (prior 4.83 weighted as 100 reviews, from 1501 scored firms) · single platform, Google only"
           },
           {
             "code": "C3",
@@ -522,16 +523,16 @@
         ]
       },
       "D": {
-        "score": 11,
+        "score": 9,
         "max": 25,
         "subs": [
           {
             "code": "D1",
             "label": "Website trust & experience",
-            "pts": 4.0,
-            "max": 5.0,
+            "pts": 2.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV pass · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -594,17 +595,17 @@
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
-      "gap": 2,
+      "gap": 6,
       "floor_met": true,
       "coverage_met": true,
       "path": [
+        "D1 Website trust & experience: +4.0 available",
         "E3 Languages & accessibility: +4.0 available",
-        "D2 Search authority: +3 available",
-        "E4 Availability: +2.5 available"
+        "D2 Search authority: +3 available"
       ]
     },
-    "raw": 52.0,
-    "assessed": 68,
+    "raw": 50.0,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.882,
     "gates_unavailable": [
@@ -613,7 +614,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

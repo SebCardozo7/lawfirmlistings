@@ -224,7 +224,7 @@
     "English",
     "Spanish"
   ],
-  "fee_model": "Not stated",
+  "fee_model": "Contingency",
   "free_consultation": true,
   "availability": [],
   "about": [
@@ -308,7 +308,9 @@
       "disclaimer": true,
       "privacy_policy": true,
       "attorney_bios": true,
-      "blog": true
+      "blog": true,
+      "fee_statement": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -463,17 +465,32 @@
         "quote": "ois Jury Verdict Reporter Award for Trial Lawyer Excellence American Association for Justice Illinois Trial Lawyers Association Recognition Education Hi"
       },
       {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://www.gwclaw.com/our-attorneys/michael-d-fisher",
+        "quote": "or Trial Lawyer Excellence American Association for Justice Illinois Trial Lawyers Association Recognition Education History University of California, Dav"
+      },
+      {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://www.gwclaw.com/our-attorneys/louis-a-cairo",
+        "quote": "the State of Illinois, where he is an active member of the Illinois State Bar Association and the Justinian Society of Lawyers. Associations & Member"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.gwclaw.com/our-attorneys/louis-a-cairo",
+        "quote": ". Associations & Memberships Illinois State Bar Association Chicago Bar Association Justinian Society of Lawyers Education History Eastern Illi"
+      },
+      {
         "name": "American Bar Association",
         "source_url": "https://www.gwclaw.com/our-attorneys/cassandra-r-shashaty",
         "quote": "active member of the Illinois State Bar Association and the American Bar Association. In her spare time, Cassandra enjoys traveling, reading, an"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Association for Justice, American Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of American Association for Justice, Illinois Trial Lawyers Association, Illinois State Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 25,
     "bios_published": 23,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 89,
@@ -566,10 +583,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 53,
+    "total": 57,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -598,7 +615,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Association for Justice, American Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Association for Justice, Illinois Trial Lawyers Association, Illinois State Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -671,16 +688,16 @@
         ]
       },
       "D": {
-        "score": 8,
+        "score": 9,
         "max": 25,
         "subs": [
           {
             "code": "D1",
             "label": "Website trust & experience",
-            "pts": 2.0,
-            "max": 5.0,
+            "pts": 3.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -709,16 +726,16 @@
         ]
       },
       "E": {
-        "score": 2,
+        "score": 4,
         "max": 15,
         "subs": [
           {
             "code": "E1",
             "label": "Free consult & fee transparency",
-            "pts": 1,
+            "pts": 3,
             "max": 6,
             "source": "observed",
-            "evidence": "Free consultation · fee model not published · the fee percentage itself is not published"
+            "evidence": "Free consultation · Contingency · the fee percentage itself is not published"
           },
           {
             "code": "E3",
@@ -743,17 +760,17 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 12,
+      "gap": 8,
       "floor_met": true,
       "coverage_met": true,
       "path": [
-        "E1 Free consult & fee transparency: +5 available",
         "E4 Availability: +5 available",
-        "B3 Results disclosure: +4 available"
+        "B3 Results disclosure: +4 available",
+        "D2 Search authority: +4 available"
       ]
     },
-    "raw": 36.0,
-    "assessed": 68,
+    "raw": 39.0,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.671,
     "gates_unavailable": [
@@ -762,7 +779,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

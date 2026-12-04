@@ -143,7 +143,8 @@
       "disclaimer": true,
       "privacy_policy": true,
       "attorney_bios": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -313,17 +314,32 @@
         "quote": "al Lawyers, Fellow American Association for Justice, Member American Bar Association, Member Chicago Bar Association, Member Illinois State Bar"
       },
       {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://conboyinjurylaw.com/team/john-b-kralovec/",
+        "quote": "University Medical Center, Evangelical Health Care Systems, Illinois State Bar Association, Illinois Institute of Technology Kent College of Law, Loyo"
+      },
+      {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://conboyinjurylaw.com/team/john-b-kralovec/",
+        "quote": "s throughout his legal career, including Board of Managers, Illinois Trial Lawyers Association; Chairman, Board of Advocates Committee, Illinois Trial Law"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://conboyinjurylaw.com/team/john-b-kralovec/",
+        "quote": "of Advocates Committee, Illinois Trial Lawyers Association; Chicago Bar Association, Judicial Evaluation Committee; Ad Hoc Advisory Committee t"
+      },
+      {
         "name": "American College of Trial Lawyers",
         "source_url": "https://conboyinjurylaw.com/team/john-b-kralovec/",
         "quote": "or the Northern District of Illinois Trial Bar Associations American College of Trial Lawyers, Fellow American Association for Justice, Member American B"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Association for Justice, American Bar Association, American College of Trial Lawyers · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of American Association for Justice, American Bar Association, Illinois State Bar Association and 3 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 5,
     "bios_published": 2,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 27,
@@ -375,10 +391,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 62,
+    "total": 61,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -407,7 +423,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Association for Justice, American Bar Association, American College of Trial Lawyers · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Association for Justice, American Bar Association, Illinois State Bar Association and 3 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -487,9 +503,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -552,17 +568,17 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 3,
+      "gap": 4,
       "floor_met": true,
       "coverage_met": true,
       "path": [
         "B3 Results disclosure: +4 available",
-        "D2 Search authority: +4 available",
-        "C1 Authentic volume: +3 available"
+        "D1 Website trust & experience: +4.0 available",
+        "D2 Search authority: +4 available"
       ]
     },
     "raw": 42.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.711,
     "gates_unavailable": [
@@ -571,7 +587,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

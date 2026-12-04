@@ -131,10 +131,10 @@
   "reviews": {
     "quotes": [],
     "google": {
-      "rating": 4.6,
-      "count_label": "48",
+      "rating": 4.7,
+      "count_label": "49",
       "source": "Google Business Profile via Places API. 1 listing, counts summed and rating weighted by count",
-      "fetched_at": "2026-09-23"
+      "fetched_at": "2026-10-21"
     },
     "sample": [
       {
@@ -165,7 +165,8 @@
       "disclaimer": true,
       "privacy_policy": true,
       "attorney_bios": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "_ahrefs_partial_from_cohort": {
@@ -175,8 +176,8 @@
     },
     "places": {
       "listing_count": 1,
-      "review_count_total": 48,
-      "rating_weighted": 4.6,
+      "review_count_total": 49,
+      "rating_weighted": 4.7,
       "completeness": {
         "categories": 5,
         "hours_published": true,
@@ -188,10 +189,10 @@
           "questions and answers",
           "recent posts"
         ],
-        "note": "Categories, opening hours, photo count and description come from the Places API. The services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way."
+        "note": "Categories, opening hours and photo count come from the Places API. The owner's own description, the services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way. The API does expose Google's editorial summary, which is a different thing: Google writes those about notable places and has written one for no firm in this directory."
       },
       "source": "Google Places API (New) places:searchText",
-      "measured_at": "2026-09-23"
+      "measured_at": "2026-10-21"
     },
     "ahrefs": {
       "dr": 27,
@@ -207,12 +208,12 @@
     },
     "psi": {
       "value": {
-        "performance": 28,
+        "performance": 53,
         "cwv_pass": false
       },
       "source": "PageSpeed Insights API (mobile, lab only)",
-      "measured_at": "2026-09-22",
-      "note": "LCP 8.0 s / CLS 0.094 / TBT 2321 ms"
+      "measured_at": "2026-10-21",
+      "note": "LCP 19.4 s / CLS 0.000 / TBT 175 ms"
     }
   },
   "gates": {
@@ -342,14 +343,19 @@
         "name": "Indiana Trial Lawyers Association",
         "source_url": "https://www.trinjurylaw.com/our-attorneys/theodoros-perry-w",
         "quote": "oros is a member of the Lake County Bar Association and the Indiana Trial Lawyers Association. Education Valparaiso University School of Law , Valparaiso"
+      },
+      {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://www.trinjurylaw.com/our-attorneys/rooth-barry-d",
+        "quote": "ounty Bar Association Indiana State Bar Association, Fellow Illinois State Bar Association American Bar Association Indiana Trial Lawyers Association"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Bar Association, Indiana State Bar Association, Lake County Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of American Bar Association, Indiana State Bar Association, Lake County Bar Association and 3 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 7,
     "bios_published": 4,
     "source": "observed",
-    "checked_at": "2026-09-21"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 1,
@@ -378,7 +384,7 @@
     "checked_at": "2026-09-15"
   },
   "score": {
-    "total": 53,
+    "total": 52,
     "tier": "Verified",
     "verdict": "3 of 5 eligibility gates passed. 2 could not be answered from the available records (G1, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
     "computed_at": "2026-12-04",
@@ -410,7 +416,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Bar Association, Indiana State Bar Association, Lake County Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Bar Association, Indiana State Bar Association, Lake County Bar Association and 3 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -454,7 +460,7 @@
             "pts": 2,
             "max": 5,
             "source": "observed",
-            "evidence": "48 Google reviews · Google Business Profile via Places API. 1 listing, counts summed and rating weighted by count"
+            "evidence": "49 Google reviews · Google Business Profile via Places API. 1 listing, counts summed and rating weighted by count"
           },
           {
             "code": "C2",
@@ -462,7 +468,7 @@
             "pts": 4,
             "max": 6,
             "source": "observed",
-            "evidence": "Google rating 4.6 over 48 reviews → Bayesian 4.75 (prior 4.83 weighted as 100 reviews, from 1501 scored firms) · single platform, Google only"
+            "evidence": "Google rating 4.7 over 49 reviews → Bayesian 4.79 (prior 4.83 weighted as 100 reviews, from 1501 scored firms) · single platform, Google only"
           },
           {
             "code": "C3",
@@ -490,9 +496,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -555,17 +561,17 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 12,
+      "gap": 13,
       "floor_met": false,
       "coverage_met": true,
       "path": [
         "B1 Results published: +5 available",
         "B3 Results disclosure: +4 available",
-        "E3 Languages & accessibility: +4.0 available"
+        "D1 Website trust & experience: +4.0 available"
       ]
     },
     "raw": 35.9,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.579,
     "gates_unavailable": [
@@ -573,7 +579,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {
