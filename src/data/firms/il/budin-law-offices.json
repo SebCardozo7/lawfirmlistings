@@ -337,10 +337,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 56,
+    "total": 55,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -404,7 +404,7 @@
         ]
       },
       "C": {
-        "score": 17,
+        "score": 16,
         "max": 20,
         "subs": [
           {
@@ -426,10 +426,10 @@
           {
             "code": "C3",
             "label": "Review recency",
-            "pts": 5,
+            "pts": 4,
             "max": 5,
             "source": "places",
-            "evidence": "3 of 5 sampled reviews are from the last 12 months (newest 2026-05-04) · a sample of five per business listing, not every review"
+            "evidence": "2 of 5 sampled reviews are from the last 12 months (newest 2026-05-04) · a sample of five per business listing, not every review"
           },
           {
             "code": "C5",
@@ -510,11 +510,11 @@
         ]
       }
     },
-    "floor_abc": 28,
+    "floor_abc": 26,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 9,
+      "gap": 10,
       "floor_met": true,
       "coverage_met": true,
       "path": [
@@ -523,10 +523,10 @@
         "E3 Languages & accessibility: +4.0 available"
       ]
     },
-    "raw": 38.2,
+    "raw": 37.2,
     "assessed": 68,
     "coverage": 1.0,
-    "floor_abc_pct": 0.724,
+    "floor_abc_pct": 0.697,
     "gates_unavailable": [
       "G1",
       "G2",

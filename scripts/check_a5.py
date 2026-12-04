@@ -139,10 +139,22 @@ ASSOCIATIONS = [
     ("Dallas Trial Lawyers Association", r"dallas trial lawyers association|\bDTLA\b"),
     ("Tarrant County Bar Association", r"tarrant county bar association"),
 
-    # Indiana. "ISBA" is also the Illinois State Bar Association, and either way the firm has
-    # named a real state bar, which is what these three points are for.
-    ("Indiana State Bar Association", r"indiana state bar association|\bISBA\b"),
-    ("Indiana Trial Lawyers Association", r"indiana trial lawyers association|\bITLA\b"),
+    # Illinois. The fifth market by size, opened without one of its bodies on this list, so a
+    # hundred and three firms could name their own state bar and be read as naming nothing.
+    ("Illinois State Bar Association", r"illinois state bar association"),
+    ("Illinois Trial Lawyers Association", r"illinois trial lawyers association"),
+    ("Chicago Bar Association", r"chicago bar association"),
+    ("Cook County Bar Association", r"cook county bar association"),
+
+    # Indiana. The acronyms are gone, and why is worth keeping. ISBA and ITLA belong to Illinois
+    # and to Indiana both; this list claimed them for Indiana alone; and the result was
+    # thirty-two Chicago firms published as members of the Indiana bar. One of those pages reads
+    # "Illinois Trial Lawyers Association (ITLA)" in full, so the page was not ambiguous, our
+    # reading of it was. An acronym two states answer to identifies neither of them, and a firm
+    # that writes the name out is credited by the lines above or below. No Indiana firm loses a
+    # point here: all eight of them write their associations out in full.
+    ("Indiana State Bar Association", r"indiana state bar association"),
+    ("Indiana Trial Lawyers Association", r"indiana trial lawyers association"),
     ("Lake County Bar Association", r"lake county bar association"),
 
     # Two national bodies, for the same reason the compensation ones are here. The American
@@ -248,7 +260,14 @@ def examine(record, verbose=False):
             if not m:
                 continue
             window = text[max(0, m.start() - 60):m.end() + 60]
-            if NOT_AN_ASSOCIATION.search(window):
+            # The bought-badge test reads the matched name, not its neighbours. It used to read
+            # the whole 120-character window, and a credentials row is the one place where that
+            # is wrong: firms print their memberships and their directory badges side by side,
+            # so "Illinois Trial Lawyers Association, opens in a new tab Avvo Rating 10.0" threw
+            # away a real state association because of what the site had placed after it. The
+            # list is of things that are not associations, which is a statement about a name and
+            # not about what sits beside one.
+            if NOT_AN_ASSOCIATION.search(m.group(0)):
                 continue
             associations.append({"name": name,
                                  "source_url": url,
