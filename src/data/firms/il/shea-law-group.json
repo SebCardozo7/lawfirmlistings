@@ -187,7 +187,8 @@
       "disclaimer": true,
       "privacy_policy": true,
       "attorney_bios": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -341,9 +342,19 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
-        "name": "Indiana Trial Lawyers Association",
+        "name": "Illinois State Bar Association",
+        "source_url": "https://www.shealawgroup.com/our-attorneys/",
+        "quote": "d on matters dealing with workers’ compensation law for the Illinois State Bar Association. Read More Proudly Serving the Following Areas Chicago Elgi"
+      },
+      {
+        "name": "Illinois Trial Lawyers Association",
         "source_url": "https://www.shealawgroup.com/our-attorneys/james-h-lawlor-iii",
-        "quote": "UBLICATIONS “Proving the Mild Traumatic Brain Injury Case,” ITLA, February 9, 2002 “The Right to Die in Illinois in the Wake"
+        "quote": "ois Bar Journal and he has lectured to other members of The Illinois Trial Lawyers Association on how to handle accident cases involving traumatic brain i"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.shealawgroup.com/our-attorneys/james-h-lawlor-iii",
+        "quote": "is State Bar Association Illinois Trial Lawyers Association Chicago Bar Association VERDICTS/ SETTLEMENTS Mr. Lawlor has numerous seven-figure"
       },
       {
         "name": "American Bar Association",
@@ -354,19 +365,14 @@
         "name": "Association of Trial Lawyers of America",
         "source_url": "https://www.shealawgroup.com/our-attorneys/joseph-patrick-shea",
         "quote": "hicago Bar Association (CBA) American Bar Association (ABA) Association of Trial Lawyers of America (ATLA) Illinois Trial Lawyers Association (ITLA) Proudly Se"
-      },
-      {
-        "name": "Indiana State Bar Association",
-        "source_url": "https://www.shealawgroup.com/our-attorneys/joseph-patrick-shea",
-        "quote": "RSHIPS/ PROFESSIONAL AFFILIATIONS Illinois Bar Association (ISBA) Chicago Bar Association (CBA) American Bar Association (AB"
       }
     ],
     "pts": 3,
-    "evidence": "member of Indiana Trial Lawyers Association, American Bar Association, Association of Trial Lawyers of America and 1 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of Illinois State Bar Association, Illinois Trial Lawyers Association, Chicago Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 6,
     "bios_published": 3,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 1,
@@ -392,10 +398,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 62,
+    "total": 61,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -424,7 +430,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of Indiana Trial Lawyers Association, American Bar Association, Association of Trial Lawyers of America and 1 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois State Bar Association, Illinois Trial Lawyers Association, Chicago Bar Association and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -504,9 +510,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -569,17 +575,17 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 3,
+      "gap": 4,
       "floor_met": true,
       "coverage_met": true,
       "path": [
         "B1 Results published: +5 available",
         "B3 Results disclosure: +4 available",
-        "D1 Website trust & experience: +3.0 available"
+        "D1 Website trust & experience: +4.0 available"
       ]
     },
     "raw": 42.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.684,
     "gates_unavailable": [
@@ -588,7 +594,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

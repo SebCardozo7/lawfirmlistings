@@ -5,7 +5,7 @@
   "website": "https://mccreadylaw.com/",
   "domain": "mccreadylaw.com",
   "phone": "(773) 207-5229",
-  "status": "verified",
+  "status": "certified",
   "practices": [
     {
       "slug": "personal-injury",
@@ -620,7 +620,8 @@
       "blog": true,
       "fee_statement": true,
       "disclaimer": true,
-      "privacy_policy": true
+      "privacy_policy": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -777,16 +778,22 @@
   "accountability": {
     "malpractice_insurance": true,
     "insurance_evidence": {
-      "quote": "o to trial While our results on bigger cases compare with many firms, we handle cases of all sizes We maintain adequate malpractice insurance, so you are never at risk Convenience We are conveniently l",
+      "quote": "No matter the size of the case, big or small, we work hard to get you the best settlement possible We maintain adequate malpractice insurance, so you are never at risk Convenience With 14 convenient of",
       "source_url": "https://mccreadylaw.com/about-us/"
     },
-    "bar_associations": [],
-    "pts": 3,
-    "evidence": "no bar or trial lawyers' association named on the pages we read · professional liability cover disclosed",
+    "bar_associations": [
+      {
+        "name": "American Association for Justice",
+        "source_url": "https://mccreadylaw.com/meet-our-team/gary-burger",
+        "quote": "an St. Louis, Missouri Association of Trial Lawyers and the American Association for Justice. Avvo Clients’ Choice Award. View Gary’s profile on Avvo he"
+      }
+    ],
+    "pts": 6,
+    "evidence": "member of American Association for Justice · professional liability cover disclosed",
     "pages_read": 10,
     "bios_published": 7,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 11,
@@ -828,14 +835,14 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 63,
-    "tier": "Verified",
-    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "total": 67,
+    "tier": "Certified",
+    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (6/25).",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 3,
+        "score": 6,
         "max": 25,
         "subs": [
           {
@@ -857,10 +864,10 @@
           {
             "code": "A5",
             "label": "Accountability",
-            "pts": 3,
+            "pts": 6,
             "max": 6,
             "source": "observed",
-            "evidence": "no bar or trial lawyers' association named on the pages we read · professional liability cover disclosed"
+            "evidence": "member of American Association for Justice · professional liability cover disclosed"
           }
         ]
       },
@@ -940,9 +947,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 3.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -1001,30 +1008,30 @@
         ]
       }
     },
-    "floor_abc": 28,
+    "floor_abc": 32,
     "next_tier": {
-      "name": "Certified",
-      "needed": 65,
-      "gap": 2,
-      "floor_met": true,
+      "name": "Distinguished",
+      "needed": 78,
+      "gap": 11,
+      "floor_met": false,
       "coverage_met": true,
       "path": [
         "E4 Availability: +5 available",
         "B3 Results disclosure: +4 available",
-        "A5 Accountability: +3 available"
+        "D1 Website trust & experience: +3.0 available"
       ]
     },
-    "raw": 45.0,
-    "assessed": 71,
+    "raw": 48.0,
+    "assessed": 72,
     "coverage": 1.0,
-    "floor_abc_pct": 0.695,
+    "floor_abc_pct": 0.768,
     "gates_unavailable": [
       "G1",
       "G2",
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 71,
+    "assessable": 72,
     "comparable": true
   },
   "logo": {

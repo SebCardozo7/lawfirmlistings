@@ -113,7 +113,8 @@
       "disclaimer": true,
       "privacy_policy": true,
       "attorney_bios": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -261,13 +262,29 @@
   "accountability": {
     "malpractice_insurance": false,
     "insurance_evidence": null,
-    "bar_associations": [],
-    "pts": 0,
-    "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "bar_associations": [
+      {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://www.hofflawyer.com/attorneys/",
+        "quote": "y School of Law in St. Louis in 1989. He is a member of the Illinois State Bar Association, Chicago Bar Association and the Illinois Tr… Read More Vie"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.hofflawyer.com/attorneys/",
+        "quote": "1989. He is a member of the Illinois State Bar Association, Chicago Bar Association and the Illinois Tr… Read More View Stephen's Profile Pract"
+      },
+      {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://www.hofflawyer.com/attorneys/stephen-hoffman",
+        "quote": "nois State Bar Association, Chicago Bar Association and the Illinois Trial Lawyers Association. Further, he previously sat on the Chicago Bar Association"
+      }
+    ],
+    "pts": 3,
+    "evidence": "member of Illinois State Bar Association, Chicago Bar Association, Illinois Trial Lawyers Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 5,
     "bios_published": 2,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 5,
@@ -301,14 +318,14 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 40,
+    "total": 43,
     "tier": "Verified",
-    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 0,
+        "score": 3,
         "max": 25,
         "subs": [
           {
@@ -330,10 +347,10 @@
           {
             "code": "A5",
             "label": "Accountability",
-            "pts": 0,
+            "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois State Bar Association, Chicago Bar Association, Illinois Trial Lawyers Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -413,9 +430,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -474,11 +491,11 @@
         ]
       }
     },
-    "floor_abc": 18,
+    "floor_abc": 21,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 25,
+      "gap": 22,
       "floor_met": false,
       "coverage_met": true,
       "path": [
@@ -487,17 +504,17 @@
         "C3 Review recency: +4 available"
       ]
     },
-    "raw": 27.0,
-    "assessed": 68,
+    "raw": 30.0,
+    "assessed": 69,
     "coverage": 1.0,
-    "floor_abc_pct": 0.474,
+    "floor_abc_pct": 0.553,
     "gates_unavailable": [
       "G1",
       "G2",
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

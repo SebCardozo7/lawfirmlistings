@@ -159,9 +159,7 @@
       "source": "Ahrefs Site Explorer, batch endpoint, subdomains mode, organic figures for the United States",
       "measured_at": "2026-10-19"
     },
-    "trust_pages": {
-      "bar_numbers_on_bios": false
-    }
+    "trust_pages": {}
   },
   "gates": {
     "G1": {
@@ -259,7 +257,7 @@
     "total": 57,
     "tier": "Listed",
     "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -368,9 +366,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 0,
-            "max": 6.0,
+            "max": 5.0,
             "source": "observed",
-            "evidence": "CWV fail · no bar numbers on bios · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -437,13 +435,13 @@
       "floor_met": true,
       "coverage_met": true,
       "path": [
-        "D1 Website trust & experience: +6.0 available",
+        "D1 Website trust & experience: +5.0 available",
         "D2 Search authority: +4 available",
         "A5 Accountability: +3 available"
       ]
     },
     "raw": 39.0,
-    "assessed": 69,
+    "assessed": 68,
     "coverage": 1.0,
     "floor_abc_pct": 0.684,
     "gates_unavailable": [
@@ -453,7 +451,7 @@
       "G1",
       "G2"
     ],
-    "assessable": 69,
+    "assessable": 68,
     "comparable": true
   }
 }

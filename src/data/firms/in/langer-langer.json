@@ -147,7 +147,7 @@
   "languages": [
     "English"
   ],
-  "fee_model": "Contingency, hourly or flat fee depending on the matter",
+  "fee_model": "Contingency",
   "free_consultation": true,
   "availability": [],
   "about": [
@@ -158,9 +158,9 @@
     "quotes": [],
     "google": {
       "rating": 4.6,
-      "count_label": "148",
+      "count_label": "150",
       "source": "Google Business Profile via Places API. 1 listing, counts summed and rating weighted by count",
-      "fetched_at": "2026-09-23"
+      "fetched_at": "2026-10-21"
     },
     "sample": [
       {
@@ -191,17 +191,18 @@
       "attorney_bios": true,
       "privacy_policy": true,
       "disclaimer": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
       "value": {
-        "performance": 48,
+        "performance": 56,
         "cwv_pass": false
       },
       "source": "PageSpeed Insights API (mobile, field + lab)",
-      "measured_at": "2026-09-15",
-      "note": "LCP 15.4 s / CLS 0.000 / TBT 360 ms"
+      "measured_at": "2026-10-21",
+      "note": "LCP 18.3 s / CLS 0.000 / TBT 96 ms"
     },
     "_ahrefs_partial_from_cohort": {
       "domain": "langerandlanger.com",
@@ -210,7 +211,7 @@
     },
     "places": {
       "listing_count": 1,
-      "review_count_total": 148,
+      "review_count_total": 150,
       "rating_weighted": 4.6,
       "completeness": {
         "categories": 5,
@@ -223,10 +224,10 @@
           "questions and answers",
           "recent posts"
         ],
-        "note": "Categories, opening hours, photo count and description come from the Places API. The services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way."
+        "note": "Categories, opening hours and photo count come from the Places API. The owner's own description, the services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way. The API does expose Google's editorial summary, which is a different thing: Google writes those about notable places and has written one for no firm in this directory."
       },
       "source": "Google Places API (New) places:searchText",
-      "measured_at": "2026-09-23"
+      "measured_at": "2026-10-21"
     },
     "ahrefs": {
       "dr": 24,
@@ -355,9 +356,19 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
+        "name": "American Board of Trial Advocates",
+        "source_url": "https://www.langerandlanger.com/about-us/",
+        "quote": "F. Schmoll - Of Counsel National Trial Lawyers: Top 100\" | \"ABOTA Member\" | \"AV Preeminent\" Robert A. Langer - Attorney \"Supe"
+      },
+      {
         "name": "Indiana Trial Lawyers Association",
         "source_url": "https://www.langerandlanger.com/about-us/",
         "quote": "ndiana attorney to be named Trial Lawyer of the Year by the Indiana Trial Lawyers Association twice — in 2004 and 2009. He has served as President of the"
+      },
+      {
+        "name": "American College of Trial Lawyers",
+        "source_url": "https://www.langerandlanger.com/about-us/",
+        "quote": "e (2004 and 2009), serves as the current State Chair of the American College of Trial Lawyers, and has been named among Best Lawyers in America every yea"
       },
       {
         "name": "American Association for Justice",
@@ -375,11 +386,6 @@
         "quote": "ter County Bar Association, Valparaiso Chamber of Commerce, Indiana State Bar Association, Indiana Trial Lawyers Association, Association of Trial La"
       },
       {
-        "name": "American Board of Trial Advocates",
-        "source_url": "https://www.langerandlanger.com/our-attorneys/holly-s-wojcik-rooth",
-        "quote": "wyers Association. She is the honored recipient of the 2025 American Board of Trial Advocates Excellence in Civility and Ethics Award for the Plaintiff’s"
-      },
-      {
         "name": "Lake County Bar Association",
         "source_url": "https://www.langerandlanger.com/our-attorneys/holly-s-wojcik-rooth",
         "quote": "go before entering her law practice. She is a member of the Lake County Bar Association, the Indiana State Bar Association, the Indiana Trial Lawye"
@@ -390,17 +396,27 @@
         "quote": "ional Associations American Association for Justice, Member American Bar Association, Member Indiana Trial Lawyers Association, Member Indiana S"
       },
       {
-        "name": "American College of Trial Lawyers",
-        "source_url": "https://www.langerandlanger.com/our-attorneys/langer-steven-l",
-        "quote": "80 Indiana University B.A. - 1977 Professional Associations American College of Trial Lawyers, Member Bar Admissions Indiana, 1980 Published Works Indian"
+        "name": "Illinois State Bar Association",
+        "source_url": "https://www.langerandlanger.com/our-attorneys/langer-robert-a",
+        "quote": "r Association, Member Porter County Bar Association, Member Illinois State Bar Association, Member Illinois Trial Lawyers Association, Member Academy"
+      },
+      {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://www.langerandlanger.com/our-attorneys/langer-robert-a",
+        "quote": "Association, Member Illinois State Bar Association, Member Illinois Trial Lawyers Association, Member Academy of Trucking Accident Attorneys (ATAA), Memb"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.langerandlanger.com/our-attorneys/bianca-g-gamez",
+        "quote": "Honor Society Bar Admissions Illinois State Bar Association Chicago Bar Association Indiana State Bar Association Hispanic Lawyer Association o"
       }
     ],
     "pts": 3,
-    "evidence": "member of Indiana Trial Lawyers Association, American Association for Justice, Association of Trial Lawyers of America and 5 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of American Board of Trial Advocates, Indiana Trial Lawyers Association, American College of Trial Lawyers and 8 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 13,
     "bios_published": 10,
     "source": "observed",
-    "checked_at": "2026-09-21"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 18,
@@ -446,8 +462,8 @@
   "score": {
     "total": 67,
     "tier": "Certified",
-    "verdict": "3 of 5 eligibility gates passed. 2 could not be answered from the available records (G1, G3) and do not count against the firm. Strongest pillar: B; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "verdict": "3 of 5 eligibility gates passed. 2 could not be answered from the available records (G1, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -476,7 +492,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of Indiana Trial Lawyers Association, American Association for Justice, Association of Trial Lawyers of America and 5 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Board of Trial Advocates, Indiana Trial Lawyers Association, American College of Trial Lawyers and 8 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -511,16 +527,16 @@
         ]
       },
       "C": {
-        "score": 16,
+        "score": 17,
         "max": 20,
         "subs": [
           {
             "code": "C1",
             "label": "Authentic volume",
-            "pts": 3,
+            "pts": 4,
             "max": 5,
             "source": "observed",
-            "evidence": "148 Google reviews · Google Business Profile via Places API. 1 listing, counts summed and rating weighted by count"
+            "evidence": "150 Google reviews · Google Business Profile via Places API. 1 listing, counts summed and rating weighted by count"
           },
           {
             "code": "C2",
@@ -528,7 +544,7 @@
             "pts": 4,
             "max": 6,
             "source": "observed",
-            "evidence": "Google rating 4.6 over 148 reviews → Bayesian 4.69 (prior 4.83 weighted as 100 reviews, from 1501 scored firms) · single platform, Google only"
+            "evidence": "Google rating 4.6 over 150 reviews → Bayesian 4.69 (prior 4.83 weighted as 100 reviews, from 1501 scored firms) · single platform, Google only"
           },
           {
             "code": "C3",
@@ -556,9 +572,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -617,7 +633,7 @@
         ]
       }
     },
-    "floor_abc": 30,
+    "floor_abc": 32,
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
@@ -626,20 +642,20 @@
       "coverage_met": true,
       "path": [
         "E4 Availability: +5 available",
-        "E3 Languages & accessibility: +4.0 available",
-        "D1 Website trust & experience: +3.0 available"
+        "D1 Website trust & experience: +4.0 available",
+        "E3 Languages & accessibility: +4.0 available"
       ]
     },
-    "raw": 45.5,
-    "assessed": 68,
+    "raw": 46.5,
+    "assessed": 69,
     "coverage": 1.0,
-    "floor_abc_pct": 0.803,
+    "floor_abc_pct": 0.829,
     "gates_unavailable": [
       "G1",
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

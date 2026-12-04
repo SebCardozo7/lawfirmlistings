@@ -125,8 +125,7 @@
     "trust_pages": {
       "disclaimer": true,
       "privacy_policy": true,
-      "attorney_bios": true,
-      "bar_numbers_on_bios": false
+      "attorney_bios": true
     }
   },
   "gates": {
@@ -235,7 +234,7 @@
     "total": 25,
     "tier": "Listed",
     "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -344,9 +343,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 1.0,
-            "max": 6.0,
+            "max": 5.0,
             "source": "observed",
-            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · no fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · no fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -419,7 +418,7 @@
       ]
     },
     "raw": 17.1,
-    "assessed": 69,
+    "assessed": 68,
     "coverage": 1.0,
     "floor_abc_pct": 0.263,
     "gates_unavailable": [
@@ -429,7 +428,7 @@
     "gates_unresolvable": [
       "G3"
     ],
-    "assessable": 69,
+    "assessable": 68,
     "comparable": true
   },
   "logo": {

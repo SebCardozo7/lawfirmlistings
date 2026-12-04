@@ -239,13 +239,19 @@
   "accountability": {
     "malpractice_insurance": false,
     "insurance_evidence": null,
-    "bar_associations": [],
-    "pts": 0,
-    "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "bar_associations": [
+      {
+        "name": "Illinois State Bar Association",
+        "source_url": "https://illinoisinjuryfirm.com/about",
+        "quote": "onal injury accident. Attorney Rex Huner is a member of the Illinois State Bar Association and is licensed to practice in all Illinois state and feder"
+      }
+    ],
+    "pts": 3,
+    "evidence": "member of Illinois State Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 2,
     "bios_published": 0,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "readable": true,
@@ -258,14 +264,14 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 24,
+    "total": 28,
     "tier": "Verified",
-    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar B (0/15).",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 0,
+        "score": 3,
         "max": 25,
         "subs": [
           {
@@ -287,10 +293,10 @@
           {
             "code": "A5",
             "label": "Accountability",
-            "pts": 0,
+            "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois State Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -431,11 +437,11 @@
         ]
       }
     },
-    "floor_abc": 11,
+    "floor_abc": 14,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 41,
+      "gap": 37,
       "floor_met": false,
       "coverage_met": true,
       "path": [
@@ -444,10 +450,10 @@
         "B2 Specificity: +5 available"
       ]
     },
-    "raw": 16.1,
+    "raw": 19.1,
     "assessed": 68,
     "coverage": 1.0,
-    "floor_abc_pct": 0.289,
+    "floor_abc_pct": 0.368,
     "gates_unavailable": [
       "G1",
       "G2",

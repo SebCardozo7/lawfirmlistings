@@ -156,9 +156,7 @@
       "source": "Ahrefs Site Explorer, batch endpoint, subdomains mode, organic figures for the United States",
       "measured_at": "2026-09-26"
     },
-    "trust_pages": {
-      "bar_numbers_on_bios": false
-    }
+    "trust_pages": {}
   },
   "gates": {
     "G1": {
@@ -270,7 +268,7 @@
     "total": 38,
     "tier": "Listed",
     "verdict": "1 eligibility gate(s) still to be checked. 2 could not be answered from the available records (G1, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -379,9 +377,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 0,
-            "max": 6.0,
+            "max": 5.0,
             "source": "observed",
-            "evidence": "CWV fail · no bar numbers on bios · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -449,12 +447,12 @@
       "coverage_met": true,
       "path": [
         "B1 Results published: +6 available",
-        "D1 Website trust & experience: +6.0 available",
-        "B2 Specificity: +5 available"
+        "B2 Specificity: +5 available",
+        "D1 Website trust & experience: +5.0 available"
       ]
     },
     "raw": 26.0,
-    "assessed": 69,
+    "assessed": 68,
     "coverage": 1.0,
     "floor_abc_pct": 0.526,
     "gates_unavailable": [
@@ -462,7 +460,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 69,
+    "assessable": 68,
     "comparable": true
   },
   "logo": {

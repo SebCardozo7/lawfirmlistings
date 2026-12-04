@@ -108,7 +108,8 @@
   "results": [],
   "digital": {
     "trust_pages": {
-      "attorney_bios": true
+      "attorney_bios": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -248,13 +249,24 @@
   "accountability": {
     "malpractice_insurance": false,
     "insurance_evidence": null,
-    "bar_associations": [],
-    "pts": 0,
-    "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "bar_associations": [
+      {
+        "name": "Illinois State Bar Association",
+        "source_url": "http://www.slwlawoffice.com/attorney/stephon-l-wilson",
+        "quote": "iations Cook County Bar Association, Member, 2010 - Present Illinois State Bar Association, Member, 2010 - Present Criminal Defense Expungement Hearin"
+      },
+      {
+        "name": "Cook County Bar Association",
+        "source_url": "http://www.slwlawoffice.com/attorney/stephon-l-wilson",
+        "quote": "ice of Loren Middleton, Associate, 2008 - 2011 Associations Cook County Bar Association, Member, 2010 - Present Illinois State Bar Association, Mem"
+      }
+    ],
+    "pts": 3,
+    "evidence": "member of Illinois State Bar Association, Cook County Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 4,
     "bios_published": 2,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "readable": true,
@@ -267,14 +279,14 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 22,
+    "total": 26,
     "tier": "Listed",
-    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar B (0/15).",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 0,
+        "score": 3,
         "max": 25,
         "subs": [
           {
@@ -296,10 +308,10 @@
           {
             "code": "A5",
             "label": "Accountability",
-            "pts": 0,
+            "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois State Bar Association, Cook County Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -379,9 +391,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · no privacy policy · no disclaimer · no fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -440,30 +452,30 @@
         ]
       }
     },
-    "floor_abc": 13,
+    "floor_abc": 16,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 43,
+      "gap": 39,
       "floor_met": false,
       "coverage_met": true,
       "path": [
         "D2 Search authority: +8 available",
         "B1 Results published: +6 available",
-        "B2 Specificity: +5 available"
+        "D1 Website trust & experience: +6.0 available"
       ]
     },
-    "raw": 15.2,
-    "assessed": 68,
+    "raw": 18.2,
+    "assessed": 69,
     "coverage": 1.0,
-    "floor_abc_pct": 0.342,
+    "floor_abc_pct": 0.421,
     "gates_unavailable": [
       "G1",
       "G2",
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

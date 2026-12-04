@@ -594,7 +594,8 @@
       "disclaimer": true,
       "attorney_bios": true,
       "privacy_policy": true,
-      "blog": true
+      "blog": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -758,21 +759,31 @@
     "bar_associations": [
       {
         "name": "American Bar Association",
-        "source_url": "https://zayedlawoffices.com/about-us/attorneys/adam-j-zayed",
-        "quote": "sociations & Honors Professional Associations & Leadership: American Bar Association – Board of Fellows (2018–Present) Illinois Trial Lawyers As"
+        "source_url": "https://zayedlawoffices.com/about-us/attorneys/jeremy-d-lee",
+        "quote": "active member of the Illinois State Bar Association , Asian American Bar Association , and the Illinois Trial Lawyers Association . Over the cou"
       },
       {
-        "name": "American Association for Justice",
-        "source_url": "https://zayedlawoffices.com/about-us/attorneys/brian-g-white",
-        "quote": "ociation , the Illinois Trial Lawyers Association , and the American Association for Justice . Chicago, IL Law Office Location and Hours Zayed Law Offic"
+        "name": "Illinois State Bar Association",
+        "source_url": "https://zayedlawoffices.com/about-us/attorneys/jeremy-d-lee",
+        "quote": "Star for more than a decade. He is an active member of the Illinois State Bar Association , Asian American Bar Association , and the Illinois Trial L"
+      },
+      {
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://zayedlawoffices.com/about-us/attorneys/jeremy-d-lee",
+        "quote": "Bar Association , Asian American Bar Association , and the Illinois Trial Lawyers Association . Over the course of his career, Mr. Lee has represented hu"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://zayedlawoffices.com/about-us/attorneys/adam-j-zayed",
+        "quote": "ard of Advocates (2017–2019) Illinois State Bar Association Chicago Bar Association DuPage County Bar Association Will County Bar Association N"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Bar Association, American Association for Justice · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
-    "pages_read": 14,
-    "bios_published": 11,
+    "evidence": "member of American Bar Association, Illinois State Bar Association, Illinois Trial Lawyers Association and 1 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "pages_read": 13,
+    "bios_published": 10,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "readable": true,
@@ -785,7 +796,7 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 61,
+    "total": 60,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar B (0/15).",
     "computed_at": "2026-12-04",
@@ -817,7 +828,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Bar Association, American Association for Justice · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of American Bar Association, Illinois State Bar Association, Illinois Trial Lawyers Association and 1 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -897,9 +908,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -962,7 +973,7 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 4,
+      "gap": 5,
       "floor_met": false,
       "coverage_met": true,
       "path": [
@@ -972,7 +983,7 @@
       ]
     },
     "raw": 41.5,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.579,
     "gates_unavailable": [
@@ -981,7 +992,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

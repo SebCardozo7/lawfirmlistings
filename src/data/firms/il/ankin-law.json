@@ -304,7 +304,8 @@
       "attorney_bios": true,
       "privacy_policy": true,
       "blog": true,
-      "disclaimer": true
+      "disclaimer": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -462,24 +463,29 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
-        "name": "American Bar Association",
-        "source_url": "https://ankinlaw.com/attorneys/raquel-gross",
-        "quote": "ago Magazine in February of 2022. Raquel is a member of the American Bar Association, Illinois Trial Lawyers Association, and the Illinois State"
+        "name": "Illinois State Bar Association",
+        "source_url": "https://ankinlaw.com/attorneys/",
+        "quote": "ommunities. Participation in law school panel lectures, the Illinois State Bar Association, the Chicago Bar Association, and the Illinois Trial Lawyer"
       },
       {
-        "name": "Indiana State Bar Association",
-        "source_url": "https://ankinlaw.com/attorneys/phil-risley",
-        "quote": "issions: Illinois and Federal Court Memberships and Awards: ISBA Volunteering: Greater Chicago Food Deposit and Coaching You"
+        "name": "Illinois Trial Lawyers Association",
+        "source_url": "https://ankinlaw.com/attorneys/",
+        "quote": "State Bar Association, the Chicago Bar Association, and the Illinois Trial Lawyers Association keeps our lawyers focused on continuously helping the commu"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://ankinlaw.com/attorneys/",
+        "quote": "ool panel lectures, the Illinois State Bar Association, the Chicago Bar Association, and the Illinois Trial Lawyers Association keeps our lawye"
       },
       {
         "name": "American Association for Justice",
-        "source_url": "https://ankinlaw.com/attorneys/john-powers",
-        "quote": "on 2024 highlights. Read here . Associations & Affiliations American Association for Justice Chicago Bar Association Illinois State Bar Association Illi"
+        "source_url": "https://ankinlaw.com/attorneys/howard-ankin",
+        "quote": "he-knee leg amputation. Achievements, Awards & Recognitions American Association for Justice (AAJ), Richard D. Haley Distinguished Service Award, 2023 D"
       },
       {
-        "name": "Indiana Trial Lawyers Association",
-        "source_url": "https://ankinlaw.com/attorneys/jeffrey-alan-schulkin",
-        "quote": ". He is a member of the Illinois Trial Lawyers Association (ITLA), Chicago Bar Association (CBA), American Association for J"
+        "name": "American Bar Association",
+        "source_url": "https://ankinlaw.com/attorneys/howard-ankin",
+        "quote": "is Trial Lawyers Association Illinois State Bar Association American Bar Association Chicago Bar Association Work Injury Lawyers Association Wor"
       },
       {
         "name": "Workers' Injury Law & Advocacy Group",
@@ -488,11 +494,11 @@
       }
     ],
     "pts": 3,
-    "evidence": "member of American Bar Association, Indiana State Bar Association, American Association for Justice and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
-    "pages_read": 26,
+    "evidence": "member of Illinois State Bar Association, Illinois Trial Lawyers Association, Chicago Bar Association and 3 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "pages_read": 25,
     "bios_published": 23,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 10,
@@ -536,10 +542,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 70,
+    "total": 69,
     "tier": "Certified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -568,7 +574,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Bar Association, Indiana State Bar Association, American Association for Justice and 2 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois State Bar Association, Illinois Trial Lawyers Association, Chicago Bar Association and 3 more · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -648,9 +654,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -713,17 +719,17 @@
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
-      "gap": 8,
+      "gap": 9,
       "floor_met": true,
       "coverage_met": true,
       "path": [
         "B3 Results disclosure: +4 available",
-        "D1 Website trust & experience: +3.0 available",
+        "D1 Website trust & experience: +4.0 available",
         "E1 Free consult & fee transparency: +3 available"
       ]
     },
     "raw": 47.5,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.776,
     "gates_unavailable": [
@@ -732,7 +738,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {
