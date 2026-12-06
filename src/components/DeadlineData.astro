@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import { buildEngine, CLAIMS } from '../lib/deadline';
+
+/**
+ * The payload the three comparison builds share: the merged deadline engine and the part of the
+ * attorney roll a register lookup can actually answer for. It renders as inert JSON and pulls in
+ * /deadline-engine.js, so a page that wants the tool writes one tag and then concerns itself
+ * only with how it looks.
+ *
+ * The roll holds only attorneys carrying a registration number read off a state roll, because
+ * those are the only ones the register can answer for. Every field is already on that firm's own
+ * published profile: this is a second way into the same record, not a new disclosure. In
+ * production it is a lookup rather than 1,772 rows shipped to a browser.
+ */
+const engine = buildEngine();
+
+const published = await getCollection('firms', f =>
+  f.data.status !== 'sample' && f.data.status !== 'not_eligible');
+
+const roll = published.flatMap(f =>
+  (f.data.attorneys ?? [])
+    .filter((a: any) => a.bar_number && a.registry_status)
+    .map((a: any) => ({
+      n: a.name as string,
+      b: a.bar_number as string,
+      y: a.admitted_year ?? null,
+      s: a.registry_status as string,
+      f: f.data.name as string,
+      u: `/firms/${f.data.slug}/`,
+      t: a.bar_state ?? 'NY',
+    })));
+---
+<script type="application/json" id="engine-data" set:html={JSON.stringify({ engine, roll, claims: CLAIMS })} />
+<script src="/deadline-engine.js" defer is:inline></script>
