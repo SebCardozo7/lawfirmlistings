@@ -151,8 +151,7 @@
   "fee_model": "Contingency",
   "free_consultation": true,
   "availability": [
-    "24/7 intake line",
-    "Hospital & home visits"
+    "24/7 intake line"
   ],
   "about": [
     "Briskman Briskman & Greenberg Personal Injury & Car Accident Lawyers works from West Randolph Street in Chicago, with offices in Joliet and Northfield, and names seven attorneys.",
@@ -232,10 +231,11 @@
   "results": [],
   "digital": {
     "trust_pages": {
+      "disclaimer": true,
       "attorney_bios": true,
       "blog": true,
-      "disclaimer": true,
-      "privacy_policy": true
+      "privacy_policy": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -404,17 +404,22 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.briskmanandbriskman.com/our-attorneys/robert-i-briskman",
+        "quote": "ence Recognition Professional Associations and Memberships: Chicago Bar Association, 1968 – Present Illinois Bar Association, 1968 – Present Fr"
+      },
+      {
         "name": "American Bar Association",
         "source_url": "https://www.briskmanandbriskman.com/our-attorneys/susan-e-fransen",
         "quote": "essional Associations and Memberships: WCLA, 2003 – Present ABA, 1992 – Present Practice Areas Personal Injury Workplace In"
       }
     ],
     "pts": 3,
-    "evidence": "member of American Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
-    "pages_read": 10,
+    "evidence": "member of Chicago Bar Association, American Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "pages_read": 17,
     "bios_published": 14,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "readable": true,
@@ -427,10 +432,10 @@
     "checked_at": "2026-09-26"
   },
   "score": {
-    "total": 58,
+    "total": 54,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar B (0/15).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -459,7 +464,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of American Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Chicago Bar Association, American Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -539,9 +544,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -570,7 +575,7 @@
         ]
       },
       "E": {
-        "score": 10,
+        "score": 7,
         "max": 15,
         "subs": [
           {
@@ -592,10 +597,10 @@
           {
             "code": "E4",
             "label": "Availability",
-            "pts": 5.0,
+            "pts": 2.5,
             "max": 5,
             "source": "observed",
-            "evidence": "24/7 intake line · Hospital & home visits"
+            "evidence": "24/7 intake line"
           }
         ]
       }
@@ -604,7 +609,7 @@
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 7,
+      "gap": 11,
       "floor_met": false,
       "coverage_met": true,
       "path": [
@@ -613,8 +618,8 @@
         "B3 Results disclosure: +4 available"
       ]
     },
-    "raw": 39.5,
-    "assessed": 68,
+    "raw": 37.0,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.526,
     "gates_unavailable": [
@@ -623,7 +628,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {

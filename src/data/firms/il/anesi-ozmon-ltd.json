@@ -229,7 +229,8 @@
       "attorney_bios": true,
       "blog": true,
       "disclaimer": true,
-      "privacy_policy": true
+      "privacy_policy": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -380,17 +381,22 @@
     "insurance_evidence": null,
     "bar_associations": [
       {
-        "name": "Indiana Trial Lawyers Association",
+        "name": "Illinois Trial Lawyers Association",
         "source_url": "https://www.anesilaw.com/about/",
-        "quote": "past presidents of the Illinois Trial Lawyers Association (ITLA) and members whose work has been recognized at the highest"
+        "quote": "ed leadership: Our attorneys include past presidents of the Illinois Trial Lawyers Association (ITLA) and members whose work has been recognized at the hi"
+      },
+      {
+        "name": "Chicago Bar Association",
+        "source_url": "https://www.anesilaw.com/about/",
+        "quote": "he Workers’ Compensation Lawyers Association (WCLA) and the Chicago Bar Association (CBA). Specialized expert network: For construction neglige"
       }
     ],
     "pts": 3,
-    "evidence": "member of Indiana Trial Lawyers Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
+    "evidence": "member of Illinois Trial Lawyers Association, Chicago Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
     "pages_read": 3,
     "bios_published": 0,
     "source": "observed",
-    "checked_at": "2026-09-26"
+    "checked_at": "2026-12-04"
   },
   "results_published": {
     "count": 3,
@@ -420,7 +426,7 @@
     "total": 51,
     "tier": "Verified",
     "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar E (1/15).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-04",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -449,7 +455,7 @@
             "pts": 3,
             "max": 3,
             "source": "observed",
-            "evidence": "member of Indiana Trial Lawyers Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
+            "evidence": "member of Illinois Trial Lawyers Association, Chicago Bar Association · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them"
           }
         ]
       },
@@ -529,9 +535,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -604,7 +610,7 @@
       ]
     },
     "raw": 35.0,
-    "assessed": 68,
+    "assessed": 69,
     "coverage": 1.0,
     "floor_abc_pct": 0.684,
     "gates_unavailable": [
@@ -613,7 +619,7 @@
       "G3"
     ],
     "gates_unresolvable": [],
-    "assessable": 68,
+    "assessable": 69,
     "comparable": true
   },
   "logo": {
