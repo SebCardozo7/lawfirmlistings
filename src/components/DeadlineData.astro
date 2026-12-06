@@ -28,7 +28,9 @@ const roll = published.flatMap(f =>
       s: a.registry_status as string,
       f: f.data.name as string,
       u: `/firms/${f.data.slug}/`,
-      t: a.bar_state ?? 'NY',
+      /* The firm's own market, not a hardcoded NY. The same default sat in
+         promote_measurements and published Californian lawyers as admitted in New York. */
+      t: a.bar_state ?? f.data.market.state,
     })));
 ---
 <script type="application/json" id="engine-data" set:html={JSON.stringify({ engine, roll, claims: CLAIMS })} />
