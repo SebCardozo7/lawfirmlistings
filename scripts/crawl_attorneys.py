@@ -726,6 +726,10 @@ def bios_without_index(html, origin):
     segment that reads as a person. One such link is a coincidence, so two are required before
     the group counts, and the pages themselves are still fetched and still named from their own
     heading.
+
+    Except at a firm with one lawyer, which can never leave a sibling. There the single link is
+    read too, but only once the ordinary pools are empty and only under a section named exactly
+    as a roster is named. See the comment on that branch below.
     """
     groups = {}
     for m in re.finditer(r'href=["\']([^"\'#\s]+)["\']', html, re.I):
@@ -750,8 +754,6 @@ def bios_without_index(html, origin):
     # firm, and that section is called one of a short list of things. Anything else is a topic.
     candidates = [(parent, sorted(set(urls))) for parent, urls in groups.items()
                   if parent and len(set(urls)) >= 2]
-    if not candidates:
-        return []
 
     def section(parent):
         return [x for x in parent.split("/") if x][-1].lower().strip("/")
@@ -764,6 +766,22 @@ def bios_without_index(html, origin):
     exact = [(p, u) for p, u in candidates if section(p) in ROSTER_SECTIONS]
     plural = [(p, u) for p, u in candidates if ROSTER_PLURAL.search(section(p))]
     pool = exact or plural
+
+    # The sibling test cannot be satisfied by a firm with one lawyer, and it was never meant to
+    # exclude them: "one such link is a coincidence" is a statement about a link under any old
+    # parent, not about a link under /our-team/. A solo practice that publishes its one bio at
+    # /about-us/jane-doe/ leaves no sibling, so the firm came back naming nobody, its profile
+    # said "no roster published", and gate G5 said no attorney is named on a site that names one.
+    #
+    # So a group of one is read, but only after the ordinary pools have come back empty, and only
+    # under a section whose name is exactly a roster's. Running it last is what keeps it additive:
+    # a stray single bio under /about/ can no longer outrank the ten real ones kdlm.com publishes
+    # under a plural section, because this never runs when that pool exists. The page is still
+    # fetched and the person still has to survive the heading test, which is what rejects a town
+    # or a practice page that happens to sit in the right section.
+    if not pool:
+        pool = [(parent, sorted(set(urls))) for parent, urls in groups.items()
+                if parent and len(set(urls)) == 1 and section(parent) in ROSTER_SECTIONS]
     if not pool:
         return []
     return max(pool, key=lambda pair: len(pair[1]))[1]
