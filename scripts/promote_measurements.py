@@ -147,7 +147,20 @@ def promote_attorneys(rec: dict, firm: dict) -> list[str]:
         elif person.get("role"):
             keep["role"] = person["role"]
         keep["role_source"] = source
-        keep.setdefault("bar_state", "NY")
+        # No bar_state is set here, and the line that used to do it read
+        # `keep.setdefault("bar_state", "NY")`. It ran for every attorney promoted in every
+        # market, so 7,561 lawyers across 742 firms in Florida, Texas, Illinois, Arizona,
+        # Georgia, California, Pennsylvania, Nevada and Maryland were recorded as admitted in
+        # New York. 199 of them had a bar number as well, which is the condition the profile
+        # page renders the sentence on, so 44 firms published "Admitted in NY" under the name
+        # of a real Californian or Floridian lawyer. One of them had been matched against the
+        # California bar, with apps.calbar.ca.gov in the same record.
+        #
+        # Only a register that matched somebody may say where they are admitted:
+        # check_ny_registry writes NY when the New York register matched, and the California
+        # repair reads calbar. Absent that, the key stays off and the profile page falls back
+        # to the firm's own market, which is an inference it makes in the open rather than a
+        # fact we invented.
         if person.get("source_url"):
             keep["source_url"] = person["source_url"]
         merged.append(keep)
