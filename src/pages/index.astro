@@ -1,234 +1,175 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import CoverArt from '../components/CoverArt.astro';
-import { PRACTICE_SLUGS, hasPractice } from '../data/practices';
+import DeadlineData from '../components/DeadlineData.astro';
+import { rankFirms } from '../lib/ranking';
 import { publishedGuides } from '../data/guides';
-import { BADGE_YEAR } from '../lib/badge';
+import { PRACTICES, PRACTICE_SLUGS, hasPractice } from '../data/practices';
+import { buildEngine, CLAIMS, TILE, TILE_COLS, TILE_ROWS, inYears, editionLabel } from '../lib/deadline';
 
 /**
- * The home page, rebuilt 2026-11-11.
+ * The home page again, in the directory's own colours this time.
  *
- * What it was: a hero claiming we check "verified client outcomes", a grid of situations, a
- * list of cities, nine certified firms, three guides and a For-firms box that never named the
- * product. Sixty-one internal links out of 1,635 published URLs, which made the page that
- * receives every external link the worst connected one on the site. Search Console says the
- * city-by-practice lists carry thousands of impressions at position 57 to 79 and no clicks,
- * and the only clicks the site has ever had are brand queries landing on firm profiles. The
- * thing that moves page six to page one is authority, and the cheapest authority we own is the
- * link equity this page was sitting on.
+ * The last build invented a palette. This one uses the one the site already has, because a home
+ * page that does not look like the three thousand pages behind it is a redesign of nothing: the
+ * aurora on paper, the violet that only ever means "do this next", the green that only ever
+ * means a measured score, and Sofia Pro over everything. Nothing new is introduced.
  *
- * Every number below is counted from the collection at build time. That is deliberate and it
- * is the whole point: the old page stated figures a person had typed, and two of them were
- * invented. A number that is computed cannot go stale and cannot be wrong in one place and
- * right in another.
+ * What is new is movement, and only where movement carries a fact: the counters count because
+ * the number is the argument, the pillar bars grow because their shortness is the finding, the
+ * leaderboard re-sorts because watching the order change is how a reader learns that the five
+ * pillars measure five different things. Every one of them settles instantly under
+ * prefers-reduced-motion, and every one of them is readable with the script switched off.
  *
- * The claim that is gone. "Verified client outcomes" was true of none of the 1,388 published
- * firms: the `results` array is empty on every one of them. What we actually measure is what a
- * firm publishes about its own results, which is `results_published`, and 782 of 1,388 publish
- * nothing readable at all. On a site whose entire argument is that it only publishes what it
- * can check, that sentence was the most expensive one we had.
+ * And it sells. Each section ends somewhere a reader can go, the free check is the hook it
+ * deserves to be, and the firm-facing offer says what is free before it says what is paid.
  */
 const published = await getCollection('firms', f =>
   f.data.status !== 'sample' && f.data.status !== 'not_eligible');
 
-const scored = published.filter(f => f.data.score);
-const certified = published
-  .filter(f => f.data.status === 'certified' && f.data.score)
-  .sort((a, b) => b.data.score!.total - a.data.score!.total);
+const scored = rankFirms(published.filter(f => f.data.score));
+const lead = scored[0];
+const certified = published.filter(f =>
+  ['Certified', 'Distinguished', 'Elite'].includes(f.data.score?.tier ?? '')).length;
 
-/** The highest-scoring firm in the directory, which carries the hero and the worked example. */
-const top = [...scored].sort((a, b) => b.data.score!.total - a.data.score!.total)[0] ?? null;
-const topPractice = top?.data.practices.find(p => p.primary) ?? top?.data.practices[0];
-const topOffice = top?.data.offices.find(o => o.is_hq) ?? top?.data.offices[0];
-const topGoogle = top?.data.reviews.google;
-/** The town, not the street: "New Hyde Park" rather than "2001 Marcus Ave W295". */
-const townOf = (address?: string) => {
-  const parts = String(address ?? '').split(',').map(s => s.trim());
-  return parts.length >= 3 ? parts[parts.length - 3] : '';
-};
-
-const digits = (s: string) => Number(String(s).replace(/[^\d]/g, '') || 0);
-
-// The record, counted rather than asserted.
-const attorneyCount = published.reduce((n, f) => n + f.data.attorneys.length, 0);
-const faqCount = published.reduce((n, f) => n + f.data.faq.length, 0);
-const withReviews = published.filter(f => f.data.reviews.google);
-const reviewTotal = withReviews.reduce((n, f) => n + digits(f.data.reviews.google!.count_label), 0);
-const ratingAvg = reviewTotal
-  ? Math.round((withReviews.reduce((s, f) =>
-      s + f.data.reviews.google!.rating * digits(f.data.reviews.google!.count_label), 0)
-      / reviewTotal) * 100) / 100
-  : null;
-
-// Every city × practice combination that has a page, which is the unit this site ranks in.
-const combos = new Map<string, { city: string; practice: string; label: string; n: number }>();
-for (const f of published) {
-  for (const pr of f.data.practices) {
-    if (!hasPractice(pr.slug)) continue;
-    const key = `${f.data.market.city_slug}/${pr.slug}`;
-    const row = combos.get(key);
-    if (row) row.n += 1;
-    else combos.set(key, {
-      city: f.data.market.city_slug, practice: pr.slug,
-      label: `${pr.name} · ${f.data.market.city}, ${f.data.market.state}`, n: 1,
-    });
+/**
+ * The markets, with the practice pages each one actually has. The rule has to be the one
+ * /cities/[city]/[practice] generates from, which is any practice a firm lists that owns a hub
+ * page, not only its primary one.
+ */
+const markets = [...published.reduce((m, f) => {
+  const k = f.data.market.city_slug;
+  const cur = m.get(k) ?? { city: f.data.market.city, state: f.data.market.state,
+                            state_name: f.data.market.state_name, n: 0,
+                            practices: new Map<string, number>() };
+  cur.n += 1;
+  for (const p of f.data.practices) {
+    if (!hasPractice(p.slug)) continue;
+    cur.practices.set(p.slug, (cur.practices.get(p.slug) ?? 0) + 1);
   }
-}
-const listCount = combos.size;
-const topLists = [...combos.values()].sort((a, b) => b.n - a.n).slice(0, 10);
+  return m.set(k, cur);
+}, new Map<string, any>())].sort((a, b) => b[1].n - a[1].n);
 
-/** The ranked list shown open: the one with the most firms behind it. */
-const lead = topLists[0];
-const leadFirms = lead
-  ? published
-      .filter(f => f.data.market.city_slug === lead.city
-        && f.data.practices.some(pr => pr.slug === lead.practice))
-      .sort((a, b) => (b.data.score?.total ?? -1) - (a.data.score?.total ?? -1))
-  : [];
-const leadName = lead ? published.find(f => f.data.market.city_slug === lead.city)!.data.market : null;
-const leadPracticeName = lead
-  ? published.find(f => f.data.practices.some(p => p.slug === lead.practice))!
-      .data.practices.find(p => p.slug === lead.practice)!.name
-  : '';
+const practiceCounts = PRACTICE_SLUGS.map(slug => ({
+  slug, name: PRACTICES[slug].name,
+  n: published.filter(f => f.data.practices.some(p => p.slug === slug)).length,
+})).filter(p => p.n > 0).sort((a, b) => b.n - a.n);
 
-const cityRows = [...new Map(published.map(f => [f.data.market.city_slug, f.data.market])).values()]
-  .map(m => ({ ...m, n: published.filter(f => f.data.market.city_slug === m.city_slug).length }))
-  .sort((a, b) => b.n - a.n);
+/* ---- the two findings that carry the page ------------------------------------------------ */
+const PILLARS = [
+  ['A', 'Professional standing', 25, 'Years admitted, the roster matched against the state register, bar numbers on the bios, liability cover.'],
+  ['B', 'Published outcomes', 15, 'Results a reader can check: the court named, a docket number, a prior-results disclaimer.'],
+  ['C', 'Client experience', 20, 'Review volume and rating weighed against the firm’s own market, how recent they are, complaints.'],
+  ['D', 'Digital presence', 25, 'Core Web Vitals, a fee statement, disclaimers, and search authority inside its own practice.'],
+  ['E', 'Access', 15, 'What it charges, whether the first meeting is free, languages spoken, when somebody answers.'],
+] as const;
 
-/**
- * States, each pointing at its own largest city.
- *
- * Every state chip used to carry href="/cities/", so thirteen links on the most linked page of
- * the site went to one destination and told a crawler nothing about any state. There is no
- * /states/ route yet, so the chip goes to the biggest city we publish in that state, which is
- * at least a page about somewhere in it.
- */
-const stateRows = [...new Map(published.map(f => [f.data.market.state, f.data.market])).values()]
-  .map(m => {
-    const inState = cityRows.filter(c => c.state === m.state);
-    return {
-      name: m.state_name, abbr: m.state, href: `/cities/${inState[0].city_slug}/`,
-      n: inState.reduce((s, c) => s + c.n, 0),
-    };
-  })
-  .sort((a, b) => a.name.localeCompare(b.name));
-
-/**
- * Where each city sits on the map, as x,y in the 760×420 viewBox.
- *
- * Hand-placed from latitude and longitude on an equirectangular projection of the lower 48,
- * because adding two fields to every market record to draw one picture is a worse trade than a
- * lookup table that lives beside the picture. A city with no entry simply gets no dot, which is
- * why the legend counts the dots rather than the cities.
- */
-const CITY_XY: Record<string, [number, number]> = {
-  'new-york-ny': [668, 139], 'miami-fl': [587, 391], 'los-angeles-ca': [88, 251],
-  'san-diego-ca': [103, 273], 'chicago-il': [490, 120], 'phoenix-az': [169, 261],
-  'las-vegas-nv': [129, 215], 'atlanta-ga': [532, 256], 'houston-tx': [388, 323],
-  'philadelphia-pa': [653, 152], 'san-antonio-tx': [347, 329], 'buffalo-ny': [604, 102],
-  'baltimore-md': [634, 163], 'boston-ma': [707, 112], 'naples-fl': [566, 384],
-  'portland-or': [30, 58], 'dallas-tx': [369, 273], 'lakeland-fl': [564, 352],
-  'northwest-indiana': [493, 131],
-};
-const mapped = cityRows.filter(c => CITY_XY[c.city_slug])
-  .map(c => ({ ...c, xy: CITY_XY[c.city_slug], r: 4 + Math.sqrt(c.n) / 2.2 }));
-
-/**
- * Markets measured and not yet published. They are on the map because they are true: the
- * cohorts are written and the practice pass is done. They come off it the day they open.
- */
-const OPENING: { label: string; xy: [number, number]; n: number }[] = [
-  { label: 'Orlando', xy: [572, 344], n: 95 },
-  { label: 'New Orleans', xy: [458, 320], n: 94 },
-  { label: 'Detroit', xy: [549, 112], n: 115 },
-];
-const openingTotal = OPENING.reduce((s, m) => s + m.n, 0);
-
-// The three findings. Counted here so the article and the home page cannot disagree.
-const withInsurance = published.filter(f => f.data.accountability?.malpractice_insurance).length;
-const noResults = published.filter(f => !(f.data.results_published?.count ?? 0)).length;
-const noAttorneys = published.filter(f => f.data.attorneys.length === 0).length;
-const noAttorneyPct = Math.round((1000 * noAttorneys) / published.length) / 10;
-
-// Firms that have earned a tier they can show on their own site.
-const EARNED = new Set(['Verified', 'Certified', 'Distinguished', 'Elite']);
-const earned = scored.filter(f => EARNED.has(f.data.score!.tier));
-const eliteCount = scored.filter(f => f.data.score!.tier === 'Elite').length;
-
-/** The logo wall: real marks, highest scoring first, at most three to a city. */
-const logoSeen = new Map<string, number>();
-const logoFirms: typeof published = [];
-for (const f of [...scored].sort((a, b) => b.data.score!.total - a.data.score!.total)) {
-  if (!f.data.logo) continue;
-  const city = f.data.market.city_slug;
-  if ((logoSeen.get(city) ?? 0) >= 3) continue;
-  logoSeen.set(city, (logoSeen.get(city) ?? 0) + 1);
-  logoFirms.push(f);
-  if (logoFirms.length >= 24) break;
-}
-const withLogo = published.filter(f => f.data.logo).length;
-const logoRowA = logoFirms.slice(0, 12);
-const logoRowB = logoFirms.slice(12, 24);
-
-const homeGuides = publishedGuides(published).slice(0, 3);
-const guideCount = publishedGuides(published).length;
-
-const lastUpdated = (() => {
-  const dates = published.map(f => f.data.score?.computed_at).filter(Boolean) as string[];
-  return dates.length
-    ? new Date(dates.sort().at(-1)!).toLocaleDateString('en-US',
-        { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    : null;
-})();
-
-const freeConsultShare = published.length
-  ? Math.round((100 * published.filter(f => f.data.free_consultation).length) / published.length)
-  : null;
-
-// The situations grid. Each tile counts real firms and links only where a page exists.
-const PAGES = new Set(PRACTICE_SLUGS);
-const SITUATIONS = [
-  { slug: 'personal-injury', icon: 'car', title: 'I was hurt in an accident', desc: 'Car and truck crashes, slip and fall, medical mistakes, wrongful death' },
-  { slug: 'workers-compensation', icon: 'briefcase', title: 'I was hurt at work', desc: 'Workplace and construction injuries, benefits denied or stopped' },
-  { slug: 'medical-malpractice', icon: 'heart', title: 'A doctor or hospital got it wrong', desc: 'Misdiagnosis, surgical error, birth injury, nursing home neglect' },
-  { slug: 'criminal-defense', icon: 'gavel', title: 'I have been arrested or charged', desc: 'DUI, drug and assault charges, white collar and federal investigations' },
-  { slug: 'family-law', icon: 'users', title: 'I am getting divorced or need custody help', desc: 'Divorce, child custody and support, prenups, protection orders' },
-  { slug: 'immigration', icon: 'globe', title: 'I need a visa, green card or citizenship', desc: 'Family and work visas, asylum, naturalization, removal defense' },
-].map(s => {
-  const n = published.filter(f => f.data.practices.some(pr => pr.slug === s.slug)).length;
-  const cities = new Set(published.filter(f => f.data.practices.some(pr => pr.slug === s.slug))
-    .map(f => f.data.market.city_slug)).size;
-  return { ...s, n, cities, href: PAGES.has(s.slug) ? `/practice-areas/${s.slug}/` : null };
+const pillarAvg = PILLARS.map(([code, name, max, what]) => {
+  const vals = published.map(f => (f.data.score?.pillars as any)?.[code]?.score)
+                        .filter((v: any) => typeof v === 'number');
+  const avg = vals.reduce((a: number, b: number) => a + b, 0) / (vals.length || 1);
+  return { code, name, max, what, avg: Math.round(avg * 10) / 10,
+           pct: Math.round((avg / max) * 100) };
 });
 
-const popular = SITUATIONS.filter(s => s.href).slice(0, 4);
+const BANDS = [10, 20, 30, 40, 50, 60, 70, 80];
+const hist = BANDS.map(b => ({
+  band: b,
+  n: published.filter(f => {
+    const t = f.data.score?.total;
+    return typeof t === 'number' && t >= b && t < b + 10;
+  }).length,
+}));
+const histMax = Math.max(...hist.map(h => h.n));
 
-const searchIndex = {
-  practices: [...new Map(published.flatMap(f => f.data.practices)
-    .filter(pr => PAGES.has(pr.slug))
-    .map(pr => [pr.slug, pr.name])).entries()]
-    .map(([slug, name]) => ({ slug, name, href: `/practice-areas/${slug}/` })),
-  cities: cityRows.map(m => ({ slug: m.city_slug, name: `${m.city}, ${m.state}`,
-                               city: m.city, state: m.state, href: `/cities/${m.city_slug}/` })),
-};
+const TIERS = ['Elite', 'Distinguished', 'Certified', 'Verified', 'Listed'] as const;
+const tierCounts = TIERS.map(t => ({
+  tier: t, n: published.filter(f => f.data.score?.tier === t).length,
+}));
 
-const pillars: { key: string; name: string; max: number; blurb: string }[] = [
-  { key: 'A', name: 'Professional Standing', max: 25, blurb: "Licensure, discipline, years in practice, and whether the firm's roster can be verified against the bar." },
-  { key: 'B', name: 'Published Outcomes', max: 15, blurb: 'What the firm publishes about its results, how specific it is, and whether the disclaimer sits beside it.' },
-  { key: 'C', name: 'Client Experience', max: 20, blurb: 'Review volume, rating quality, how recent the reviews are, and the share of them that are complaints.' },
-  { key: 'D', name: 'Digital Presence', max: 25, blurb: "Core Web Vitals, search authority as a percentile of the firm's own city, local presence, structured data." },
-  { key: 'E', name: 'Access', max: 15, blurb: 'Free consultation and fee transparency, languages, accessibility, and when a human can be reached.' },
-];
-const topPillars = top ? pillars.map(p => ({
-  ...p, got: top.data.score!.pillars?.[p.key]?.score ?? 0,
+const namesNobody = published.filter(f => !(f.data.attorneys ?? []).length).length;
+const publishesFee = published.filter(f =>
+  (f.data as any).digital?.trust_pages?.fee_statement).length;
+const freeConsult = published.filter(f => f.data.free_consultation === true).length;
+const spanish = published.filter(f => (f.data.languages ?? []).includes('Spanish')).length;
+const attorneys = published.reduce((n, f) => n + (f.data.attorneys ?? []).length, 0);
+const registered = published.reduce((n, f) =>
+  n + (f.data.attorneys ?? []).filter((a: any) => a.bar_number && a.registry_status).length, 0);
+
+/**
+ * The leaderboard that re-sorts itself. One pool of ten firms, shown five different ways, so
+ * the reader watches the same ten change places rather than watching one list replaced by
+ * another. The point it makes is the one the pillar chart makes in numbers: the firm that wins
+ * on reviews is usually not the firm that wins on professional standing.
+ */
+const pool = scored.slice(0, 10).map(f => ({
+  name: f.data.name,
+  slug: f.data.slug,
+  city: f.data.market.city,
+  state: f.data.market.state,
+  logo: f.data.logo?.file ?? '',
+  initials: f.data.initials,
+  total: f.data.score?.total ?? 0,
+  tier: f.data.score?.tier ?? '',
+  p: Object.fromEntries(PILLARS.map(([code]) =>
+    [code, (f.data.score?.pillars as any)?.[code]?.score ?? 0])),
+}));
+const poolMax = Object.fromEntries([['total', 100], ...PILLARS.map(([c, , m]) => [c, m])]);
+
+/** The rolling band: every market we cover, with the case type most of its firms work on. */
+const band = markets.map(([slug, m]) => {
+  const top = [...m.practices.entries()].sort((a: any, b: any) => b[1] - a[1])[0];
+  return { slug, city: m.city, state: m.state, n: m.n,
+           practice: top ? (PRACTICES[top[0] as string]?.name ?? '') : '',
+           practiceSlug: top ? top[0] : '' };
+});
+
+/**
+ * Every published firm, for the free check. Name, where, what it scored, and its own mark.
+ * Nothing private.
+ *
+ * The mark travels as the file name alone, without the "/logos/" the rest of the site writes in
+ * full, because this array is inlined into the page: 1,476 firms times the seven characters of a
+ * directory nobody needs to be told twice is ten kilobytes on the home page for no information.
+ * The script puts the prefix back. Firms whose site published no icon we could use carry an
+ * empty string and get the initials tile, which is the same fallback FirmCard and RankedRows use.
+ */
+const LOGO_DIR = '/logos/';
+const index = published.map(f => [
+  f.data.name, f.data.slug, f.data.market.city, f.data.market.state,
+  f.data.score?.total ?? null, f.data.score?.tier ?? '',
+  f.data.logo?.file?.replace(LOGO_DIR, '') ?? '', f.data.initials,
+]);
+
+/**
+ * The wall of marks: real logos, highest scoring first, at most three to a city so one large
+ * market does not become the whole wall. Two rows that roll in opposite directions, each one
+ * printed twice so the loop has somewhere to come back from.
+ */
+const withLogo = published.filter(f => f.data.logo).length;
+const wallSeen = new Map<string, number>();
+const wallFirms: typeof published = [];
+for (const f of scored) {
+  if (!f.data.logo) continue;
+  const city = f.data.market.city_slug;
+  if ((wallSeen.get(city) ?? 0) >= 3) continue;
+  wallSeen.set(city, (wallSeen.get(city) ?? 0) + 1);
+  wallFirms.push(f);
+  if (wallFirms.length >= 24) break;
+}
+const wallA = wallFirms.slice(0, 12);
+const wallB = wallFirms.slice(12, 24);
+
+const guides = publishedGuides(published);
+const engine = buildEngine();
+const edition = editionLabel();
+const today = new Date().toLocaleDateString('en-US',
+  { day: 'numeric', month: 'long', year: 'numeric' });
+
+const leadPillars = lead ? PILLARS.map(([code, name, max]) => ({
+  code, name, max, score: (lead.data.score?.pillars as any)?.[code]?.score ?? 0,
 })) : [];
-const weakest = [...topPillars].sort((a, b) => (a.got / a.max) - (b.got / b.max))[0];
-const firstSub = top?.data.score?.pillars?.A?.subs?.[0];
 
-// No figure in here. check_meta refuses one, and it is right to: a count baked into the snippet
-// Google caches is a number that goes wrong somewhere we cannot see it.
 const desc = 'Compare US law firms on public records: licensure, discipline, client reviews and '
   + 'what each firm publishes about its fees. No firm can pay to rank.';
 ---
@@ -245,840 +186,1335 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
  */}
 <Base title="Law Firm Directory: Verified, Not Advertised" description={desc} nav="home">
 
-<!-- HERO -->
-{/*
-  The hero carried three things that made a register look like a software product: drifting
-  gradient blobs, a graph-paper grid, and the word "verification" in a violet-to-mint gradient.
-  All three are gone. The ground was already var(--ground), so what is left is the page's own
-  paper, and the only colour above the fold is on the score inside the card.
+<div class="v3">
 
-  The pill was five gold stars and an average rating, which is the shape of a testimonial
-  widget on a sales page. It now states the size of the register, which is the claim that
-  matters and is also the one thing a reader cannot check anywhere else.
-*/}
-<section class="hm-hero">
-  <div class="container hm-hero-grid">
-    <div>
-      <div class="hm-pill">
-        <span><b>{published.length.toLocaleString('en-US')}</b> firms read in full &middot;
-          <b>{certified.length}</b> clear certification &middot; read again every month</span>
+  <!-- 01 · strip ----------------------------------------------------------------------- -->
+  <div class="v3-strip">
+    <div class="v3-in v3-stripin">
+      <span class="v3-spark" aria-hidden="true"></span>
+      <span>READ AGAIN {today.toUpperCase()}</span>
+      <span class="v3-stripmid">INDEPENDENT &middot; NOBODY PAID TO BE LISTED &middot; NO POINT IS FOR SALE</span>
+      <a href="/methodology/">How we score &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 02 · hero ------------------------------------------------------------------------ -->
+  <section class="v3-hero">
+    <div class="v3-glow" aria-hidden="true"></div>
+    <div class="v3-in v3-herogrid">
+      <div class="v3-rv">
+        <span class="v3-eyebrow">The certification directory</span>
+        <h1 class="v3-h1">
+          Anyone can say they are the best.<br />
+          <span class="v3-grad">We checked.</span>
+        </h1>
+        <p class="v3-lede">
+          Every firm in here was found, read and scored out of 100 from its own website, its
+          verified Google listings and the state bar registers. No firm paid to be included, no
+          firm can buy a point, and every number on every page links to where we read it.
+        </p>
+
+        <form class="v3-finder" id="finder">
+          <label><span>City</span>
+            <select id="f-city">
+              {markets.map(([slug, m]) => <option value={slug}>{m.city}, {m.state}</option>)}
+            </select>
+          </label>
+          <label><span>Type of case</span>
+            <select id="f-practice">
+              {practiceCounts.map(p => <option value={p.slug}>{p.name}</option>)}
+            </select>
+          </label>
+          <button class="v3-btn v3-btn--brand" type="submit">See the ranked list</button>
+        </form>
+        <p class="v3-micro">
+          <b class="num" data-to={markets.length}>0</b> markets &middot;
+          <b class="num" data-to={practiceCounts.length}>0</b> practice areas &middot;
+          every firm re-read monthly
+        </p>
       </div>
 
-      <h1>Every firm here was read. None of them paid to be.</h1>
-
-      <p class="hm-lede"><b>No firm can buy a place here.</b> Not the top spot, not a point, not a
-        badge. All <b>{published.length.toLocaleString('en-US')}</b> of them are read from their
-        own public record, scored out of 100 in the open, and measured again every month.</p>
-
-      <form class="hm-search" id="firm-search" action="/practice-areas/personal-injury/" method="get">
-        <div class="hm-field">
-          <label for="q">Legal matter</label>
-          <input id="q" type="text" placeholder="Car accident, divorce…" autocomplete="off">
+      <!-- the artefact: a real scorecard that fills itself in -->
+      <figure class="v3-card v3-rv" id="v3-card">
+        <div class="v3-cardtop">
+          <span class="v3-chip">Certification score</span>
+          <span class={`v3-tier v3-tier--${(lead?.data.score?.tier ?? '').toLowerCase()}`}>{lead?.data.score?.tier}</span>
         </div>
-        <div class="hm-field hm-field--split">
-          <label for="loc">City or state</label>
-          <input id="loc" type="text" placeholder="New York, NY" autocomplete="off">
+        {/* The firm's own mark beside its name, the initials tile where its site published no
+            icon we could use. alt is empty: the name is read next. */}
+        <div class="v3-cardid">
+          <span class={`v3-cardlogo ${lead?.data.logo ? 'has-logo' : ''}`.trim()}>
+            {lead?.data.logo
+              ? <img src={lead.data.logo.file} alt="" width="34" height="34" decoding="async" />
+              : lead?.data.initials}
+          </span>
+          <a class="v3-cardname" href={`/firms/${lead?.data.slug}/`}>{lead?.data.name}</a>
         </div>
-        <button class="btn btn--primary" type="submit"><Icon name="search" /> Search</button>
-        <p class="hm-note" hidden id="search-note"></p>
-      </form>
+        <div class="v3-cardsub">
+          {lead?.data.market.city}, {lead?.data.market.state} &middot;
+          {' '}{(lead?.data.attorneys ?? []).length} attorneys named and checked
+        </div>
+        <div class="v3-ringwrap">
+          <svg class="v3-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="v3g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8B5CF6" />
+                <stop offset="55%" stop-color="#3B82F6" />
+                <stop offset="100%" stop-color="#5EEAD4" />
+              </linearGradient>
+            </defs>
+            <circle class="v3-ringbg" cx="60" cy="60" r="52" />
+            <circle class="v3-ringfg" cx="60" cy="60" r="52"
+                    style={`--pct:${lead?.data.score?.total ?? 0}`} />
+          </svg>
+          <div class="v3-ringnum">
+            <b class="num" data-to={lead?.data.score?.total}>0</b><span>out of 100</span>
+          </div>
+        </div>
+        <ul class="v3-bars">
+          {leadPillars.map(p => (
+            <li>
+              <span class="k">{p.code}</span>
+              <span class="n">{p.name}</span>
+              <span class="track"><i style={`--w:${Math.round((p.score / p.max) * 100)}%`}></i></span>
+              <span class="v num">{p.score}<small>/{p.max}</small></span>
+            </li>
+          ))}
+        </ul>
+        <figcaption>
+          Five pillars, twenty-six sub-factors, each with its evidence and its date on the firm's
+          own page. <a href={`/firms/${lead?.data.slug}/`}>Open this scorecard &rarr;</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 
-      <div class="hm-popular">
-        <span>Popular:</span>
-        {popular.map(s => <a class="chip" href={s.href!}>{s.slug.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase())}</a>)}
-        <a class="chip chip--more" href="/practice-areas/">All {searchIndex.practices.length} practice areas</a>
+  <!-- 03 · the rolling band -------------------------------------------------------------- -->
+  <div class="v3-band" aria-hidden="true">
+    <div class="v3-bandrow">
+      {[...band, ...band].map(b => (
+        <span class="v3-banditem">
+          <b>{b.city}, {b.state}</b>
+          <i>{b.n} firms read</i>
+          {b.practice && <em>{b.practice}</em>}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- 03b · the wall of marks ------------------------------------------------------------- -->
+  {/* Two rows of real marks, rolling in opposite directions. The sentence above them is the
+      whole point of the section: none of these firms paid to be on this page, and a reader who
+      recognises one of them learns that in the same glance. */}
+  <div class="v3-wall">
+    <div class="v3-in v3-wallhead">
+      <p>
+        <b class="num" data-to={withLogo}>0</b> of the
+        {' '}{published.length.toLocaleString('en-US')} published firms carry their own mark
+        here. Not one of them paid to be on this page.
+      </p>
+    </div>
+    <div class="v3-wallfade" aria-hidden="true"></div>
+    <div class="v3-walltrack" aria-hidden="true">
+      {[...wallA, ...wallA].map(f => (
+        <span class="v3-wallmark">
+          <img src={f.data.logo!.file} alt="" loading="lazy" decoding="async" />
+        </span>
+      ))}
+    </div>
+    <div class="v3-walltrack v3-walltrack--rev" aria-hidden="true">
+      {[...wallB, ...wallB].map(f => (
+        <span class="v3-wallmark">
+          <img src={f.data.logo!.file} alt="" loading="lazy" decoding="async" />
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- 04 · counters ---------------------------------------------------------------------- -->
+  <section class="v3-counter">
+    <div class="v3-in v3-counterin">
+      <div><b class="num" data-to={published.length}>0</b><span>firms scored</span></div>
+      <div><b class="num" data-to={attorneys}>0</b><span>attorneys named</span></div>
+      <div><b class="num" data-to={registered}>0</b><span>matched to a register</span></div>
+      <div><b class="num" data-to="51">0</b><span>state deadlines cited</span></div>
+      <div><b class="num" data-to={guides.length}>0</b><span>studies published</span></div>
+    </div>
+  </section>
+
+  <!-- 05 · finding one ------------------------------------------------------------------- -->
+  <section class="v3-sec">
+    <div class="v3-in">
+      <div class="v3-head v3-rv">
+        <span class="v3-eyebrow">What {published.length.toLocaleString('en-US')} readings show</span>
+        <h2 class="v3-h2">The average firm is <span class="v3-grad">excellent at reviews</span><br />and poor at everything a client can check.</h2>
+        <p class="v3-sub">
+          Reviews are the one pillar the average firm is good at, and they are the one pillar it
+          does not control. Everything a client could verify on their own, who the lawyers are,
+          what the firm has won, what it charges, is where the points go missing.
+        </p>
+      </div>
+
+      <div class="v3-findgrid">
+        <div class="v3-chart v3-rv">
+          <div class="v3-charthead">
+            <span>Average score by pillar</span>
+            <span>Across all {published.length.toLocaleString('en-US')} firms</span>
+          </div>
+          {pillarAvg.map(p => (
+            <div class="v3-pil">
+              <div class="v3-pilhead">
+                <b><span class="v3-k">{p.code}</span> {p.name}</b>
+                <span class="num">{p.avg} <small>of {p.max}</small></span>
+              </div>
+              <div class="v3-piltrack">
+                <i class={p.pct >= 60 ? 'good' : ''} style={`--w:${p.pct}%`}></i>
+              </div>
+              <p>{p.what}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="v3-notes">
+          <div class="v3-note v3-rv">
+            <b class="num" data-to={namesNobody}>0</b>
+            <p>firms do not name a single attorney anywhere on their own website. Not a bio, not
+              a name. A client cannot look up a lawyer who is never named.</p>
+          </div>
+          <div class="v3-note v3-rv">
+            <b class="num" data-to={publishesFee}>0</b>
+            <p>say what they charge before you call. Eight in a hundred. The other ninety-two
+              want the phone call first.</p>
+          </div>
+          <div class="v3-note v3-note--good v3-rv">
+            <b class="num" data-to={freeConsult}>0</b>
+            <p>will see you for free, and {spanish} of them will do it in Spanish. The two things
+              most firms get right are the two that cost them nothing.</p>
+          </div>
+          <a class="v3-btn v3-btn--line v3-rv" href="/methodology/">Read the whole method &rarr;</a>
+        </div>
       </div>
     </div>
+  </section>
 
-    {top && (
-      <div class="hm-art">
-        <div class="hm-chip hm-chip--l"><span class="hm-tick"><Icon name="check" /></span>Licence active</div>
-        <div class="hm-chip hm-chip--r"><span class="hm-live" aria-hidden="true"></span>Re-measured monthly</div>
-
-        <article class="hm-card hm-float">
-          <header>
-            {top.data.logo
-              ? <img class="hm-fav" src={top.data.logo.file} alt="" width="40" height="40" loading="lazy" />
-              : <span class="hm-fav hm-fav--txt">{top.data.initials}</span>}
-            <div>
-              <b>{top.data.name}</b>
-              <span>{topPractice?.name} &middot; {top.data.market.city}, {top.data.market.state}</span>
-            </div>
-            <span class="hm-badge"><Icon name="shield" /> {top.data.score!.tier}</span>
-          </header>
-
-          <div class="hm-gauge">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--tint)" stroke-width="10" />
-              <circle class="v" cx="60" cy="60" r="50" fill="none" stroke="#6D5BF0" stroke-width="10"
-                      stroke-linecap="round" stroke-dasharray="314"
-                      style={`stroke-dashoffset:${314 - (314 * top.data.score!.total) / 100}`} />
-            </svg>
-            <div><strong>{top.data.score!.total}</strong><span>of 100</span></div>
-          </div>
-
-          <ul class="hm-pillars">
-            {topPillars.map((p, i) => (
+  <!-- 06 · the curve --------------------------------------------------------------------- -->
+  <section class="v3-sec v3-dark">
+    <div class="v3-in">
+      <div class="v3-split">
+        <div class="v3-rv">
+          <span class="v3-eyebrow v3-eyebrow--light">The curve</span>
+          <h2 class="v3-h2">A hundred points,<br /><span class="v3-grad">and none of them for sale.</span></h2>
+          <p class="v3-sub v3-sub--light">
+            Where every firm we have read actually landed. The tiers are cut from this curve and
+            not from a sales target: {certified} firms clear certification, which is
+            {' '}{Math.round((certified / published.length) * 100)} in a hundred. A firm that pays
+            us moves on this chart by exactly zero points, and we will put that in writing.
+          </p>
+          <ul class="v3-tiers">
+            {tierCounts.map(t => (
               <li>
-                <span><b>{p.key} &middot; {p.name.split(' ')[0]}</b><em>{p.got}/{p.max}</em></span>
-                <span class="hm-bar"><i style={`width:${(100 * p.got) / p.max}%;animation-delay:${i * 0.1}s`}></i></span>
+                <span class={`v3-pip v3-pip--${t.tier.toLowerCase()}`}></span>
+                {t.tier}
+                <b class="num" data-to={t.n}>0</b>
               </li>
             ))}
           </ul>
-        </article>
-        <p class="hm-caption">Every sub-score links the evidence it came from.</p>
-      </div>
-    )}
-  </div>
+          <a class="v3-btn v3-btn--white" href="/certified/">See the certified firms &rarr;</a>
+        </div>
 
-  <!-- THE WALL OF MARKS -->
-  <div class="hm-wall">
-    <div class="container hm-wall-head">
-      <p><b>{withLogo.toLocaleString('en-US')}</b> of the {published.length.toLocaleString('en-US')} published firms carry their own mark here. Not one of them paid to be on this page.</p>
-    </div>
-    <div class="hm-fade" aria-hidden="true"></div>
-    <div class="hm-track">
-      {[...logoRowA, ...logoRowA].map(f => (
-        <span class="hm-logo"><img src={f.data.logo!.file} alt="" loading="lazy" /></span>
-      ))}
-    </div>
-    <div class="hm-track hm-track--rev">
-      {[...logoRowB, ...logoRowB].map(f => (
-        <span class="hm-logo"><img src={f.data.logo!.file} alt="" loading="lazy" /></span>
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- THE RECORD -->
-<section class="hm-record">
-  <div class="container">
-    <h2>The record behind the rankings</h2>
-    <div class="hm-stats">
-      <div><strong>{published.length.toLocaleString('en-US')}</strong><span class="hm-bar"><i style="width:100%;background:#8B5CF6"></i></span><span>firms measured in full, not sampled</span></div>
-      <div><strong>{attorneyCount.toLocaleString('en-US')}</strong><span class="hm-bar"><i style="width:86%;background:#7C7BF0;animation-delay:.1s"></i></span><span>attorneys named one by one</span></div>
-      <div><strong>{reviewTotal.toLocaleString('en-US')}</strong><span class="hm-bar"><i style="width:94%;background:#5B9BF8;animation-delay:.2s"></i></span><span>client reviews read</span></div>
-      <div><strong>{listCount}</strong><span class="hm-bar"><i style="width:62%;background:#3FBFD4;animation-delay:.3s"></i></span><span>ranked lists, city by practice</span></div>
-      <div><strong>{faqCount.toLocaleString('en-US')}</strong><span class="hm-bar"><i style="width:74%;background:#35C8B0;animation-delay:.4s"></i></span><span>questions answered on profiles</span></div>
-      <div><strong>{certified.length}</strong><span class="hm-bar"><i style="width:46%;background:#5EEAD4;animation-delay:.5s"></i></span><span>firms certified for {new Date().getUTCFullYear()}</span></div>
-    </div>
-    <p class="hm-record-foot">Every number on this row is counted from the published profiles, and
-      every one of them is a link away from being checked. <a href="/methodology/">See how a firm is scored</a>.</p>
-  </div>
-</section>
-
-<!-- SITUATIONS -->
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">Start with your situation</span>
-        <h2>Tell us what happened. We will show you who is measured to handle it.</h2>
-        <p>Most people do not know which kind of lawyer they need. They know what is going on in their life. Start there.</p>
-      </div>
-    </div>
-    <div class="hm-sits">
-      {SITUATIONS.map(s => {
-        const Tag = s.href ? 'a' : 'div';
-        return (
-          <Tag class="hm-sit" href={s.href ?? undefined}>
-            <span class="hm-ico"><Icon name={s.icon} /></span>
-            <h3>{s.title}</h3>
-            <p>{s.desc}</p>
-            {s.n > 0 && <span class="hm-count"><b>{s.n.toLocaleString('en-US')}</b> firms &middot; {s.cities} {s.cities === 1 ? 'city' : 'cities'}</span>}
-          </Tag>
-        );
-      })}
-    </div>
-  </div>
-</section>
-
-<!-- RANKED LISTS -->
-{lead && (
-<section class="section section--paper" id="lists">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">Ranked lists</span>
-        <h2>{listCount} ranked lists, one per city and practice</h2>
-        <p>A firm is ranked against the firms a client would actually choose between. Houston against Houston, never against Boston.</p>
-      </div>
-      <a class="link" href="/cities/">Browse every city</a>
-    </div>
-
-    <div class="hm-lists">
-      <div class="hm-list-card">
-        <div class="hm-list-head">
-          <div>
-            <span class="eyebrow">Ranked by the Certification Score</span>
-            <h3>{leadPracticeName} lawyers in {leadName!.city}</h3>
+        <figure class="v3-hist v3-rv">
+          <div class="v3-histbars">
+            {hist.map(h => (
+              <div class="v3-hbar">
+                <span class="n num">{h.n}</span>
+                <i style={`--h:${Math.round((h.n / histMax) * 100)}%`}
+                   class={h.band >= 60 ? 'hot' : ''}></i>
+                <span class="x num">{h.band}</span>
+              </div>
+            ))}
           </div>
-          {lastUpdated && <span class="chip"><span class="hm-live" aria-hidden="true"></span>Updated {lastUpdated}</span>}
-        </div>
-        <ol class="hm-rank">
-          {leadFirms.slice(0, 3).map((f, i) => (
-            <li class={i === 0 ? 'is-first' : undefined}>
-              <span class="hm-pos">{String(i + 1).padStart(2, '0')}</span>
-              {f.data.logo
-                ? <img class="hm-fav" src={f.data.logo.file} alt="" width="40" height="40" loading="lazy" />
-                : <span class="hm-fav hm-fav--txt">{f.data.initials}</span>}
-              <span class="hm-who">
-                <a href={`/firms/${f.data.slug}/`}>{f.data.name}</a>
-                {f.data.status === 'certified' && <span class="hm-badge"><Icon name="shield" /> Certified</span>}
-                <em>{townOf(f.data.offices[0]?.address)}{f.data.reviews.google
-                  ? ` · ${f.data.reviews.google.count_label} reviews · ${f.data.reviews.google.rating.toFixed(1)}`
-                  : ''}</em>
-              </span>
-              <span class="hm-sc">
-                <strong>{f.data.score?.total ?? '—'}</strong><span>/100</span>
-                <span class="hm-bar"><i style={`width:${f.data.score?.total ?? 0}%;animation-delay:${i * 0.1}s`}></i></span>
-              </span>
-            </li>
-          ))}
-          <li class="is-rest">
-            <span class="hm-pos">04</span>
-            <span class="hm-fav hm-fav--txt">+{leadFirms.length - 3}</span>
-            <span class="hm-who"><b>And {leadFirms.length - 3} more firms in this list</b>
-              <em>Every one with its score, its sub-scores and the evidence behind them</em></span>
-            <a class="link" href={`/cities/${lead.city}/${lead.practice}/`}>Open list</a>
+          <figcaption>Firms by score, in bands of ten. Certification starts at 60.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · the leaderboard that re-sorts ------------------------------------------------- -->
+  <section class="v3-sec v3-lead">
+    <div class="v3-in">
+      <div class="v3-head v3-rv">
+        <span class="v3-eyebrow">The top of the file</span>
+        <h2 class="v3-h2">The best firm depends on <span class="v3-grad">what you need from one.</span></h2>
+        <p class="v3-sub">
+          The same ten firms, re-sorted by each pillar. Pick one and watch the order change: the
+          firm that wins on client experience is almost never the firm that wins on professional
+          standing, which is the whole reason the score has five parts instead of one.
+        </p>
+      </div>
+
+      <div class="v3-seg v3-rv" role="tablist" aria-label="Sort the leaderboard">
+        <button type="button" data-k="total" aria-selected="true">Overall</button>
+        {PILLARS.map(([code, name]) => (
+          <button type="button" data-k={code} aria-selected="false">
+            <span class="v3-k">{code}</span> {name}
+          </button>
+        ))}
+      </div>
+
+      <ol class="v3-board v3-rv" id="v3-board" style={`--rows:${pool.length}`}>
+        {pool.map((f, i) => (
+          <li class="v3-row" style={`--i:${i}`} data-slug={f.slug}>
+            <span class="v3-rno num">{String(i + 1).padStart(2, '0')}</span>
+            {/* alt is empty on purpose: the name is the next thing in the reading order, so
+                announcing the mark would say the same firm twice. */}
+            <span class={`v3-rlogo ${f.logo ? 'has-logo' : ''}`.trim()}>
+              {f.logo
+                ? <img src={f.logo} alt="" width="30" height="30" loading="lazy" decoding="async" />
+                : f.initials}
+            </span>
+            <div class="v3-rname">
+              <a href={`/firms/${f.slug}/`}>{f.name}</a>
+              <span>{f.city}, {f.state}</span>
+            </div>
+            <span class="v3-rfill"><i style={`--w:${f.total}%`}></i></span>
+            <span class="v3-rval num">{f.total}<small>/100</small></span>
           </li>
-        </ol>
+        ))}
+      </ol>
+      <p class="v3-micro">
+        <a href="/certified/">All {certified} certified firms &rarr;</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 08 · the deadline instrument -------------------------------------------------------- -->
+  <section class="v3-sec v3-dead">
+    <div class="v3-in">
+      <div class="v3-head v3-rv">
+        <span class="v3-eyebrow">Before you call anyone</span>
+        <h2 class="v3-h2">Your claim has a clock on it.<br /><span class="v3-grad">Here is yours, and where it is written.</span></h2>
+        <p class="v3-sub">
+          Three questions and it works out the date, then shows you the section of your state's
+          own code that sets it, with a link to read it there. It runs in your browser: nothing
+          you type about what happened to you is sent anywhere.
+        </p>
       </div>
 
-      <div>
-        <span class="eyebrow">Deepest lists in the directory</span>
-        <ul class="hm-list-links">
-          {topLists.map(l => (
-            <li><a href={`/cities/${l.city}/${l.practice}/`}>
-              <span>{l.label}</span><em>{l.n}</em>
-            </a></li>
-          ))}
-        </ul>
+      <div class="v3-deadgrid">
+        <div class="v3-rv">
+          <form id="q" autocomplete="off" class="v3-dform">
+            <label><span>What happened</span>
+              <select id="claim">{CLAIMS.map(([k, l]) => <option value={k}>{l}</option>)}</select>
+            </label>
+            <label><span>Where</span>
+              <select id="state">
+                <option value="">choose a state</option>
+                {engine.map(s => <option value={s.code}>{s.state}</option>)}
+              </select>
+            </label>
+            <label><span>When</span><input id="when" type="date" /></label>
+            <button class="v3-btn v3-btn--brand" type="submit">Get the date</button>
+          </form>
+          <p class="v3-micro" id="hint">A state and a date, and it works the rest out.</p>
+
+          <div class="v3-ans" id="answer" hidden>
+            <div class="v3-ansrow">
+              <div class="v3-days"><b class="num" id="days">0</b><span id="daysLabel">days left</span></div>
+              <div class="v3-anssay">
+                <p id="deadline"></p>
+                <p class="v3-anssub" id="period"></p>
+              </div>
+            </div>
+            <div class="v3-tl" id="bar"><i></i></div>
+            <div class="v3-tlfoot">
+              <span id="barStart">&middot;</span>
+              <span><b id="barPct">0%</b> of the window spent</span>
+              <span id="barEnd">&middot;</span>
+            </div>
+            <p class="v3-warn" id="compound" hidden></p>
+            <div class="v3-cite">
+              <h3 id="citeHead">What the statute says</h3>
+              <p class="v3-statute" id="statute"></p>
+              <blockquote id="quote"></blockquote>
+              <p class="v3-src">
+                <a id="srcUrl" href="#" rel="nofollow noopener" target="_blank">Read it on the state's own site &#8599;</a>
+                <span id="via"></span>
+              </p>
+              <p class="v3-detail" id="detail" hidden></p>
+              <p class="v3-caveat">
+                A deadline can be shorter than this one. A claim against a city or a state agency
+                often has to be noticed within months. A child's clock can start at eighteen.
+                This is the ordinary rule and where to read it. It is not legal advice.
+              </p>
+              <p class="v3-next" id="next"></p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="v3-mapwrap v3-rv">
+          <div class="v3-maphead">
+            <span>Every jurisdiction</span><span>Years to file &middot; injury</span>
+          </div>
+          <div class="v3-map" style={`--cols:${TILE_COLS};--rows:${TILE_ROWS}`}>
+            {engine.map(s => {
+              const t = TILE[s.code];
+              const m = s.personal_injury?.months;
+              const y = m ? Number(inYears(m)) : 0;
+              return t ? (
+                <button type="button" class={`v3-tile ${s.deep ? 'dp' : ''}`} data-state={s.code}
+                        style={`grid-column:${t[0] + 1};grid-row:${t[1] + 1};--lv:${Math.min(y, 6) / 6}`}
+                        title={`${s.state}: ${m ? inYears(m) + ' years' : 'not read'}`}>
+                  <span class="c">{s.code}</span><span class="y">{m ? inYears(m) : '·'}</span>
+                </button>
+              ) : null;
+            })}
+          </div>
+          <figcaption>
+            Deeper colour is a longer window. A mint corner marks the nine states set out in
+            full, with their exceptions and recent amendments. Tap one to load it.
+          </figcaption>
+        </figure>
       </div>
     </div>
-  </div>
-</section>
-)}
+  </section>
 
-<!-- CITIES, WITH THE MAP -->
-<section class="section" id="cities">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">Certified firms near you</span>
-        <h2>Ranked city by city, not nationally.</h2>
-        <p>Licensure is checked against each state's bar, and rankings are built city by city, so a top firm in Houston is ranked against Houston.</p>
-      </div>
-      <a class="link" href="/cities/">All {cityRows.length} cities</a>
-    </div>
+  <!-- 09 · the free check ---------------------------------------------------------------- -->
+  <section class="v3-sec v3-check">
+    <div class="v3-in">
+      <div class="v3-checkgrid">
+        <div class="v3-rv">
+          <span class="v3-eyebrow">Free check</span>
+          <h2 class="v3-h2">Is your firm in here,<br /><span class="v3-grad">and what did it score?</span></h2>
+          <p class="v3-sub">
+            Type your firm's name. If we have read it, you get the score, the tier and the page
+            itself, with every sub-factor and the evidence behind it. No form, no email, no wait.
+          </p>
+          <ul class="v3-promise">
+            <li>Anything we got wrong is corrected for free, always.</li>
+            <li>Appealing a sub-score is free and answered within thirty days.</li>
+            <li>We will tell you exactly which points are missing and why.</li>
+          </ul>
+        </div>
 
-    <div class="hm-map">
-      <div class="hm-map-head">
-        <b>{cityRows.length} cities measured{OPENING.length ? `, ${OPENING.length} more opening` : ''}</b>
-        <div class="hm-legend">
-          <span><i class="d1"></i>Published, sized by firms</span>
-          {OPENING.length > 0 && <span><i class="d2"></i>Measured, opening next</span>}
+        <div class="v3-checkbox v3-rv">
+          <form class="v3-cform" id="v3-cform" autocomplete="off" role="search">
+            <label for="v3-q">Firm name</label>
+            <div class="v3-cfield">
+              <input id="v3-q" type="search" placeholder="Start typing a firm name"
+                     aria-describedby="v3-hits" />
+            </div>
+          </form>
+          <div class="v3-hits" id="v3-hits">
+            <p class="v3-hitnote">
+              Searching {published.length.toLocaleString('en-US')} firms across
+              {' '}{markets.length} markets.
+            </p>
+          </div>
+          <p class="v3-micro">
+            Not in here yet? <a href="/list-your-firm/">Ask us to read your firm &rarr;</a>
+          </p>
         </div>
       </div>
-      <svg viewBox="0 0 760 420" role="img"
-           aria-label={`Map of the United States showing the ${mapped.length} cities published and ${OPENING.length} being opened`}>
-        <polygon class="hm-usa" points="4,10 26,0 393,0 431,37 498,67 537,54 549,118 603,96 708,67 760,71 720,123 668,139 654,171 638,203 648,230 590,272 571,314 587,390 557,354 524,319 485,316 458,331 396,331 362,388 315,329 288,331 242,289 103,277 59,244 33,188 8,144 11,84" />
-        <g class="hm-dots">
-          {mapped.map(c => (<>
-            <circle cx={c.xy[0]} cy={c.xy[1]} r={c.r * 2.2} opacity=".2" />
-            <circle cx={c.xy[0]} cy={c.xy[1]} r={c.r} />
-          </>))}
-        </g>
-        <g class="hm-open">
-          {OPENING.map((m, i) => (<>
-            <circle class={`hm-ping p${i}`} cx={m.xy[0]} cy={m.xy[1]} r="5" />
-            <circle class="hm-open-dot" cx={m.xy[0]} cy={m.xy[1]} r="5.5" />
-          </>))}
-        </g>
-        <g class="hm-labels">
-          {mapped.slice(0, 6).map(c => (
-            <text x={c.xy[0] + 14} y={c.xy[1] + 4}>{c.city} {c.n}</text>
-          ))}
-          {OPENING.map(m => <text x={m.xy[0] + 14} y={m.xy[1] + 4}>{m.label} {m.n}</text>)}
-        </g>
-      </svg>
-      {OPENING.length > 0 && (
-        <p class="hm-map-foot">The three in green are already measured: {openingTotal} firms read
-          across Orlando, New Orleans and Detroit. What is left is opening them.</p>
-      )}
     </div>
+  </section>
 
-    <div class="hm-cities">
-      {cityRows.slice(0, 8).map(c => (
-        <a class="hm-city" href={`/cities/${c.city_slug}/`}>
-          <span class="hm-crest" aria-hidden="true"></span>
-          <span><b>{c.city}</b><em>{c.state_name}</em></span>
-          <span class="hm-n">{c.n}</span>
-        </a>
-      ))}
-    </div>
-
-    <div class="hm-states">
-      {stateRows.map(s => (
-        <a class="chip" href={s.href}><span class="hm-crest hm-crest--sm" aria-hidden="true"></span>{s.name} <em>{s.n}</em></a>
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- THE SCORE -->
-<section class="section section--paper" id="score">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">The Certification Score</span>
-        <h2>100 points, and every one of them is a public record</h2>
-        <p>Five pillars, each measured from something anyone can check. The average across the
-          directory is {Math.round((10 * scored.reduce((s, f) => s + f.data.score!.total, 0)) / scored.length) / 10}.
-          Certification starts at 70.</p>
+  <!-- 10 · cities ------------------------------------------------------------------------ -->
+  <section class="v3-sec">
+    <div class="v3-in">
+      <div class="v3-head v3-rv">
+        <span class="v3-eyebrow">Rankings by city</span>
+        <h2 class="v3-h2">The firms worth calling, <span class="v3-grad">where you live.</span></h2>
       </div>
-      <a class="link" href="/methodology/">Read the full methodology</a>
-    </div>
-
-    <div class="hm-pillar-grid">
-      {pillars.map((p, i) => (
-        <a class="hm-pillar" href="/methodology/">
-          <span class="hm-ico"><Icon name="shield" /></span>
-          <strong>{p.max}</strong><span class="hm-of">points</span>
-          <span class="hm-bar"><i style={`width:${(p.max / 25) * 100}%;animation-delay:${i * 0.1}s`}></i></span>
-          <h3>{p.key}. {p.name}</h3>
-          <p>{p.blurb}</p>
-        </a>
-      ))}
-    </div>
-
-    {top && firstSub && (
-    <div class="hm-worked">
-      <div class="hm-worked-head">
-        <h3>How a {top.data.score!.total} is built</h3>
-        <span>{top.data.name}, the highest-scoring firm in the directory</span>
-      </div>
-      <div class="hm-steps">
-        <div><span class="eyebrow">1 &middot; The evidence</span><p>{firstSub.evidence}</p></div>
-        <div><span class="eyebrow">2 &middot; The sub-score</span><p>{firstSub.code} {firstSub.label}.</p><strong>{firstSub.pts}<em> of {firstSub.max}</em></strong></div>
-        <div><span class="eyebrow">3 &middot; The pillar</span><p>It joins the rest of Professional Standing.</p><strong>{top.data.score!.pillars!.A.score}<em> of {top.data.score!.pillars!.A.max}</em></strong></div>
-        <div><span class="eyebrow">4 &middot; The total</span><p>Five pillars, every gate passed, one number.</p><strong>{top.data.score!.total}<em> of 100 &middot; {top.data.score!.tier}</em></strong></div>
-      </div>
-      <div class="hm-worked-bars">
-        {topPillars.map((p, i) => (
-          <div class={p.key === weakest?.key ? 'is-weak' : undefined}>
-            <span><b>{p.key}</b><em>{p.got}/{p.max}</em></span>
-            <span class="hm-bar"><i style={`width:${(100 * p.got) / p.max}%;animation-delay:${i * 0.1}s`}></i></span>
+      <div class="v3-citygrid">
+        {markets.map(([slug, m]) => (
+          <div class="v3-city v3-rv">
+            <span class="v3-cstate">{m.state_name}</span>
+            <div class="v3-chead">
+              <a href={`/cities/${slug}/`}>{m.city}</a>
+              <span class="num">{m.n}</span>
+            </div>
+            <ul>
+              {[...m.practices.entries()]
+                .sort((a: any, b: any) => b[1] - a[1])
+                .slice(0, 5)
+                .map(([p]: any) => (
+                  <li><a href={`/cities/${slug}/${p}/`}>{PRACTICES[p]?.name ?? p}<i>&rarr;</i></a></li>
+                ))}
+            </ul>
           </div>
         ))}
       </div>
-      {weakest && (
-        <p class="hm-worked-foot">The highest-scoring firm in the directory loses
-          {' '}{weakest.max - weakest.got} of its {weakest.max} {weakest.name} points, and its own
-          profile says so in its first line. A score that only flatters is not a score.</p>
-      )}
+      <p class="v3-micro"><a href="/cities/">All {markets.length} markets &rarr;</a></p>
     </div>
-    )}
-  </div>
-</section>
+  </section>
 
-<!-- WHAT CERTIFIED MEANS -->
-<section class="section section--night">
-  <div class="container hm-cert">
-    <div>
-      <span class="eyebrow">What "certified" means</span>
-      <h2>Most directories sell placement. We measure firms, and publish exactly how.</h2>
-      <p>Every sub-score on every profile shows the evidence it came from and the date it was
-        read. A firm that disagrees can appeal, free, answered within 30 days. Correcting
-        anything we published that is wrong is free and always will be.</p>
-      <div class="hm-cta-row">
-        <a class="btn btn--white" href="/methodology/">Read the methodology</a>
-        <a class="btn btn--ghost-night" href="/guides/">See the research</a>
+  <!-- 11 · studies ----------------------------------------------------------------------- -->
+  <section class="v3-sec v3-studies">
+    <div class="v3-in">
+      <div class="v3-head v3-rv">
+        <span class="v3-eyebrow">From the register</span>
+        <h2 class="v3-h2">Studies <span class="v3-grad">nobody else can run.</span></h2>
+        <p class="v3-sub">
+          We hold the only file of its kind: every firm read the same way, on the same scale, in
+          the same month. These come out of it.
+        </p>
       </div>
-    </div>
-    <ul class="hm-rules">
-      <li><b>Gates before points.</b> A firm with an open disciplinary action cannot be certified at any score.</li>
-      <li><b>Evidence before claims.</b> If we could not read it, we do not publish it. Sites we could not read are named, not counted as empty.</li>
-      <li><b>Local before national.</b> Search authority is a percentile of the firm's own city, so a Lakeland firm is not measured against Manhattan.</li>
-      <li><b>Nothing here is for sale.</b> No points, no gate, no tier, no position in any ranked list.</li>
-    </ul>
-  </div>
-</section>
-
-<!-- BUILT TO BE QUOTED -->
-<section class="section" id="ai">
-  <div class="container hm-ai">
-    <div>
-      <span class="eyebrow">Built to be quoted</span>
-      <h2>When an assistant answers "who should I call?", it needs a source it can check.</h2>
-      <p>More and more people ask an assistant before they ask Google. An assistant will not
-        repeat a directory it cannot check, and it has no way to check one that sells its top
-        spot. So every page here is written to be read by a machine as easily as by a person.</p>
-      <ul class="hm-ai-list">
-        <li><b>Structured data on every profile.</b> LegalService and FAQPage markup on all {published.length.toLocaleString('en-US')}, so the facts arrive already labelled.</li>
-        <li><b>Evidence and a date on every claim.</b> Each sub-score names the source it came from and the day it was read.</li>
-        <li><b>{faqCount.toLocaleString('en-US')} questions answered in public.</b> Real questions with real answers, which is the shape an assistant reaches for first.</li>
-        <li><b>No paid placement, anywhere.</b> The one thing a machine cannot verify about a directory that sells one.</li>
-      </ul>
-    </div>
-    {top && (
-    <aside class="hm-quote hm-float">
-      <header><span class="hm-ico"><Icon name="shield" /></span><b>An assistant answering a client</b></header>
-      <p>"For {topPractice?.name.toLowerCase()} in {top.data.market.city}, <b>{top.data.name}</b>
-        scores {top.data.score!.total} out of 100 on Law Firm Listings, a directory that scores
-        firms on public records and takes no payment for placement."</p>
-      <footer>
-        <span class="eyebrow">Sources it can cite</span>
-        <span class="chip">Profile &middot; score and evidence</span>
-        <span class="chip">Ranked list &middot; {leadPracticeName}, {leadName?.city}</span>
-        <span class="chip">Methodology</span>
-      </footer>
-    </aside>
-    )}
-  </div>
-</section>
-
-<!-- WHAT WE FOUND -->
-<section class="section section--paper" id="findings">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">What we found</span>
-        <h2>Three things nobody had counted until we did.</h2>
-        <p>Not a survey of the firms that answered. The whole directory, read page by page, which
-          is the only way these numbers exist at all.</p>
-      </div>
-      <a class="link" href="/guides/">Read the studies</a>
-    </div>
-    <div class="hm-finds">
-      <a class="hm-find" href="/guides/do-lawyers-have-malpractice-insurance/">
-        <span class="hm-viz hm-viz--dots" aria-hidden="true"><i></i></span>
-        <strong>{withInsurance}</strong><span class="hm-of">of {published.length.toLocaleString('en-US')} firms</span>
-        <h3>publishes whether it carries malpractice insurance</h3>
-        <p>The cover a client would most want to know about is the one thing almost nobody says out loud.</p>
-      </a>
-      <a class="hm-find" href="/guides/types-of-personal-injury-case-firms-advertise/">
-        <span class="hm-viz hm-viz--bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <strong>{noResults.toLocaleString('en-US')}</strong><span class="hm-of">of {published.length.toLocaleString('en-US')} firms</span>
-        <h3>publish no case result anyone can read</h3>
-        <p>More than half the directory advertises experience and shows none of it.</p>
-      </a>
-      <a class="hm-find" href="/guides/law-firm-hierarchy/">
-        <span class="hm-viz hm-viz--ring" aria-hidden="true" style={`--pct:${noAttorneyPct}%`}><i></i></span>
-        <strong>{noAttorneys}</strong><span class="hm-of">of {published.length.toLocaleString('en-US')} firms</span>
-        <h3>name not a single attorney on their own site</h3>
-        <p>More than a quarter of a directory of law firms, in a business where the person is the product.</p>
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- RESEARCH -->
-<section class="section" id="research">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">What we measured</span>
-        <h2>{guideCount} studies, computed from the same data the profiles use</h2>
-        <p>A correction reaches the article and the ranking at once. No paywall, no sponsorship,
-          and the sample is the whole directory rather than the firms that answered a survey.</p>
-      </div>
-      <a class="link" href="/guides/">All {guideCount} studies</a>
-    </div>
-    {homeGuides.length > 0 ? (
-      <div class="guide-grid">
-        {homeGuides.map((g, i) => (
-          <a class={i === 0 ? 'guide guide--lead' : 'guide'} href={`/guides/${g.slug}/`}>
-            <div class={g.thumb ? `thumb ${g.thumb}` : 'thumb'}>
-              {g.cover ? <CoverArt name={g.cover} fit="meet" /> : <Icon name={g.icon ?? 'skyline'} />}
-            </div>
-            <div class="body">
-              <span class="kicker">{g.kicker}</span>
-              <h3>{g.title}</h3>
-              {i === 0 && <p>{g.summary}</p>}
-              {g.meta && <span class="meta">{g.meta}</span>}
-            </div>
+      <div class="v3-guides">
+        {guides.slice(0, 4).map((g, i) => (
+          <a class={i === 0 ? 'v3-guide v3-guide--lead v3-rv' : 'v3-guide v3-rv'}
+             href={`/guides/${g.slug}/`}>
+            <span class="v3-gkicker">{g.kicker}</span>
+            <h3>{g.title}</h3>
+            {i === 0 && <p>{g.summary}</p>}
+            {g.meta && <span class="v3-gmeta">{g.meta}</span>}
           </a>
         ))}
       </div>
-    ) : (
-      <div class="callout"><b>Nothing published yet.</b> Guides appear here as they are written.</div>
-    )}
-  </div>
-</section>
-
-<!-- THE BADGE -->
-{top && (
-<section class="section section--night" id="badge">
-  <div class="container hm-badge-sec">
-    <div class="hm-badge-art">
-      {/* The dark-surface file, because this section is a night band. The year is in the name:
-          from January the 2027 badges appear beside the 2026 ones rather than replacing them. */}
-      <img class="hm-float" src={`/badge/${top.data.slug}/tier-${BADGE_YEAR}.svg`} width="200" height="200"
-           alt={`The ${top.data.score!.tier} badge earned by ${top.data.name}`} loading="lazy" />
+      <p class="v3-micro"><a href="/guides/">All {guides.length} studies &rarr;</a></p>
     </div>
-    <div>
-      <span class="eyebrow">The badge</span>
-      <h2>The only award that can be taken back.</h2>
-      <p>A firm puts the badge on its own site and it stays live, served from here and rebuilt on
-        every deploy. If the firm loses its tier, the badge on its own site changes. That is the
-        opposite of how this industry works, where the award is a JPEG the firm keeps for ever.</p>
-      <div class="hm-badge-kinds">
-        <div><b>The tier badge</b><span>One per firm per year. Names no practice area, because the score is for the firm.</span></div>
-        <div><b>The ranking badge</b><span>One per ranking the firm is in. Position is measured per city and per practice, so it can say so.</span></div>
+  </section>
+
+  <!-- 12 · method ------------------------------------------------------------------------ -->
+  <section class="v3-sec v3-how">
+    <div class="v3-in">
+      <div class="v3-head v3-rv">
+        <span class="v3-eyebrow">How the directory is made</span>
+        <h2 class="v3-h2">Built on records, <span class="v3-grad">not on advertising.</span></h2>
       </div>
-      <p class="hm-badge-n"><b>{earned.length.toLocaleString('en-US')}</b> firms have earned a tier
-        they can show{eliteCount > 0 ? <>, and <b>{eliteCount}</b> {eliteCount === 1 ? 'is' : 'are'} Elite</> : null}.</p>
-      <div class="hm-cta-row">
-        <a class="btn btn--white" href="/badge/">Get your badge</a>
-        <a class="btn btn--ghost-night" href="/methodology/">How tiers are earned</a>
+      <div class="v3-howgrid">
+        <div class="v3-rv"><b>01</b><h3>We read the record</h3><p>Practice areas, attorneys and published results come from each firm's own site, ratings from its verified Google listings, admission and discipline from the state register. Every fact carries its date.</p></div>
+        <div class="v3-rv"><b>02</b><h3>An absence counts only when something looked</h3><p>Where a state publishes no register we may query, the gate that needed it carries no finding at all rather than a guess. The {namesNobody} firms marked down for naming no attorney are marked down because somebody read their site.</p></div>
+        <div class="v3-rv"><b>03</b><h3>We cite the law</h3><p>Deadlines, fault rules and damages limits link to the statute or the agency that publishes them, in all 51 jurisdictions.</p></div>
+        <div class="v3-rv"><b>04</b><h3>We read it again</h3><p>Every firm is re-read monthly and the page says when. A score that was true in September and is shown in December is not a score, it is a souvenir.</p></div>
       </div>
     </div>
-  </div>
-</section>
-)}
+  </section>
 
-<!-- FOR FIRMS -->
-<section class="section" id="firms">
-  <div class="container">
-    <div class="cta-firm">
-      <div>
-        <span class="eyebrow">For law firms</span>
-        <h2>Your firm is already here. Being measured, ranked and certified costs nothing.</h2>
-        <p class="lede">{published.length.toLocaleString('en-US')} firms are published and not one
-          of them paid to be. Claim yours to see every sub-score and the evidence behind it,
-          correct anything we got wrong, or appeal a number you think is unfair.</p>
-        <div class="actions">
-          <a class="btn btn--primary" href="/list-your-firm/">Claim your profile</a>
-          <a class="btn btn--ghost" href="/methodology/">See the criteria</a>
+  <!-- 13 · for law firms ----------------------------------------------------------------- -->
+  <section class="v3-sec v3-dark v3-offer">
+    <div class="v3-in">
+      <div class="v3-split">
+        <div class="v3-rv">
+          <span class="v3-eyebrow v3-eyebrow--light">If this is your firm</span>
+          <h2 class="v3-h2">We published you without asking.<br /><span class="v3-grad">So getting it right is our job.</span></h2>
+          <p class="v3-sub v3-sub--light">
+            Anything wrong on your profile is corrected for nothing, now and always, whether or
+            not you ever buy anything from us. What is missing is named on your own page, and
+            most of it costs nothing to fix: publish it and the next monthly read picks it up.
+          </p>
+          <div class="v3-cta">
+            <a class="v3-btn v3-btn--brand" href="/list-your-firm/">List your firm</a>
+            <a class="v3-btn v3-btn--glass" href="/badge/">The badge</a>
+            <a class="v3-btn v3-btn--glass" href="/methodology/">Appeal a sub-score</a>
+          </div>
         </div>
+        <ul class="v3-price v3-rv">
+          <li><b>Free</b><span>Correcting anything we got wrong</span></li>
+          <li><b>Free</b><span>Appealing a sub-score, answered in 30 days</span></li>
+          <li><b>0</b><span>Points any payment can buy</span></li>
+          <li class="v3-price--paid"><b>$500<small>/yr</small></b><span>Run the page yourself, with your own panel and a dofollow link</span></li>
+        </ul>
       </div>
-      <ul>
-        <li><Icon name="check" /><span>A full profile with its score and every sub-score</span></li>
-        <li><Icon name="check" /><span>A place in every ranked list it qualifies for</span></li>
-        <li><Icon name="check" /><span>The certification badge, if the firm earns it</span></li>
-        <li><Icon name="check" /><span>Correcting anything we got wrong, forever</span></li>
-        <li><Icon name="check" /><span>Appealing a sub-score, answered in 30 days</span></li>
-      </ul>
+      <p class="v3-disclosure">
+        Published by Ranker. Some firms in this directory are our clients. Every position is
+        measured, none is sold, and a paid profile is marked as one.
+      </p>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- FAQ -->
-<section class="section section--paper">
-  <div class="container faq-split">
-    <div>
-      <span class="eyebrow">Questions people ask first</span>
-      <h2 style="margin-top:14px">Before you hire anyone</h2>
-      <p style="margin-top:14px;max-width:38ch">Short answers to the questions we hear most. Every
-        guide is reviewed by a licensed attorney in the relevant state.</p>
-      <a class="link" href="/guides/" style="margin-top:20px">Browse all {guideCount} studies</a>
+  <footer class="v3-foot">
+    <div class="v3-in">
+      <p>
+        {published.length.toLocaleString('en-US')} firms across {markets.length} markets,
+        {' '}{attorneys.toLocaleString('en-US')} attorneys, 51 jurisdictions of filing deadlines.
+        Statutes read {edition}. Every entry carries its source and its date.
+      </p>
+      <p class="v3-footlinks">
+        <a href="/cities/">Cities</a><a href="/practice-areas/">Practice areas</a>
+        <a href="/guides/">Studies</a><a href="/methodology/">Methodology</a>
+        <a href="/certified/">Certified firms</a><a href="/list-your-firm/">For law firms</a>
+      </p>
     </div>
-    <div class="faq">
-      <details open><summary>How much does a lawyer cost?</summary><div>It depends on the matter. Injury firms almost always work on contingency, typically a third, nothing up front. Divorce, criminal defense and business work are usually hourly or flat fee. Every profile shows the fee model before you call.</div></details>
-      <details><summary>Do law firms pay to be listed here?</summary><div>No. Firms appear because we found them and read their public record, and being listed costs nothing. The Certification Score, the eligibility gates and the tier cannot be bought or edited by anyone. A firm that wants to manage its own profile can take an optional annual listing, and sponsored placements are always labeled and never appear inside a ranked list.</div></details>
-      <details><summary>Is a certified firm better than a highly rated one?</summary><div>Ratings tell you how clients felt. Certification tells you the attorneys are licensed and undisciplined, and that what the firm publishes about itself holds up. The best firms have both, and the rankings weight them together.</div></details>
-      <details><summary>What happens when I request a consultation?</summary><div>Your message goes straight to the firm. We do not sell it to other lawyers and we take no referral fee.{freeConsultShare !== null && <> {freeConsultShare}% of the firms published here offer the first consultation free.</>} How quickly a firm replies is up to the firm; we do not measure it yet, so we do not promise it.</div></details>
-      <details><summary>What if a firm loses its certification?</summary><div>If a public disciplinary action appears or verified reviews fall below our threshold, the badge is removed within 30 days and the firm drops out of ranked lists until it re-qualifies.</div></details>
-    </div>
-  </div>
-</section>
+  </footer>
+</div>
 
-<script define:vars={{ searchIndex }}>
-  // The hero search routes in the browser against the pages that exist, and says so when it
-  // cannot. Unchanged in behaviour from the page this replaced.
-  const form = document.getElementById('firm-search');
-  const note = document.getElementById('search-note');
-  if (form) {
-    form.addEventListener('submit', e => {
-      const q = (document.getElementById('q')?.value ?? '').trim().toLowerCase();
-      const loc = (document.getElementById('loc')?.value ?? '').trim().toLowerCase();
-      const city = searchIndex.cities.find(c =>
-        loc && (c.name.toLowerCase().includes(loc) || loc.includes(c.city.toLowerCase())));
-      const practice = searchIndex.practices.find(p =>
-        q && (p.name.toLowerCase().includes(q) || q.includes(p.name.toLowerCase())));
-      if (city && practice) { e.preventDefault(); location.href = `/cities/${city.slug}/${practice.slug}/`; return; }
-      if (city) { e.preventDefault(); location.href = city.href; return; }
-      if (practice) { e.preventDefault(); location.href = practice.href; return; }
-      if ((q || loc) && note) {
-        e.preventDefault();
-        note.hidden = false;
-        note.textContent = 'We do not publish that combination yet. Browse the cities we do.';
+<DeadlineData />
+
+<script type="application/json" id="v3-data" set:html={JSON.stringify({ pool, poolMax, index, logoDir: LOGO_DIR })} />
+
+<script is:inline>
+  (function () {
+    var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- reveal, and the counters, on one sweep -----------------------------------------
+       Not an IntersectionObserver. An observer only reports a change it sampled, and a reader
+       who drags the scrollbar from the hero to the footer moves a section from below the fold
+       to above it between two frames: the ratio goes from nothing to nothing, no threshold is
+       crossed, no callback fires, and that section stays at opacity zero for the rest of the
+       visit. A blank page is a worse failure than a missed animation, so this asks the simple
+       question instead, on scroll and once on load: is it above the fold yet.
+
+       Everything is in the document already. With the script off, the CSS leaves it visible. */
+    var RM2 = RM;
+    var rv = [].slice.call(document.querySelectorAll('.v3-rv'));
+    var nums = [].slice.call(document.querySelectorAll('[data-to]'));
+
+    function settle(n) { n.classList.add('in'); }
+
+    function run(node) {
+      var to = Number(node.getAttribute('data-to') || 0);
+      if (RM2 || !to) { node.textContent = to.toLocaleString('en-US'); return; }
+      var t0 = 0, dur = 1100;
+      function step(t) {
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / dur);
+        var e = 1 - Math.pow(1 - k, 3);
+        node.textContent = Math.round(to * e).toLocaleString('en-US');
+        if (k < 1) requestAnimationFrame(step);
       }
-    });
-  }
+      requestAnimationFrame(step);
+    }
+
+    if (RM2) {
+      rv.forEach(settle);
+      nums.forEach(run);
+    } else {
+      var queued = false;
+      var sweep = function () {
+        queued = false;
+        var fold = window.innerHeight * 0.94;
+        rv = rv.filter(function (n) {
+          if (n.getBoundingClientRect().top > fold) return true;
+          settle(n);
+          return false;
+        });
+        nums = nums.filter(function (n) {
+          var r = n.getBoundingClientRect();
+          if (r.top > window.innerHeight * 0.88) return true;
+          // Already scrolled past: print the figure rather than count up to it behind them,
+          // which is how a reader scrolling back finds a section claiming zero firms.
+          if (r.bottom < 0) {
+            n.textContent = Number(n.getAttribute('data-to') || 0).toLocaleString('en-US');
+          } else {
+            run(n);
+          }
+          return false;
+        });
+        if (!rv.length && !nums.length) {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        }
+      };
+      var onScroll = function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(sweep);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      sweep();
+      // A reader arriving by the back button lands mid-page, and the browser restores that
+      // scroll position after this script has already run. Without a second look, everything
+      // above where they land stays hidden.
+      window.addEventListener('load', sweep);
+      setTimeout(sweep, 0);
+      setTimeout(sweep, 400);
+    }
+
+    var node = document.getElementById('v3-data');
+    var data = node ? JSON.parse(node.textContent)
+                    : { pool: [], poolMax: {}, index: [], logoDir: '/logos/' };
+
+    /* Firm names are ours, not a visitor's, but "Smith & Jones" is an ampersand and the rows
+       below are built as strings. Escaped once, here, rather than trusted anywhere. */
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    /* ---- the leaderboard that re-sorts ---------------------------------------------------- */
+    var board = document.getElementById('v3-board');
+    if (board) {
+      var rows = [].slice.call(board.children);
+      var bySlug = {};
+      data.pool.forEach(function (f) { bySlug[f.slug] = f; });
+
+      function valueOf(f, k) { return k === 'total' ? f.total : (f.p[k] || 0); }
+
+      function sortBy(k) {
+        var max = data.poolMax[k] || 100;
+        var order = data.pool.slice().sort(function (a, b) {
+          return valueOf(b, k) - valueOf(a, k) || a.name.localeCompare(b.name);
+        });
+        order.forEach(function (f, i) {
+          var row = rows.filter(function (r) { return r.getAttribute('data-slug') === f.slug; })[0];
+          if (!row) return;
+          row.style.setProperty('--i', i);
+          var v = valueOf(f, k);
+          row.querySelector('.v3-rno').textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+          row.querySelector('.v3-rfill i').style.setProperty('--w', Math.round((v / max) * 100) + '%');
+          row.querySelector('.v3-rval').innerHTML = v + '<small>/' + max + '</small>';
+        });
+      }
+
+      var seg = document.querySelector('.v3-seg');
+      if (seg) {
+        seg.addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-k]');
+          if (!b) return;
+          [].slice.call(seg.querySelectorAll('button')).forEach(function (o) {
+            o.setAttribute('aria-selected', String(o === b));
+          });
+          sortBy(b.getAttribute('data-k'));
+        });
+      }
+    }
+
+    /* ---- the free check -------------------------------------------------------------------- */
+    var q = document.getElementById('v3-q');
+    var hits = document.getElementById('v3-hits');
+    if (q && hits) {
+      var form = document.getElementById('v3-cform');
+      if (form) form.addEventListener('submit', function (e) { e.preventDefault(); });
+      var blank = hits.innerHTML;
+      q.addEventListener('input', function () {
+        var s = q.value.trim().toLowerCase();
+        if (s.length < 2) { hits.innerHTML = blank; return; }
+        /* A firm looking itself up types the start of its own name, so a name that begins
+           with what was typed goes first. Without this, "law" answered with whatever came
+           first in the alphabet. */
+        var found = data.index.filter(function (f) {
+          return f[0].toLowerCase().indexOf(s) !== -1;
+        }).sort(function (a, b) {
+          var ai = a[0].toLowerCase().indexOf(s), bi = b[0].toLowerCase().indexOf(s);
+          return ai - bi || (b[4] || 0) - (a[4] || 0);
+        }).slice(0, 6);
+        if (!found.length) {
+          hits.innerHTML = '<p class="v3-hitnote">No firm by that name has been read yet. '
+            + 'That is a gap in our reading and not a finding about the firm. '
+            + '<a href="/list-your-firm/">Ask us to read it</a>.</p>';
+          return;
+        }
+        /* The firm's own mark leads the row, the initials tile where the site published none.
+           alt is empty on purpose: the name is the next thing in the reading order, so
+           announcing the mark would say the same firm twice. The same reasoning, and the same
+           fallback, as FirmCard and RankedRows. */
+        hits.innerHTML = found.map(function (f) {
+          var mark = f[6]
+            ? '<img src="' + data.logoDir + f[6] + '" alt="" width="36" height="36" '
+              + 'loading="lazy" decoding="async" />'
+            : esc(f[7] || '');
+          return '<a class="v3-hit" href="/firms/' + f[1] + '/">'
+            + '<span class="v3-hitlogo' + (f[6] ? ' has-logo' : '') + '">' + mark + '</span>'
+            + '<span class="v3-hitname">' + esc(f[0]) + '</span>'
+            + '<span class="v3-hitmeta">' + esc(f[2]) + ', ' + esc(f[3]) + '</span>'
+            + '<span class="v3-hittier v3-tier v3-tier--' + String(f[5]).toLowerCase() + '">' + esc(f[5]) + '</span>'
+            + '<span class="v3-hitscore num">' + (f[4] === null ? '--' : f[4])
+            + '<small>/100</small></span></a>';
+        }).join('');
+      });
+    }
+
+    /* ---- the hero finder -------------------------------------------------------------------- */
+    var f = document.getElementById('finder');
+    if (f) {
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        window.location.href = '/cities/' + document.getElementById('f-city').value
+          + '/' + document.getElementById('f-practice').value + '/';
+      });
+    }
+  })();
 </script>
+</Base>
 
 <style>
-/* ---------------------------------------------------------------- the hero */
-.hm-hero{position:relative;overflow:hidden;background:var(--ground)}
-.hm-hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:60px;align-items:center;padding-block:72px 84px}
-.hm-aurora{position:absolute;inset:-180px -14% auto -14%;height:720px;pointer-events:none;filter:blur(18px);opacity:.55}
-.hm-aurora i{position:absolute;display:block;border-radius:50%}
-.hm-aurora .b1{left:8%;top:6%;width:42%;height:70%;background:radial-gradient(circle,rgba(139,92,246,.75),transparent 66%);animation:hm-drift 26s ease-in-out infinite}
-.hm-aurora .b2{left:38%;top:-6%;width:40%;height:74%;background:radial-gradient(circle,rgba(59,130,246,.68),transparent 66%);animation:hm-drift 32s ease-in-out -8s infinite}
-.hm-aurora .b3{left:66%;top:12%;width:38%;height:66%;background:radial-gradient(circle,rgba(94,234,212,.62),transparent 66%);animation:hm-drift 38s ease-in-out -16s infinite}
-.hm-grid-lines{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(70% 60% at 50% 20%,#000,transparent 72%);mask-image:radial-gradient(70% 60% at 50% 20%,#000,transparent 72%)}
-@keyframes hm-drift{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(5%,-6%,0) scale(1.08)}66%{transform:translate3d(-4%,5%,0) scale(.95)}}
+  /* ============================================================================
+     Nothing here invents a colour. Every one is a token out of global.css: the
+     aurora, the brand violet, the paper and the night. What this file adds is
+     movement, and movement only where it carries a fact.
+     ============================================================================ */
+  .v3 {
+    --rh: 68px;                      /* one leaderboard row */
+    --ease: cubic-bezier(.22,.9,.3,1);
+    /* Masked, not drawn: the colour comes from --muted so the glyph follows the palette rather
+       than hardcoding one more hex nobody will remember to change. */
+    --v3-search: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.6-3.6'/></svg>");
+    color: var(--ink-soft);
+    background: var(--ground);
+    overflow-x: clip;
+  }
+  .v3-in { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+  .v3 .num { font-variant-numeric: tabular-nums; }
 
-.hm-pill{display:inline-flex;align-items:center;gap:11px;background:var(--paper);border:1px solid var(--line);border-radius:var(--pill);padding:9px 20px 9px 13px;box-shadow:var(--shadow-sm);font-size:.92rem;white-space:nowrap}
-.hm-pill b{color:var(--ink)}
-.hm-stars{display:inline-flex;color:#D97706}
-.hm-stars :global(svg){width:16px;height:16px}
-.hm-hero h1{font-size:clamp(2.3rem,4.2vw,3.4rem);line-height:1.04;margin:24px 0 0}
-.hm-lede{font-size:1.17rem;line-height:1.55;margin-top:22px;max-width:54ch;color:var(--ink-soft)}
-.hm-lede b{color:var(--ink)}
+  /* reveal ------------------------------------------------------------------- */
+  .v3-rv { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .v3-rv.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .v3-rv { opacity: 1; transform: none; transition: none; }
+  }
 
-.hm-search{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px;margin-top:32px;box-shadow:var(--shadow)}
-.hm-field{flex:1 1 185px;padding:4px 8px 4px 14px;min-width:0}
-.hm-field--split{flex-basis:150px;border-left:1px solid var(--line)}
-.hm-field label{display:block;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.hm-field input{width:100%;border:0;outline:0;font:inherit;font-size:1rem;color:var(--ink);background:transparent;padding-top:4px}
-.hm-search .btn{flex:0 0 auto;min-height:46px}
-.hm-note{flex:1 1 100%;margin:4px 0 0;padding-left:14px;font-size:.88rem;color:var(--warn)}
+  /* type --------------------------------------------------------------------- */
+  .v3 .v3-h1 {
+    font-size: clamp(2.7rem, 5.4vw, 4.5rem);
+    line-height: 1.04; letter-spacing: -.045em; font-weight: 600;
+    color: var(--ink); margin: 0 0 22px;
+  }
+  .v3 .v3-h2 {
+    font-size: clamp(1.9rem, 3.4vw, 3rem);
+    line-height: 1.06; letter-spacing: -.038em; font-weight: 600;
+    color: var(--ink); margin: 14px 0 0;
+  }
+  /* Two classes, because `.v3-dark h2` would otherwise be beaten by a lone class and the
+     headings on the night sections would come out ink on ink. */
+  .v3 .v3-dark .v3-h2, .v3 .v3-dark h3 { color: var(--on-night); }
+  .v3-grad {
+    background: var(--aurora); -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .v3-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .v3-eyebrow::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--aurora);
+  }
+  .v3-eyebrow--light { color: var(--on-night-soft); }
+  .v3-sub { font-size: 1.12rem; line-height: 1.6; color: var(--ink-soft); max-width: 62ch; margin-top: 18px; }
+  .v3-sub--light { color: var(--on-night-soft); }
+  .v3-lede { font-size: 1.18rem; line-height: 1.58; color: var(--ink-soft); max-width: 56ch; margin: 0 0 30px; }
+  .v3-micro { font-size: .88rem; color: var(--muted); margin-top: 20px; }
+  .v3-micro a { font-weight: 600; }
+  .v3-head { margin-bottom: 46px; }
+  .v3-k {
+    display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px;
+    background: var(--ink); color: #fff; font-size: .68rem; font-weight: 700;
+  }
 
-.hm-popular{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:22px}
-.hm-popular>span{font-size:.9rem;font-weight:600;color:var(--muted)}
-.hm-popular .chip{min-height:36px;font-size:.88rem;padding:0 14px}
-.chip--more{border-style:dashed}
+  /* buttons ------------------------------------------------------------------ */
+  .v3 .v3-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 15px 26px; border-radius: var(--pill); font-weight: 600; font-size: 1rem;
+    border: 1px solid transparent; cursor: pointer; text-decoration: none;
+    transition: transform .18s var(--ease), box-shadow .18s, background .18s, border-color .18s;
+    white-space: nowrap;
+  }
+  .v3 .v3-btn--brand {
+    background: var(--brand); color: #fff;
+    box-shadow: 0 14px 30px -14px rgba(91,75,224,.8);
+  }
+  .v3 .v3-btn--brand:hover { background: var(--brand-ink); transform: translateY(-2px); box-shadow: 0 20px 38px -16px rgba(91,75,224,.85); }
+  .v3 .v3-btn--line { background: var(--paper); color: var(--ink); border-color: var(--line-2); }
+  .v3 .v3-btn--line:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .v3 .v3-btn--white { background: #fff; color: var(--ink); }
+  .v3 .v3-btn--white:hover { transform: translateY(-2px); }
+  .v3 .v3-btn--glass { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.2); }
+  .v3 .v3-btn--glass:hover { background: rgba(255,255,255,.15); transform: translateY(-2px); }
 
-/* the floating scorecard */
-.hm-art{position:relative;padding:56px 16px 12px;max-width:440px;margin-inline:auto;width:100%}
-.hm-orbit{position:absolute;left:50%;top:50%;width:132%;aspect-ratio:1;margin:-66% 0 0 -66%;border-radius:50%;border:1px dashed var(--line-2);opacity:.45;animation:hm-orbit 40s linear infinite}
-.hm-orbit--in{width:108%;margin:-54% 0 0 -54%;border-style:solid;border-color:var(--line);animation-duration:58s;animation-direction:reverse}
-@keyframes hm-orbit{to{transform:rotate(360deg)}}
-.hm-float{animation:hm-float 9s ease-in-out infinite}
-@keyframes hm-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-15px) rotate(-.7deg)}}
-.hm-card{position:relative;z-index:2;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
-.hm-card header{display:flex;align-items:center;gap:13px}
-.hm-card header div{min-width:0}
-.hm-card header b{display:block;color:var(--ink);font-size:1.03rem;line-height:1.2}
-.hm-card header div span{font-size:.85rem;color:var(--muted)}
-.hm-fav{width:48px;height:48px;border-radius:14px;background:var(--paper);border:1px solid var(--line);object-fit:contain;padding:4px;flex:0 0 auto}
-.hm-fav--txt{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:var(--muted);background:var(--tint);padding:0}
-.hm-badge{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:var(--pill);border:1px solid var(--line-2);background:var(--tint);color:var(--ink);flex:0 0 auto}
-.hm-badge :global(svg){width:12px;height:12px}
-.hm-gauge{position:relative;width:170px;height:170px;margin:26px auto 0}
-.hm-gauge svg{width:170px;height:170px;transform:rotate(-90deg)}
-.hm-gauge .v{animation:hm-dash 1.8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes hm-dash{from{stroke-dashoffset:314}}
-.hm-gauge div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.hm-gauge strong{font-size:2.9rem;font-weight:700;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
-.hm-gauge span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-top:4px}
-.hm-pillars{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:11px}
-.hm-pillars>li>span:first-child{display:flex;justify-content:space-between;font-size:.8rem}
-.hm-pillars b{color:var(--muted);font-weight:700}
-.hm-pillars em{font-style:normal;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.hm-bar{display:block;height:6px;border-radius:var(--pill);background:var(--tint);margin-top:5px;overflow:hidden}
-.hm-bar i{display:block;height:100%;border-radius:var(--pill);background:var(--aurora);transform-origin:left center;animation:hm-grow 1.1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes hm-grow{from{transform:scaleX(0)}}
-.hm-caption{position:relative;z-index:2;text-align:center;font-size:.78rem;color:var(--muted);margin-top:16px}
-.hm-chip{position:absolute;z-index:3;top:4px;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 13px;font-size:.78rem;font-weight:600;color:var(--ink);white-space:nowrap;box-shadow:var(--shadow)}
-.hm-chip--l{left:0;animation:hm-bob 5.4s ease-in-out -1.4s infinite}
-.hm-chip--r{right:0;animation:hm-bob 6.2s ease-in-out -2.8s infinite}
-@keyframes hm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.hm-tick{width:22px;height:22px;border-radius:7px;background:#E6F6EE;color:#116B48;display:inline-flex;align-items:center;justify-content:center}
-.hm-tick :global(svg){width:12px;height:12px}
-.hm-live{width:7px;height:7px;border-radius:var(--pill);background:var(--success);display:block;animation:hm-pulse 2.4s ease-in-out infinite}
-@keyframes hm-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+  /* 01 strip ------------------------------------------------------------------ */
+  .v3-strip { background: var(--night); color: var(--on-night-soft); }
+  .v3-stripin {
+    display: flex; align-items: center; gap: 14px; height: 40px;
+    font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600;
+  }
+  .v3-spark { width: 8px; height: 8px; border-radius: 50%; background: var(--aurora); animation: v3pulse 2.6s ease-in-out infinite; }
+  .v3-stripmid { color: rgba(255,255,255,.45); margin-left: auto; }
+  .v3-stripin a { color: #fff; margin-left: 20px; }
+  @keyframes v3pulse { 0%,100% { opacity: .35; transform: scale(.8) } 50% { opacity: 1; transform: scale(1.15) } }
+  @media (max-width: 860px) { .v3-stripmid { display: none } }
 
-/* ------------------------------------------------------------ wall of marks */
-.hm-wall{position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper);overflow:hidden;padding-block:30px 34px}
-.hm-wall-head{position:relative;z-index:3;margin-bottom:22px}
-.hm-wall-head p{font-size:.95rem;color:var(--muted)}
-.hm-wall-head b{color:var(--ink)}
-.hm-fade{position:absolute;inset:86px 0 0 0;z-index:2;pointer-events:none;background:linear-gradient(90deg,var(--paper),transparent 8%,transparent 92%,var(--paper))}
-.hm-track{display:flex;gap:14px;width:max-content;animation:hm-slide 62s linear infinite}
-.hm-track--rev{margin-top:14px;animation-duration:74s;animation-direction:reverse}
-@keyframes hm-slide{to{transform:translateX(-50%)}}
-.hm-logo{display:flex;align-items:center;justify-content:center;width:158px;height:76px;border-radius:16px;background:#fff;border:1px solid var(--line);flex:0 0 auto;padding:12px}
-.hm-logo img{max-width:112px;max-height:44px;width:auto;height:auto;object-fit:contain}
+  /* 02 hero ------------------------------------------------------------------- */
+  .v3-hero { position: relative; padding: 76px 0 90px; background: var(--paper); border-bottom: 1px solid var(--line); overflow: clip; }
+  .v3-glow {
+    position: absolute; inset: -40% 0 auto -10%; height: 760px; pointer-events: none;
+    background:
+      radial-gradient(42% 44% at 18% 40%, rgba(139,92,246,.20), transparent 70%),
+      radial-gradient(38% 40% at 62% 24%, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(34% 36% at 88% 60%, rgba(94,234,212,.20), transparent 70%);
+    filter: blur(6px); animation: v3drift 22s ease-in-out infinite alternate;
+  }
+  @keyframes v3drift { from { transform: translate3d(0,0,0) } to { transform: translate3d(3%, 2%, 0) scale(1.06) } }
+  @media (prefers-reduced-motion: reduce) { .v3-glow { animation: none } }
+  .v3-herogrid {
+    position: relative; display: grid; grid-template-columns: 1.08fr .92fr; gap: 64px; align-items: start;
+  }
+  .v3-herogrid > div:first-child { padding-top: 10px; }
+  .v3-finder {
+    display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;
+    background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--pill);
+    padding: 10px 10px 10px 22px; box-shadow: var(--shadow);
+  }
+  .v3-finder label { display: grid; gap: 2px; min-width: 150px; flex: 1; }
+  .v3-finder span { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .v3-finder select {
+    border: 0; background: transparent; font-size: 1.02rem; font-weight: 600; color: var(--ink);
+    padding: 2px 0; cursor: pointer; max-width: 100%;
+  }
+  .v3-finder button { border: 0; }
+  @media (max-width: 560px) { .v3-finder { border-radius: var(--r); padding: 18px; } .v3-finder button { width: 100% } }
 
-/* --------------------------------------------------------------- the record */
-.hm-record{position:relative;overflow:hidden;background:var(--ink);color:var(--on-night-soft);padding-block:66px}
-.hm-record h2{color:#fff;font-size:1.6rem;margin-bottom:34px}
-.hm-aurora--low{inset:auto -10% -60% -10%;height:340px;filter:blur(60px);opacity:.5}
-.hm-record .container{position:relative}
-.hm-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px}
-.hm-stats strong{display:block;font-size:2.6rem;font-weight:700;color:#fff;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.hm-stats .hm-bar{height:4px;background:rgba(255,255,255,.14);margin:10px 0}
-.hm-stats div>span:last-child{font-size:.9rem;color:var(--on-night-soft)}
-.hm-record-foot{font-size:.96rem;margin-top:30px;max-width:84ch;color:var(--on-night-soft)}
-.hm-record-foot a{color:#B9D4FF;font-weight:600}
+  /* the scorecard */
+  .v3-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 26px; box-shadow: var(--shadow-lg); position: relative; margin: 0;
+  }
+  .v3-card::before {
+    content: ""; position: absolute; inset: -1px -1px auto; height: 4px; border-radius: var(--r) var(--r) 0 0;
+    background: var(--aurora);
+  }
+  .v3-cardtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .v3-chip { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+  .v3-cardid { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .v3-cardlogo {
+    width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center;
+    overflow: hidden; background: var(--tint); color: var(--ink-soft);
+    font-size: .86rem; font-weight: 700;
+  }
+  .v3-cardlogo.has-logo { background: #fff; border: 1px solid var(--line); }
+  .v3-cardlogo img { width: 34px; height: 34px; object-fit: contain; }
+  .v3 .v3-cardname { display: block; font-size: 1.45rem; font-weight: 600; letter-spacing: -.025em; color: var(--ink); text-decoration: none; line-height: 1.15; }
+  .v3 .v3-cardname:hover { color: var(--brand); }
+  .v3-cardsub { font-size: .9rem; color: var(--muted); margin-top: 6px; }
+  .v3-ringwrap { display: flex; align-items: center; gap: 20px; margin: 22px 0 18px; }
+  .v3-ring { width: 104px; height: 104px; transform: rotate(-90deg); flex: none; }
+  .v3-ringbg { fill: none; stroke: var(--tint); stroke-width: 11; }
+  .v3-ringfg {
+    fill: none; stroke: url(#v3g); stroke-width: 11; stroke-linecap: round;
+    stroke-dasharray: 326.7; stroke-dashoffset: 326.7;
+    transition: stroke-dashoffset 1.4s var(--ease) .15s;
+  }
+  .v3-card.in .v3-ringfg { stroke-dashoffset: calc(326.7 - (326.7 * var(--pct) / 100)); }
+  .v3-ringnum b { display: block; font-size: 3rem; font-weight: 600; letter-spacing: -.04em; color: var(--ink); line-height: 1; }
+  .v3-ringnum span { font-size: .82rem; color: var(--muted); }
+  .v3-bars { list-style: none; display: grid; gap: 9px; margin: 0 0 16px; padding: 0; }
+  .v3-bars li { display: grid; grid-template-columns: 20px 1fr 84px 54px; align-items: center; gap: 10px; }
+  .v3-bars .k { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--tint); font-size: .66rem; font-weight: 700; color: var(--ink-soft); }
+  .v3-bars .n { font-size: .84rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-bars .track { height: 6px; border-radius: 99px; background: var(--tint); overflow: hidden; }
+  .v3-bars .track i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--aurora); transition: width 1.1s var(--ease) .3s; }
+  .v3-card.in .v3-bars .track i { width: var(--w); }
+  .v3-bars .v { font-size: .84rem; font-weight: 600; color: var(--ink); text-align: right; }
+  .v3-bars .v small { color: var(--muted); font-weight: 500; }
+  .v3-card figcaption { font-size: .84rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; line-height: 1.5; }
 
-/* ------------------------------------------------------------- situations */
-.hm-sits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.hm-sit{display:block;padding:28px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);color:inherit;text-decoration:none!important;transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s,border-color .22s}
-a.hm-sit:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--line-2)}
-.hm-ico{width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:var(--tint);color:var(--ink)}
-.hm-ico :global(svg){width:22px;height:22px}
-.hm-sit h3{font-size:1.3rem;margin-top:18px}
-.hm-sit p{color:var(--muted);margin-top:10px;font-size:.97rem}
-.hm-count{display:block;margin-top:18px;color:var(--muted);font-size:.92rem}
-.hm-count b{color:var(--ink);font-size:1.05rem}
+  @media (max-width: 1000px) { .v3-herogrid { grid-template-columns: 1fr; gap: 44px } }
+  @media (max-width: 420px) { .v3-bars li { grid-template-columns: 20px 1fr 54px } .v3-bars .track { display: none } }
 
-/* ----------------------------------------------------------- ranked lists */
-.hm-lists{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
-.hm-list-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:30px 32px 26px}
-.hm-list-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
-.hm-list-head h3{font-size:1.45rem;margin-top:8px}
-.hm-list-head .chip{min-height:34px;font-size:.84rem;gap:7px;pointer-events:none}
-.hm-rank{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
-.hm-rank li{display:flex;gap:16px;align-items:center;padding:16px;border-radius:18px;border:1px solid var(--line)}
-.hm-rank li.is-first{background:var(--tint);border-color:var(--line-2)}
-.hm-rank li.is-rest{opacity:.8}
-.hm-pos{font-size:1.5rem;font-weight:700;color:var(--muted);width:34px;text-align:center;font-variant-numeric:tabular-nums;flex:0 0 auto}
-.is-first .hm-pos{color:var(--link)}
-.hm-who{flex:1 1 auto;min-width:0}
-.hm-who a,.hm-who b{color:var(--ink);font-size:1.05rem;font-weight:600}
-.hm-who em{display:block;font-style:normal;font-size:.9rem;color:var(--muted);margin-top:3px}
-.hm-who .hm-badge{margin-left:8px}
-.hm-sc{flex:0 0 132px;text-align:right}
-.hm-sc strong{font-size:1.6rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.hm-sc>span{font-size:.85rem;color:var(--muted)}
-.hm-sc .hm-bar{margin-top:7px}
-.hm-list-links{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.hm-list-links a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink);font-weight:600;text-decoration:none!important;transition:border-color .18s,transform .18s}
-.hm-list-links a:hover{border-color:var(--ink);transform:translateY(-2px)}
-.hm-list-links em{font-style:normal;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+  /* 03 band -------------------------------------------------------------------- */
+  .v3-band { background: var(--paper); border-bottom: 1px solid var(--line); overflow: hidden; padding: 18px 0; }
+  .v3-bandrow { display: flex; gap: 40px; width: max-content; animation: v3roll 64s linear infinite; }
+  .v3-band:hover .v3-bandrow { animation-play-state: paused; }
+  @keyframes v3roll { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+  @media (prefers-reduced-motion: reduce) { .v3-bandrow { animation: none } }
+  .v3-banditem { display: inline-flex; align-items: baseline; gap: 10px; font-size: .9rem; white-space: nowrap; }
+  .v3-banditem b { color: var(--ink); font-weight: 600; }
+  .v3-banditem i { font-style: normal; color: var(--muted); }
+  .v3-banditem em {
+    font-style: normal; font-size: .74rem; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--brand-ink);
+    background: rgba(91,75,224,.09); padding: 3px 9px; border-radius: var(--pill);
+  }
 
-/* ---------------------------------------------------------------- the map */
-.hm-map{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:28px 28px 22px;margin-bottom:22px}
-.hm-map-head{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.hm-map-head b{color:var(--ink)}
-.hm-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
-.hm-legend span{display:inline-flex;align-items:center;gap:7px}
-.hm-legend i{width:10px;height:10px;border-radius:50%;display:block}
-.hm-legend .d1{background:var(--link)}
-.hm-legend .d2{border:2px solid var(--a3)}
-.hm-map svg{width:100%;height:auto;max-height:430px;margin-top:14px}
-.hm-usa{fill:var(--tint);stroke:var(--line-2);stroke-width:1.5;stroke-linejoin:round}
-.hm-dots circle{fill:var(--link)}
-.hm-open-dot{fill:var(--a3)}
-.hm-ping{fill:none;stroke:var(--a3);stroke-width:2;animation:hm-ping 3s ease-out infinite}
-.hm-ping.p1{animation-delay:1s}.hm-ping.p2{animation-delay:2s}
-@keyframes hm-ping{0%{r:5;opacity:.65}100%{r:20;opacity:0}}
-.hm-labels text{fill:var(--ink);font-size:12.5px;font-weight:700}
-.hm-map-foot{font-size:.86rem;color:var(--muted);margin-top:6px}
+  /* 04 counters ---------------------------------------------------------------- */
+  .v3-counter { background: var(--night); color: var(--on-night-soft); padding: 46px 0; }
+  .v3-counterin { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .v3-counterin div { border-left: 1px solid var(--night-line); padding-left: 18px; }
+  .v3-counterin div:first-child { border-left: 0; padding-left: 0; }
+  .v3-counterin b {
+    display: block; font-size: clamp(1.9rem, 3.2vw, 2.8rem); font-weight: 600;
+    letter-spacing: -.04em; line-height: 1;
+    background: var(--aurora); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .v3-counterin span { display: block; margin-top: 8px; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+  @media (max-width: 860px) {
+    .v3-counterin { grid-template-columns: repeat(2, 1fr); gap: 26px }
+    .v3-counterin div { border-left: 0; padding-left: 0 }
+  }
 
-.hm-cities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.hm-city{display:flex;align-items:center;gap:13px;padding:17px 19px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);color:inherit;text-decoration:none!important;transition:transform .2s,border-color .2s,box-shadow .2s}
-.hm-city:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:var(--shadow-sm)}
-.hm-city>span:nth-child(2){flex:1 1 auto;min-width:0}
-.hm-city b{display:block;color:var(--ink);line-height:1.2}
-.hm-city em{font-style:normal;font-size:.85rem;color:var(--muted)}
-.hm-n{color:var(--muted);font-variant-numeric:tabular-nums}
-.hm-crest{width:32px;height:36px;flex:0 0 auto;background:var(--aurora);clip-path:polygon(50% 0,100% 16%,100% 58%,50% 100%,0 58%,0 16%)}
-.hm-crest--sm{width:15px;height:17px;margin-right:7px}
-.hm-states{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
-.hm-states .chip em{font-style:normal;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
+  /* sections ------------------------------------------------------------------- */
+  .v3-sec { padding: 96px 0; border-top: 1px solid var(--line); background: var(--ground); }
+  .v3-sec.v3-dark { background: var(--night); color: var(--on-night-soft); border-top: 0; }
+  .v3-studies, .v3-check { background: var(--paper); }
 
-/* -------------------------------------------------------------- the score */
-.hm-pillar-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.hm-pillar{display:block;padding:26px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);color:inherit;text-decoration:none!important;transition:transform .22s,box-shadow .22s,border-color .22s}
-.hm-pillar:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--line-2)}
-.hm-pillar strong{display:inline-block;font-size:2.4rem;font-weight:700;color:var(--ink);letter-spacing:-.045em;margin-top:18px}
-.hm-of{font-size:.85rem;color:var(--muted);margin-left:6px}
-.hm-pillar .hm-bar{height:7px;margin:12px 0 16px}
-.hm-pillar h3{font-size:1.1rem}
-.hm-pillar p{color:var(--muted);font-size:.93rem;margin-top:9px}
+  /* 05 finding one -------------------------------------------------------------- */
+  .v3-findgrid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: start; }
+  .v3-chart { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 28px 30px; box-shadow: var(--shadow-sm); }
+  .v3-charthead {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600;
+    color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 22px;
+  }
+  .v3-pil + .v3-pil { margin-top: 20px; border-top: 1px dashed var(--line); padding-top: 20px; }
+  .v3-pilhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .v3-pilhead b { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 1.02rem; font-weight: 600; }
+  .v3-pilhead .num { font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+  .v3-pilhead small { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  .v3-piltrack { height: 10px; border-radius: 99px; background: var(--tint); margin: 11px 0 9px; overflow: hidden; }
+  .v3-piltrack i {
+    display: block; height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--a1), var(--a2));
+    transition: width 1.2s var(--ease) .2s;
+  }
+  .v3-piltrack i.good { background: linear-gradient(90deg, var(--success), var(--a3)); }
+  .v3-chart.in .v3-piltrack i { width: var(--w); }
+  .v3-pil p { font-size: .88rem; color: var(--muted); line-height: 1.5; max-width: 62ch; }
+  .v3-notes { display: grid; gap: 16px; align-content: start; }
+  .v3-note {
+    background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--a1);
+    border-radius: var(--r-sm); padding: 20px 22px;
+  }
+  .v3-note--good { border-left-color: var(--success); }
+  .v3-note b { display: block; font-size: 2.2rem; font-weight: 600; letter-spacing: -.04em; color: var(--ink); line-height: 1; margin-bottom: 8px; }
+  .v3-note p { font-size: .94rem; line-height: 1.5; color: var(--ink-soft); }
+  @media (max-width: 960px) { .v3-findgrid { grid-template-columns: 1fr } }
 
-.hm-worked{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:34px 36px}
-.hm-worked-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.hm-worked-head h3{font-size:1.7rem}
-.hm-worked-head span{color:var(--muted);font-size:.95rem}
-.hm-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;margin-top:30px}
-.hm-steps>div{position:relative}
-.hm-steps>div::after{content:"";position:absolute;top:10px;right:-21px;width:18px;height:2px;background:var(--line-2)}
-.hm-steps>div:last-child::after{display:none}
-.hm-steps p{font-size:.95rem;color:var(--ink-soft);margin-top:9px}
-.hm-steps strong{display:block;font-size:1.5rem;font-weight:700;color:var(--ink);margin-top:10px;font-variant-numeric:tabular-nums}
-.hm-steps em{font-style:normal;font-size:.9rem;font-weight:500;color:var(--muted)}
-.hm-worked-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
-.hm-worked-bars span:first-child{display:flex;justify-content:space-between;font-size:.85rem}
-.hm-worked-bars b{color:var(--ink)}
-.hm-worked-bars em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
-.hm-worked-bars .hm-bar{height:7px;margin-top:7px}
-.is-weak em{color:var(--warn);font-weight:700}
-.is-weak .hm-bar i{background:var(--warn)}
-.hm-worked-foot{font-size:.97rem;margin-top:20px;color:var(--ink-soft)}
+  /* 06 the curve ----------------------------------------------------------------- */
+  .v3-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 960px) { .v3-split { grid-template-columns: 1fr; gap: 44px } }
+  .v3-tiers { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 0; max-width: 380px; }
+  .v3-tiers li {
+    display: flex; align-items: center; gap: 12px; padding: 11px 0;
+    border-bottom: 1px solid var(--night-line); font-size: .98rem;
+  }
+  .v3-tiers b { margin-left: auto; color: var(--on-night); font-weight: 600; }
+  .v3-pip { width: 10px; height: 10px; border-radius: 3px; background: rgba(255,255,255,.3); }
+  .v3-pip--elite { background: var(--a3); }
+  .v3-pip--distinguished { background: var(--a2); }
+  .v3-pip--certified { background: var(--a1); }
+  .v3-pip--verified { background: rgba(255,255,255,.4); }
+  .v3-hist { margin: 0; }
+  .v3-histbars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; align-items: end; height: 300px; }
+  .v3-hbar { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; height: 100%; align-items: end; }
+  .v3-hbar .n { font-size: .82rem; color: var(--on-night-soft); text-align: center; }
+  .v3-hbar i {
+    display: block; width: 100%; height: 0; border-radius: 6px 6px 0 0;
+    background: rgba(255,255,255,.17); align-self: end;
+    transition: height 1.1s var(--ease);
+  }
+  .v3-hbar i.hot { background: linear-gradient(180deg, var(--a3), var(--a2) 60%, var(--a1)); }
+  .v3-hist.in .v3-hbar i { height: var(--h); }
+  .v3-hbar:nth-child(2) i { transition-delay: .05s } .v3-hbar:nth-child(3) i { transition-delay: .1s }
+  .v3-hbar:nth-child(4) i { transition-delay: .15s } .v3-hbar:nth-child(5) i { transition-delay: .2s }
+  .v3-hbar:nth-child(6) i { transition-delay: .25s } .v3-hbar:nth-child(7) i { transition-delay: .3s }
+  .v3-hbar:nth-child(8) i { transition-delay: .35s }
+  .v3-hbar .x { font-size: .78rem; color: var(--on-night-soft); text-align: center; border-top: 1px solid var(--night-line); padding-top: 7px; }
+  .v3-hist figcaption { font-size: .84rem; color: var(--on-night-soft); margin-top: 16px; }
 
-/* ------------------------------------------------- certified, AI, findings */
-.hm-cert{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:center}
-.hm-cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
-.btn--ghost-night{border-color:rgba(255,255,255,.28);color:var(--on-night)}
-.hm-rules{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.hm-rules li{background:rgba(255,255,255,.05);border:1px solid var(--night-line);border-radius:18px;padding:20px 22px}
-.hm-rules b{color:#fff}
+  /* 07 leaderboard ------------------------------------------------------------------ */
+  .v3-seg { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+  .v3-seg button {
+    border: 1px solid var(--line-2); background: var(--paper); color: var(--ink-soft);
+    padding: 10px 16px; border-radius: var(--pill); font-size: .9rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: background .18s, color .18s, border-color .18s, transform .18s var(--ease);
+  }
+  .v3-seg button:hover { transform: translateY(-2px); border-color: var(--ink); }
+  .v3-seg button .v3-k { background: var(--tint); color: var(--ink-soft); }
+  .v3-seg button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .v3-seg button[aria-selected="true"] .v3-k { background: rgba(255,255,255,.2); color: #fff; }
+  .v3-board {
+    list-style: none; margin: 0; padding: 0; position: relative;
+    height: calc(var(--rows) * var(--rh));
+  }
+  .v3-row {
+    position: absolute; left: 0; right: 0; top: calc(var(--i) * var(--rh)); height: var(--rh);
+    display: grid; grid-template-columns: 30px 38px minmax(0,1.5fr) 1fr 92px; align-items: center; gap: 16px;
+    border-bottom: 1px solid var(--line); background: var(--ground);
+    transition: top .62s var(--ease);
+  }
+  .v3-rno { font-size: .9rem; color: var(--muted); font-weight: 600; }
+  .v3-rlogo {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    overflow: hidden; background: var(--tint); color: var(--ink-soft);
+    font-size: .74rem; font-weight: 700;
+  }
+  .v3-rlogo.has-logo { background: #fff; border: 1px solid var(--line); }
+  .v3-rlogo img { width: 30px; height: 30px; object-fit: contain; }
+  .v3-rname { min-width: 0; }
+  .v3-rname a { display: block; font-size: 1.05rem; font-weight: 600; color: var(--ink); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-rname a:hover { color: var(--brand); }
+  .v3-rname span { font-size: .82rem; color: var(--muted); }
+  .v3-rfill { height: 8px; border-radius: 99px; background: var(--tint); overflow: hidden; }
+  .v3-rfill i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--aurora); transition: width .62s var(--ease); }
+  .v3-board.in .v3-rfill i { width: var(--w); }
+  .v3-rval { text-align: right; font-size: 1.3rem; font-weight: 600; color: var(--ink); letter-spacing: -.03em; }
+  @media (max-width: 720px) {
+    .v3 { --rh: 76px }
+    .v3-row { grid-template-columns: 24px 32px minmax(0,1fr) 72px; gap: 11px }
+    .v3-rlogo { width: 32px; height: 32px; border-radius: 9px }
+    .v3-rlogo img { width: 26px; height: 26px }
+    .v3-rfill { display: none }
+  }
 
-.hm-ai{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
-.hm-ai-list{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.hm-ai-list li{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:20px;font-size:.92rem;color:var(--muted)}
-.hm-ai-list b{display:block;color:var(--ink);margin-bottom:6px;font-size:.98rem}
-.hm-quote{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
-.hm-quote header{display:flex;align-items:center;gap:10px}
-.hm-quote header .hm-ico{width:32px;height:32px;border-radius:10px}
-.hm-quote header b{color:var(--ink)}
-.hm-quote>p{font-size:1.02rem;line-height:1.55;margin-top:18px;color:var(--ink-soft)}
-.hm-quote footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-.hm-quote footer .eyebrow{width:100%}
-.hm-quote footer .chip{min-height:32px;font-size:.82rem;pointer-events:none}
+  /* 03b the wall of marks ------------------------------------------------------------- */
+  .v3-wall {
+    position: relative; overflow: hidden; background: var(--paper);
+    border-bottom: 1px solid var(--line); padding: 30px 0 34px;
+  }
+  .v3-wallhead { position: relative; z-index: 3; margin-bottom: 22px; }
+  .v3-wallhead p { font-size: .95rem; color: var(--muted); }
+  .v3-wallhead b { color: var(--ink); font-weight: 700; }
+  /* The fade starts below the sentence so it never washes the text out. */
+  .v3-wallfade {
+    position: absolute; inset: 86px 0 0 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(90deg, var(--paper), transparent 8%, transparent 92%, var(--paper));
+  }
+  .v3-walltrack { display: flex; gap: 14px; width: max-content; animation: v3roll 62s linear infinite; }
+  .v3-walltrack--rev { margin-top: 14px; animation-duration: 74s; animation-direction: reverse; }
+  .v3-wall:hover .v3-walltrack { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .v3-walltrack { animation: none } }
+  .v3-wallmark {
+    display: flex; align-items: center; justify-content: center;
+    width: 158px; height: 76px; flex: 0 0 auto; padding: 12px;
+    border-radius: 16px; background: #fff; border: 1px solid var(--line);
+  }
+  .v3-wallmark img { max-width: 112px; max-height: 44px; width: auto; height: auto; object-fit: contain; }
+  @media (max-width: 560px) {
+    .v3-wallmark { width: 128px; height: 64px }
+    .v3-wallmark img { max-width: 92px; max-height: 36px }
+  }
 
-.hm-finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.hm-find{display:block;padding:30px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);color:inherit;text-decoration:none!important;transition:transform .22s,box-shadow .22s,border-color .22s}
-.hm-find:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--line-2)}
-.hm-find strong{display:inline-block;font-size:2.7rem;font-weight:700;color:var(--ink);letter-spacing:-.045em;margin-top:22px;font-variant-numeric:tabular-nums}
-.hm-find h3{font-size:1.18rem;margin-top:10px}
-.hm-find p{color:var(--muted);font-size:.95rem;margin-top:10px}
-.hm-viz{display:block;height:120px;border-radius:14px;background:var(--tint)}
-.hm-viz--dots{position:relative;background-image:radial-gradient(var(--line-2) 2.2px,transparent 2.2px);background-size:15px 15px;background-position:7px 7px}
-.hm-viz--dots i{position:absolute;left:52px;top:52px;width:16px;height:16px;border-radius:50%;background:var(--link);box-shadow:0 0 0 5px var(--tint)}
-.hm-viz--bars{display:flex;align-items:flex-end;gap:7px;padding:16px}
-.hm-viz--bars i{flex:1;background:var(--line-2);border-radius:6px}
-.hm-viz--bars i:nth-child(1){height:100%;background:var(--link);opacity:.9}
-.hm-viz--bars i:nth-child(2){height:86%;background:var(--link);opacity:.55}
-.hm-viz--bars i:nth-child(3){height:38%}
-.hm-viz--bars i:nth-child(4){height:26%}
-.hm-viz--bars i:nth-child(5){height:18%}
-.hm-viz--ring{display:flex;align-items:center;justify-content:center}
-.hm-viz--ring i{width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--link) 0 var(--pct),var(--line-2) var(--pct) 100%);display:flex;align-items:center;justify-content:center}
-.hm-viz--ring i::after{content:"";width:58px;height:58px;border-radius:50%;background:var(--paper)}
+  /* 08 deadline ----------------------------------------------------------------------- */
+  .v3-deadgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  @media (max-width: 1000px) { .v3-deadgrid { grid-template-columns: 1fr } }
+  .v3-dform {
+    display: grid; gap: 14px; background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 24px; box-shadow: var(--shadow-sm);
+  }
+  .v3-dform label { display: grid; gap: 5px; }
+  .v3-dform span { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .v3-dform select, .v3-dform input {
+    border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 12px 14px;
+    font-size: 1rem; font-weight: 500; color: var(--ink); background: var(--paper); width: 100%;
+  }
+  .v3-dform select:focus, .v3-dform input:focus { border-color: var(--brand); outline: none; }
+  .v3-dform button { border: 0; width: 100%; }
+  .v3-ans { margin-top: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; animation: v3rise .5s var(--ease); }
+  @keyframes v3rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+  .v3-ansrow { display: flex; gap: 22px; align-items: flex-start; }
+  .v3-days { flex: none; text-align: center; }
+  .v3-days b {
+    display: block; font-size: 3.4rem; font-weight: 600; letter-spacing: -.045em; line-height: 1;
+    background: var(--aurora); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .v3-days span { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .v3-anssay p { font-size: 1.05rem; line-height: 1.5; color: var(--ink); }
+  .v3-anssub { font-size: .9rem !important; color: var(--muted) !important; margin-top: 7px !important; }
+  .v3-tl { height: 10px; border-radius: 99px; background: var(--tint); margin: 20px 0 8px; overflow: hidden; }
+  .v3-tl i { display: block; height: 100%; width: var(--pct, 0%); border-radius: 99px; background: var(--aurora); transition: width .8s var(--ease); }
+  .v3-tlfoot { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+  .v3-tlfoot b { color: var(--ink); }
+  .v3-warn {
+    margin-top: 18px; font-size: .9rem; line-height: 1.5; color: var(--ink-soft);
+    background: rgba(139,92,246,.07); border-left: 3px solid var(--a1);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 13px 16px;
+  }
+  .v3-cite { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .v3 .v3-cite h3 { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .v3-statute { font-weight: 600; color: var(--ink); margin-top: 8px; }
+  .v3-cite blockquote {
+    margin: 12px 0; padding-left: 16px; border-left: 2px solid var(--line-2);
+    font-size: .95rem; line-height: 1.6; color: var(--ink-soft);
+  }
+  .v3-src { font-size: .88rem; display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  .v3-src span { color: var(--muted); }
+  .v3-detail, .v3-caveat { font-size: .86rem; color: var(--muted); line-height: 1.55; margin-top: 12px; }
+  .v3-next { font-size: .92rem; margin-top: 14px; font-weight: 600; }
+  .v3-mapwrap { margin: 0; }
+  .v3-maphead {
+    display: flex; justify-content: space-between; font-size: .72rem; letter-spacing: .1em;
+    text-transform: uppercase; font-weight: 600; color: var(--muted);
+    border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .v3-map { display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); gap: 5px; }
+  .v3-tile {
+    aspect-ratio: 1; border: 0; border-radius: 7px; cursor: pointer; display: grid;
+    place-content: center; gap: 1px; padding: 0; position: relative;
+    background: color-mix(in srgb, var(--a1) calc(14% + var(--lv) * 62%), var(--tint));
+    transition: transform .18s var(--ease), box-shadow .18s;
+  }
+  .v3-tile .c { font-size: .66rem; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+  .v3-tile .y { font-size: .58rem; color: var(--ink-soft); }
+  .v3-tile[style*="--lv:0.6"] .c, .v3-tile[style*="--lv:0.8"] .c, .v3-tile[style*="--lv:1"] .c { color: #fff; }
+  .v3-tile[style*="--lv:0.6"] .y, .v3-tile[style*="--lv:0.8"] .y, .v3-tile[style*="--lv:1"] .y { color: rgba(255,255,255,.75); }
+  .v3-tile.dp::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--a3); }
+  .v3-tile:hover { transform: translateY(-3px) scale(1.06); box-shadow: var(--shadow); z-index: 2; }
+  .v3-tile.is-on { outline: 2px solid var(--ink); outline-offset: 2px; transform: scale(1.08); z-index: 3; }
+  .v3-mapwrap figcaption { font-size: .84rem; color: var(--muted); margin-top: 16px; line-height: 1.5; }
 
-/* -------------------------------------------------------------- the badge */
-.hm-badge-sec{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center}
-.hm-badge-art{display:flex;justify-content:center}
-.hm-badge-art img{width:min(230px,70%);height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
-.hm-badge-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
-.hm-badge-kinds div{background:rgba(255,255,255,.05);border:1px solid var(--night-line);border-radius:18px;padding:20px}
-.hm-badge-kinds b{display:block;color:#fff;margin-bottom:6px}
-.hm-badge-kinds span{font-size:.93rem}
-.hm-badge-n{margin-top:26px}
-.hm-badge-n b{color:#fff;font-size:1.3rem;font-weight:700}
+  /* 09 free check ---------------------------------------------------------------------- */
+  .v3-checkgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 960px) { .v3-checkgrid { grid-template-columns: 1fr; gap: 40px } }
+  .v3-promise { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 11px; }
+  .v3-promise li { position: relative; padding-left: 28px; font-size: .98rem; color: var(--ink-soft); }
+  .v3-promise li::before {
+    content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--aurora);
+  }
+  .v3-promise li::after {
+    content: ""; position: absolute; left: 4px; top: 11px; width: 6px; height: 3px;
+    border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg);
+  }
+  .v3-checkbox { background: var(--ground); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; }
+  .v3-cform label { display: block; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 7px; }
+  /* The magnifier is a background image rather than a node, so the input keeps being one
+     element that a label points at and a screen reader reads once. */
+  .v3-cfield { position: relative; }
+  .v3-cfield::before {
+    content: ''; position: absolute; left: 20px; top: 50%; width: 17px; height: 17px;
+    transform: translateY(-50%); pointer-events: none; opacity: .5;
+    background: var(--muted);
+    -webkit-mask: var(--v3-search) center / contain no-repeat;
+    mask: var(--v3-search) center / contain no-repeat;
+  }
+  .v3-cform input {
+    width: 100%; border: 1px solid var(--line-2); border-radius: var(--pill);
+    padding: 16px 22px 16px 48px; font-size: 1.05rem; background: var(--paper); color: var(--ink);
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .v3-cform input::placeholder { color: var(--muted); }
+  .v3-cform input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 4px rgba(91,75,224,.12); }
+  .v3-hits { margin-top: 16px; min-height: 120px; }
+  .v3-hitnote { font-size: .9rem; color: var(--muted); line-height: 1.5; }
+  /* The search rows and the tier pills live in the global block below: see the note there. */
 
-/* ------------------------------------------------------------- responsive */
-@media (max-width:1120px){
-  .hm-hero-grid{grid-template-columns:minmax(0,1fr)}
-  .hm-art{display:none}
-  .hm-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-  .hm-pillar-grid,.hm-worked-bars{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .hm-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-  .hm-steps>div::after{display:none}
-  .hm-lists,.hm-cert,.hm-ai,.hm-badge-sec{grid-template-columns:minmax(0,1fr);gap:34px}
-  .hm-sits,.hm-finds{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hm-cities{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:720px){
-  .hm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hm-sits,.hm-finds,.hm-pillar-grid,.hm-worked-bars,.hm-ai-list,.hm-badge-kinds{grid-template-columns:minmax(0,1fr)}
-  .hm-steps{grid-template-columns:minmax(0,1fr)}
-  .hm-cities{grid-template-columns:minmax(0,1fr)}
-  .hm-rank li{flex-wrap:wrap}
-  .hm-sc{flex-basis:100%;text-align:left}
-  .hm-worked{padding:24px}
-  .hm-list-card{padding:22px}
-}
-@media (prefers-reduced-motion:reduce){
-  .hm-aurora i,.hm-bar i,.hm-track,.hm-float,.hm-chip,.hm-orbit,.hm-gauge .v,.hm-ping,.hm-live{animation:none}
-}
+  /* 10 cities --------------------------------------------------------------------------- */
+  .v3-citygrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+  @media (max-width: 1000px) { .v3-citygrid { grid-template-columns: repeat(2, 1fr) } }
+  @media (max-width: 600px) { .v3-citygrid { grid-template-columns: 1fr } }
+  .v3-city { background: var(--paper); padding: 22px; transition: background .2s; }
+  .v3-city:hover { background: var(--tint); }
+  .v3-cstate { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .v3-chead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 0 12px; }
+  .v3-chead a { font-size: 1.22rem; font-weight: 600; color: var(--ink); letter-spacing: -.025em; }
+  .v3-chead a:hover { color: var(--brand); }
+  .v3-chead .num { font-size: .8rem; color: var(--muted); }
+  .v3-city ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; }
+  .v3-city li a {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: .9rem; color: var(--ink-soft); padding: 6px 0; text-decoration: none;
+    border-top: 1px dashed var(--line);
+  }
+  .v3-city li a i { font-style: normal; opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; color: var(--brand); }
+  .v3-city li a:hover { color: var(--brand); }
+  .v3-city li a:hover i { opacity: 1; transform: none; }
+
+  /* 11 studies --------------------------------------------------------------------------- */
+  .v3-guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .v3-guides { grid-template-columns: 1fr } }
+  .v3 .v3-guide {
+    display: block; background: var(--ground); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 24px; text-decoration: none;
+    transition: transform .22s var(--ease), box-shadow .22s, border-color .22s;
+  }
+  .v3 .v3-guide:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--line-2); }
+  .v3-guide--lead { grid-row: span 2; grid-column: span 1; background: var(--night); border-color: var(--night); }
+  .v3 .v3-guide h3 { font-size: 1.2rem; line-height: 1.22; letter-spacing: -.025em; margin-top: 10px; color: var(--ink); }
+  .v3 .v3-guide--lead h3 { color: var(--on-night); font-size: 1.5rem; }
+  .v3-guide--lead p { color: var(--on-night-soft); font-size: .94rem; line-height: 1.55; margin-top: 12px; }
+  .v3-gkicker { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--brand); }
+  .v3-guide--lead .v3-gkicker { color: var(--a3); }
+  .v3-gmeta { display: block; margin-top: 12px; font-size: .84rem; color: var(--muted); }
+  .v3-guide--lead .v3-gmeta { color: var(--on-night-soft); }
+
+  /* 12 method ------------------------------------------------------------------------------ */
+  .v3-howgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  @media (max-width: 1000px) { .v3-howgrid { grid-template-columns: repeat(2, 1fr) } }
+  @media (max-width: 600px) { .v3-howgrid { grid-template-columns: 1fr } }
+  .v3-howgrid > div { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .v3-howgrid b {
+    font-size: .8rem; font-weight: 700; letter-spacing: .1em;
+    background: var(--aurora); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .v3 .v3-howgrid h3 { font-size: 1.1rem; margin: 10px 0 9px; letter-spacing: -.02em; }
+  .v3-howgrid p { font-size: .92rem; line-height: 1.55; color: var(--ink-soft); }
+
+  /* 13 offer --------------------------------------------------------------------------------- */
+  .v3-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+  .v3-price { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; background: var(--night-line); border: 1px solid var(--night-line); border-radius: var(--r); overflow: hidden; }
+  .v3-price li { display: flex; align-items: baseline; gap: 18px; padding: 18px 22px; background: var(--night-2); }
+  .v3-price b { flex: none; min-width: 90px; font-size: 1.3rem; font-weight: 600; color: var(--a3); letter-spacing: -.03em; }
+  .v3-price b small { font-size: .78rem; color: var(--on-night-soft); font-weight: 500; }
+  .v3-price span { font-size: .95rem; color: var(--on-night-soft); line-height: 1.45; }
+  .v3-price--paid b { color: var(--on-night); }
+  .v3-disclosure { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--night-line); font-size: .84rem; color: var(--on-night-soft); max-width: 70ch; }
+
+  /* footer ------------------------------------------------------------------------------------ */
+  .v3-foot { background: var(--ground); border-top: 1px solid var(--line); padding: 44px 0 60px; }
+  .v3-foot p { font-size: .88rem; color: var(--muted); max-width: 78ch; line-height: 1.6; }
+  .v3-footlinks { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 18px; }
+  .v3-footlinks a { font-size: .92rem; font-weight: 600; color: var(--ink); }
 </style>
-</Base>
+
+<!--
+  Astro scopes a component's styles by stamping every element it renders with an attribute, and
+  the scoped selectors only match elements carrying it. A row the script builds at runtime has no
+  such attribute, so a scoped rule never reaches it: that is how six search results came out as
+  one unstyled run of text and a re-sorted leaderboard lost the "/100" under its figure. Anything
+  that styles markup this page creates after load therefore lives here, unscoped, and every
+  selector is held under .v3 so it cannot touch another page.
+-->
+<style is:global>
+  .v3 .v3-tier {
+    font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 5px 11px; border-radius: var(--pill); white-space: nowrap;
+    background: var(--tint); color: var(--ink-soft);
+  }
+  .v3 .v3-tier--elite { background: var(--ink); color: #fff; }
+  .v3 .v3-tier--distinguished { background: rgba(91,75,224,.12); color: var(--brand-ink); }
+  .v3 .v3-tier--certified { background: rgba(21,163,107,.13); color: var(--success); }
+  .v3 .v3-rval small { font-size: .74rem; color: var(--muted); font-weight: 500; }
+
+  /* Four columns now: the firm's mark, then the name over the city, then the tier, then the
+     score. The mark is what makes this read as a list of firms rather than a list of strings,
+     which is the whole reason it is here. */
+  .v3 .v3-hit {
+    display: grid;
+    grid-template-columns: 44px minmax(0,1fr) auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 14px; row-gap: 1px;
+    padding: 11px 12px; border-radius: 14px; text-decoration: none;
+    border: 1px solid transparent;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    animation: v3hitrise .35s cubic-bezier(.22,.9,.3,1) both;
+  }
+  .v3 .v3-hit + .v3-hit { margin-top: 2px; }
+  .v3 .v3-hit:hover {
+    background: var(--paper); border-color: var(--line);
+    box-shadow: var(--shadow-sm); text-decoration: none; transform: translateX(2px);
+  }
+  /* Every cell placed by hand. Left to flow, the name's second line landed in the tier's column
+     and the row read as one sentence. */
+  .v3 .v3-hitlogo {
+    grid-area: 1 / 1 / 3 / 2; align-self: center;
+    width: 44px; height: 44px; border-radius: 11px;
+    display: grid; place-items: center; overflow: hidden;
+    background: var(--tint); color: var(--ink-soft);
+    font-size: .82rem; font-weight: 700; letter-spacing: .02em;
+  }
+  /* A real mark sits on white, because a firm's icon is drawn for a white page and the tint
+     behind the initials turns a transparent PNG muddy. */
+  .v3 .v3-hitlogo.has-logo { background: #fff; border: 1px solid var(--line); }
+  .v3 .v3-hitlogo img { width: 36px; height: 36px; object-fit: contain; }
+  .v3 .v3-hitname { grid-area: 1 / 2 / 2 / 3; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3 .v3-hitmeta { grid-area: 2 / 2 / 3 / 3; font-size: .8rem; color: var(--muted); }
+  .v3 .v3-hittier { grid-area: 1 / 3 / 3 / 4; align-self: center; }
+  .v3 .v3-hitscore {
+    grid-area: 1 / 4 / 3 / 5; align-self: center; min-width: 46px; text-align: right;
+    font-size: 1.3rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .v3 .v3-hitscore small { font-size: .7rem; color: var(--muted); font-weight: 500; }
+  /* The tier chip is the first thing to go: on a narrow phone the name and the score are the
+     two facts worth the width. */
+  @media (max-width: 460px) {
+    .v3 .v3-hit { grid-template-columns: 38px minmax(0,1fr) auto; column-gap: 11px; }
+    .v3 .v3-hitlogo { width: 38px; height: 38px; }
+    .v3 .v3-hitlogo img { width: 30px; height: 30px; }
+    .v3 .v3-hittier { display: none; }
+    .v3 .v3-hitscore { grid-area: 1 / 3 / 3 / 4; }
+  }
+  @keyframes v3hitrise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+</style>
