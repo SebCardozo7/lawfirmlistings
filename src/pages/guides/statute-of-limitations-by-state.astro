@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { firmLinkRel } from '../../lib/outbound';
 import Base from '../../layouts/Base.astro';
 import GuideCover from '../../components/GuideCover.astro';
 import BarChart from '../../components/BarChart.astro';
@@ -95,8 +96,16 @@ const primary = (f: typeof firms[number]) => f.data.practices.find(p => p.primar
 const topInjury = (code: string) => firms
   .filter(f => f.data.market.state === code && primary(f)?.slug === 'personal-injury' && GATED.includes(f.data.score?.tier ?? ''))
   .sort((a, b) => (b.data.score?.total ?? 0) - (a.data.score?.total ?? 0) || a.data.name.localeCompare(b.data.name))[0];
+/*
+ * The rel on a link to a firm's own site comes from src/lib/outbound.ts, as it does in
+ * every other template that links to one. This file kept its own copy of the rule that a
+ * tier earns the link, which was retired on 2026-11-05 and replaced by the paid listing.
+ * Nobody noticed, because every firm these pages link is a client and the two rules
+ * agreed on all of them, until one stopped being a client and check_outbound found two
+ * followed links these pages were still handing out.
+ */
 const relFor = (f: typeof firms[number] | undefined) =>
-  f && GATED.includes(f.data.score?.tier ?? '') ? 'noopener' : 'nofollow noopener';
+  (f ? firmLinkRel(f.data) : 'nofollow noopener');
 const covered = states.filter(s => s.own || s.reading.length).map(s => ({
   ...s,
   top: topInjury(s.code),

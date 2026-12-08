@@ -31,7 +31,6 @@ export const PAID_LISTING_DOMAINS: readonly string[] = [
   'fieldinglaw.com',
   'nyclawfirm.com',
   'brookslawfirm.com',
-  'malloy-law.com',
   'paulsoncoletti.com',
   'sarklawfirm.com',
   'glpa.law',
