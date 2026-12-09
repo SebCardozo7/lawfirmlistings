@@ -5,7 +5,7 @@
   "website": "https://www.jennylegalnv.com/",
   "domain": "jennylegalnv.com",
   "phone": "(702) 537-0007",
-  "status": "listed",
+  "status": "verified",
   "practices": [
     {
       "slug": "personal-injury",
@@ -51,7 +51,14 @@
       "source_url": "https://maps.google.com/?cid=10862418713335725635&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
     }
   ],
-  "attorneys": [],
+  "attorneys": [
+    {
+      "name": "Jenny Lee",
+      "role": "Attorney",
+      "role_source": "firm bio heading",
+      "source_url": "https://www.jennylegalnv.com/attorney-jenny-lee/"
+    }
+  ],
   "languages": [
     "English",
     "Spanish"
@@ -169,10 +176,10 @@
       "checked_at": "2026-09-26"
     },
     "G5": {
-      "pass": false,
-      "evidence": "Site has served over HTTPS, a working phone number published, no attorney is named on the site we could read. The gate also asks for no misleading claims, which is an editorial read we have not recorded.",
-      "source": "Public crawl, partial",
-      "checked_at": "2026-11-23"
+      "pass": true,
+      "evidence": "Site has served over HTTPS, a working phone number published, 1 named attorney published.",
+      "source": "Public crawl of the firm's own site",
+      "checked_at": "2026-12-09"
     },
     "G6": {
       "pass": true,
@@ -197,11 +204,11 @@
     },
     {
       "q": "Who are the attorneys at Jenny Legal?",
-      "a": "Jenny Legal names no attorney on the public pages we could read. That is a gap in what the firm publishes rather than a statement about who works there, and it is why the licensure and discipline checks on this profile have nothing to run against."
+      "a": "Jenny Legal names one attorney on its own site, and the profile links the page we read them from. They have not been checked against a state register: Nevada does not publish an attorney register we can query, so licensure is not verified here. The state's own attorney search is the place to check it."
     },
     {
       "q": "What has Law Firm Listings verified about Jenny Legal?",
-      "a": "Jenny Legal scores 34 and sits at Listed. Passed: footprint. Did not pass: website. Could not be answered from any public source and therefore counts neither for nor against the firm: licensure, discipline and entity registration. Every row of the scorecard above names where the value came from and when it was read. Nothing on this profile was supplied by the firm for payment, and no placement here can be bought."
+      "a": "Jenny Legal scores 35 and sits at Listed. Passed: website and footprint. Could not be answered from any public source and therefore counts neither for nor against the firm: licensure, discipline and entity registration. Every row of the scorecard above names where the value came from and when it was read. Nothing on this profile was supplied by the firm for payment, and no placement here can be bought."
     }
   ],
   "_review": {
@@ -264,9 +271,9 @@
   },
   "score": {
     "total": 35,
-    "tier": "Listed",
-    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "tier": "Verified",
+    "verdict": "2 of 5 eligibility gates passed. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
+    "computed_at": "2026-12-09",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -286,8 +293,8 @@
             "label": "Roster verifiability",
             "pts": 0,
             "max": 9,
-            "source": "no roster published",
-            "evidence": "Our crawl found no roster on this firm's site, so there is nothing here to verify against a register. Publishing one, or telling us where it is, is what gate G5 asks for."
+            "source": "no queryable source",
+            "evidence": "Nevada publishes no attorney register we can query, so the roster is not verified here and this is not scored."
           },
           {
             "code": "A5",

@@ -685,6 +685,11 @@ ROSTER_SECTIONS = {
 ROSTER_PLURAL = re.compile(r"attorneys|lawyers|abogados", re.I)
 
 
+# The job a firm hangs on a bio slug, at either end of the name.
+SLUG_JOB_WORDS = ("attorney", "attorneys", "lawyer", "lawyers", "esq", "bio", "profile",
+                  "abogado", "abogada")
+
+
 def slug_reads_as_a_name(path):
     """Does the last path segment look like a person rather than a topic?
 
@@ -702,13 +707,43 @@ def slug_reads_as_a_name(path):
     # the vocabulary that rejects a slug, so all three of its lawyers were unreachable and the
     # firm read as naming nobody. Peeling one trailing job word leaves the name behind it, and
     # the page is still fetched and still named from its own heading.
+    #
+    # A leading job word is deliberately not peeled here, though /attorney-jane-doe/ is the same
+    # convention written backwards. Peeling it was tried and measured: it reached four bios at
+    # wanglawcenter.com under /zh/about-us/lawyer-<name>.html, and the names those pages
+    # published were the Chinese ones, each ending in the character for "lawyer". A US directory
+    # in English publishing a firm's attorney as 王志明律师 is worse than not finding him. The
+    # leading form is read by `slug_declares_an_attorney` instead, which `bios_without_index`
+    # applies only at the root of a site.
     tokens = [t for t in slug.split("-") if t]
-    if len(tokens) > 2 and tokens[-1].lower() in ("attorney", "attorneys", "lawyer", "lawyers",
-                                                  "esq", "bio", "profile", "abogado", "abogada"):
+    if len(tokens) > 2 and tokens[-1].lower() in SLUG_JOB_WORDS:
         tokens = tokens[:-1]
     if not 2 <= len(tokens) <= 4:
         return False
     return looks_like_a_person(" ".join(t.capitalize() for t in tokens))
+
+
+def slug_declares_an_attorney(path):
+    """A slug that names the job and then the person: /attorney-richard-nicotra/.
+
+    This is the stronger half of `slug_reads_as_a_name`, and it exists because at the root of a
+    site there is no parent path to judge. `bios_without_index` reads a lone bio only under a
+    section named as a roster is named, which a page sitting at the root has no way to satisfy.
+
+    A bare /richard-nicotra/ is not enough on its own: two capitalised tokens at the root of a
+    law firm's site are as likely to be a town or a case as a person. A slug that puts the word
+    attorney in front of them is the firm saying which it is.
+    """
+    segs = [x for x in (path or "").split("/") if x]
+    if not segs:
+        return False
+    slug = re.sub(r"\.(html?|php|aspx?)$", "", segs[-1])
+    tokens = [t for t in slug.split("-") if t]
+    if len(tokens) < 3 or tokens[0].lower() not in SLUG_JOB_WORDS:
+        return False
+    rest = tokens[1:]
+    return 2 <= len(rest) <= 4 and looks_like_a_person(
+        " ".join(t.capitalize() for t in rest))
 
 
 def bios_without_index(html, origin):
@@ -737,9 +772,14 @@ def bios_without_index(html, origin):
         if not url.startswith(origin):
             continue
         path = urllib.parse.urlparse(url).path
-        if not slug_reads_as_a_name(path):
-            continue
         segs = [x for x in path.split("/") if x]
+        # A slug that declares an attorney counts only at the root, where the branch at the
+        # bottom of this function is the one that can use it. Admitting it at any depth put
+        # four Chinese-language bios into a group under /zh/about-us/ and named a firm's
+        # lawyers in characters that end with the word "lawyer".
+        if not (slug_reads_as_a_name(path)
+                or (len(segs) == 1 and slug_declares_an_attorney(path))):
+            continue
         parent = "/".join(segs[:-1])
         groups.setdefault(parent, []).append(url.split("?")[0].rstrip("/"))
 
@@ -782,6 +822,29 @@ def bios_without_index(html, origin):
     if not pool:
         pool = [(parent, sorted(set(urls))) for parent, urls in groups.items()
                 if parent and len(set(urls)) == 1 and section(parent) in ROSTER_SECTIONS]
+
+    # And at the root, where there is no parent to be named like a roster at all. The Nicotra
+    # Law Firm publishes one lawyer, at /attorney-richard-nicotra/, linked from its home page
+    # as "Richard Nicotra". Every test above had something to say about the section a bio sits
+    # in, and a page at the root sits in none, so the firm came back naming nobody, three gates
+    # said so on its profile, and the firm wrote in to tell us the page was there all along.
+    #
+    # What stands in for the section here is the slug itself: the firm wrote the word attorney
+    # in front of the name. Nothing weaker counts, which is why this reads
+    # `slug_declares_an_attorney` and not the looser test the groups were built with.
+    #
+    # And the sibling test runs backwards here, which is the whole safety of this branch.
+    # "Nassau County", "Throgs Neck" and "Erie County" all read as people to the name test, and
+    # the thing that has always caught them is structure rather than vocabulary. A firm that
+    # publishes /attorney-nassau-county/ publishes /attorney-suffolk-county/ beside it, because
+    # a county page is one of a set by definition. A lawyer at the root is alone. So one such
+    # page is read and two are not: a firm with two lawyers at the root is a miss, and a miss
+    # is the error this fallback is allowed to make. Publishing a county as an attorney is not.
+    if not pool:
+        root = sorted({u for u in groups.get("", [])
+                       if slug_declares_an_attorney(urllib.parse.urlparse(u).path)})
+        if len(root) == 1:
+            pool = [("", root)]
     if not pool:
         return []
     return max(pool, key=lambda pair: len(pair[1]))[1]
@@ -1128,7 +1191,11 @@ def collect(domain, verbose=False, record=None):
             bio_path = urllib.parse.urlparse(final).path
             segs = [s for s in bio_path.split("/") if s]
             in_roster_section = any(s.lower() in ROSTER_SECTIONS for s in segs[:-1])
-            if not (slug_reads_as_a_name(bio_path) or in_roster_section):
+            # A bio at the root has no section above it to vouch for it, and its slug is the
+            # whole of what the firm said about the page: /attorney-richard-nicotra/ names the
+            # job and the person. That is the same strength of claim as a name in the address.
+            declared = len(segs) == 1 and slug_declares_an_attorney(bio_path)
+            if not (slug_reads_as_a_name(bio_path) or in_roster_section or declared):
                 result["rejected"].append({"heading": heading, "url": final,
                                            "link_text": from_link})
                 continue
