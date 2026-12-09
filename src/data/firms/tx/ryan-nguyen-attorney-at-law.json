@@ -72,7 +72,13 @@
       "source_url": "https://maps.google.com/?cid=12817618539205805726&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
     }
   ],
-  "attorneys": [],
+  "attorneys": [
+    {
+      "name": "Ryan Nguyen",
+      "role_source": "not stated by the firm",
+      "source_url": "http://www.abogadoryan.com/attorney-ryan-nguyen/"
+    }
+  ],
   "languages": [
     "English",
     "Spanish"
@@ -146,14 +152,14 @@
         "categories": 5,
         "hours_published": true,
         "photos": 10,
-        "google_wrote_a_summary": false,
         "unobtainable": [
           "the owner's own description",
           "services list",
           "questions and answers",
           "recent posts"
         ],
-        "note": "Categories, opening hours, photo count and description come from the Places API. The services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way."
+        "note": "Categories, opening hours, photo count and description come from the Places API. The services list, the Q&A and recent posts are owner-side fields the API does not expose at any price, so they are not scored either way.",
+        "google_wrote_a_summary": false
       },
       "source": "Google Places API (New) places:searchText",
       "measured_at": "2026-09-23"
@@ -193,9 +199,9 @@
     },
     "G5": {
       "pass": false,
-      "evidence": "Site has no HTTPS on the published address, a working phone number published, no attorney is named on the site we could read. The gate also asks for no misleading claims, which is an editorial read we have not recorded.",
+      "evidence": "Site has no HTTPS on the published address, a working phone number published, 1 named attorney published. The gate also asks for no misleading claims, which is an editorial read we have not recorded.",
       "source": "Public crawl, partial",
-      "checked_at": "2026-11-23"
+      "checked_at": "2026-12-09"
     },
     "G6": {
       "pass": true,
@@ -220,11 +226,11 @@
     },
     {
       "q": "Who are the attorneys at Ryan Nguyen Attorney at Law?",
-      "a": "Ryan Nguyen Attorney at Law names no attorney on the public pages we could read. That is a gap in what the firm publishes rather than a statement about who works there, and it is why the licensure and discipline checks on this profile have nothing to run against."
+      "a": "Ryan Nguyen Attorney at Law names one attorney on its own site, and the profile links the page we read them from. They have not been checked against a state register: Texas does not publish an attorney register we can query, so licensure is not verified here. The state's own attorney search is the place to check it."
     },
     {
       "q": "What has Law Firm Listings verified about Ryan Nguyen Attorney at Law?",
-      "a": "Ryan Nguyen Attorney at Law scores 48 and sits at Listed. Passed: footprint. Did not pass: entity registration and website. Could not be answered from any public source and therefore counts neither for nor against the firm: licensure and discipline. Every row of the scorecard above names where the value came from and when it was read. Nothing on this profile was supplied by the firm for payment, and no placement here can be bought."
+      "a": "Ryan Nguyen Attorney at Law scores 49 and sits at Listed. Passed: footprint. Did not pass: entity registration and website. Could not be answered from any public source and therefore counts neither for nor against the firm: licensure and discipline. Every row of the scorecard above names where the value came from and when it was read. Nothing on this profile was supplied by the firm for payment, and no placement here can be bought."
     }
   ],
   "fee_statement": "If you are concerned about legal fees, be assured that you pay nothing unless we secure a victory on your behalf—no pagas si no gana.",
@@ -259,7 +265,7 @@
     "total": 49,
     "tier": "Listed",
     "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-09",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -279,8 +285,8 @@
             "label": "Roster verifiability",
             "pts": 0,
             "max": 9,
-            "source": "no roster published",
-            "evidence": "Our crawl found no roster on this firm's site, so there is nothing here to verify against a register. Publishing one, or telling us where it is, is what gate G5 asks for."
+            "source": "no queryable source",
+            "evidence": "Texas publishes no attorney register we can query, so the roster is not verified here and this is not scored."
           },
           {
             "code": "A5",

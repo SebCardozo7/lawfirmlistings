@@ -469,10 +469,10 @@
     "checked_at": "2026-10-12"
   },
   "score": {
-    "total": 76,
+    "total": 74,
     "tier": "Listed",
-    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-12-04",
+    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: B; most headroom in pillar A (0/25).",
+    "computed_at": "2026-12-09",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -536,7 +536,7 @@
         ]
       },
       "C": {
-        "score": 18,
+        "score": 16,
         "max": 20,
         "subs": [
           {
@@ -558,10 +558,10 @@
           {
             "code": "C3",
             "label": "Review recency",
-            "pts": 4,
+            "pts": 2.5,
             "max": 5,
             "source": "places",
-            "evidence": "20 of 45 sampled reviews are from the last 12 months (newest 2026-06-18) · a sample of five per business listing, not every review"
+            "evidence": "17 of 45 sampled reviews are from the last 12 months (newest 2026-06-18) · a sample of five per business listing, not every review"
           },
           {
             "code": "C5",
@@ -642,23 +642,23 @@
         ]
       }
     },
-    "floor_abc": 30,
+    "floor_abc": 28,
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
-      "gap": 2,
-      "floor_met": true,
+      "gap": 4,
+      "floor_met": false,
       "coverage_met": true,
       "path": [
         "A5 Accountability: +3 available",
         "E1 Free consult & fee transparency: +3 available",
-        "E3 Languages & accessibility: +2.5 available"
+        "C3 Review recency: +2.5 available"
       ]
     },
-    "raw": 52.0,
+    "raw": 50.5,
     "assessed": 68,
     "coverage": 1.0,
-    "floor_abc_pct": 0.776,
+    "floor_abc_pct": 0.737,
     "gates_unavailable": [
       "G3"
     ],

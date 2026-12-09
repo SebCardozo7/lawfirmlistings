@@ -164,8 +164,12 @@ def q_attorneys(firm: dict, f: dict) -> dict:
                       f"there, and it is why the licensure and discipline checks on this profile "
                       f"have nothing to run against.")}
 
-    answer = (f"{name} names {count(n)} {'attorney' if n == 1 else 'attorneys'} on its own site, "
-              f"and each is listed on this profile with the page we read them from.")
+    # "names one attorney, and each is listed" reads as a sentence nobody wrote on purpose, and
+    # a solo practice is the commonest firm in this directory rather than an edge case.
+    answer = (f"{name} names {count(n)} attorney on its own site, and the profile links the page "
+              f"we read them from." if n == 1 else
+              f"{name} names {count(n)} attorneys on its own site, and each is listed on this "
+              f"profile with the page we read them from.")
     if g1.get("pass"):
         answer += f" {g1.get('evidence', '').rstrip('.')}."
     elif (g1.get("source") or "") in NO_SOURCE:
@@ -234,7 +238,19 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--domains", nargs="*", default=[])
+    # A FAQ is written once and then never looks at the profile again, which is fine until the
+    # profile changes under it. The Nicotra Law Firm wrote in to say we had missed the attorney
+    # it publishes; the roster, three gates and the score all moved, and its FAQ went on saying
+    # "names no attorney on the public pages we could read" and quoting a score two points stale.
+    # Rewriting is therefore deliberate and scoped: pass the domains whose answers you know are
+    # out of date. Without this flag the old behaviour stands, because a FAQ edited by hand
+    # knows things this generator does not and must not be overwritten by a routine pass.
+    ap.add_argument("--rewrite", action="store_true",
+                    help="replace the FAQ on the named domains instead of skipping them")
     args = ap.parse_args()
+    if args.rewrite and not args.domains:
+        print("--rewrite necesita --domains: reescribir las 1.476 de una vez no es esta tarea")
+        return 2
 
     records = [(p, d) for p, d in load()
                if d.get("status") not in ("sample", "not_eligible")]
@@ -244,8 +260,8 @@ def main() -> int:
     for (path, firm), f in zip(records, all_facts):
         if args.domains and firm.get("domain") not in args.domains:
             continue
-        # A hand-written FAQ knows things this does not, so it stays.
-        if firm.get("faq"):
+        # A hand-written FAQ knows things this does not, so it stays unless asked otherwise.
+        if firm.get("faq") and not args.rewrite:
             skipped += 1
             continue
 
