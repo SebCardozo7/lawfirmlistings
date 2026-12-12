@@ -39,7 +39,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from crawl_attorneys import looks_like_a_person  # noqa: E402
+from crawl_attorneys import looks_like_a_person, sits_outside_the_roster  # noqa: E402
 from lib_claims import pillar_e  # noqa: E402
 # The vocabulary lives in build_profiles because that is where it was written and this repo
 # already carries one rule in three copies. Importing it is the alternative to a fourth.
@@ -111,11 +111,21 @@ def promote_attorneys(rec: dict, firm: dict) -> list[str]:
     #
     # Neither test alone catches those. They come from a firm's practice-area menu, where the
     # heading really is a noun phrase in title case sitting exactly where a bio heading sits.
-    def is_a_person(name):
-        return looks_like_a_person(name) and not NOT_A_NAME_match(name)
+    #
+    # A third test, on the address rather than the words, because two tests reading the words
+    # were not enough: 366 page titles were published as named attorneys of 161 firms, and the
+    # worst of them read as perfectly ordinary names. "Fort Myers" was an attorney of five
+    # firms, "Cherry Hill" of two. No vocabulary catches those without also catching somebody:
+    # the list would have to hold "Orlando", and Orlando De Castroverde and Orlando Marra are
+    # two lawyers this directory publishes. What catches them is that the page sits in the
+    # firm's practice areas or its list of towns, and its people sit somewhere else.
+    def is_a_person(p):
+        name = p["name"]
+        return (looks_like_a_person(name) and not NOT_A_NAME_match(name)
+                and not sits_outside_the_roster(p.get("source_url") or ""))
 
-    skipped = [p["name"] for p in found if not is_a_person(p["name"])]
-    found = [p for p in found if is_a_person(p["name"])]
+    skipped = [p["name"] for p in found if not is_a_person(p)]
+    found = [p for p in found if is_a_person(p)]
     if not found:
         return (["attorneys      nothing published that reads as a person: %s%s"
                  % (", ".join(skipped[:6]), " ..." if len(skipped) > 6 else "")]

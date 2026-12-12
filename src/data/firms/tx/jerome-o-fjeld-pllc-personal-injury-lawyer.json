@@ -5,7 +5,7 @@
   "website": "https://bayoucitylaw.com/",
   "domain": "bayoucitylaw.com",
   "phone": "(713) 572-6446",
-  "status": "verified",
+  "status": "listed",
   "practices": [
     {
       "slug": "personal-injury",
@@ -72,13 +72,7 @@
       "source_url": "https://maps.google.com/?cid=12580330911570351886&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
     }
   ],
-  "attorneys": [
-    {
-      "name": "Sugar Land",
-      "role_source": "not stated by the firm",
-      "source_url": "https://bayoucitylaw.com/sugar-land/"
-    }
-  ],
+  "attorneys": [],
   "languages": [
     "English",
     "Spanish"
@@ -201,10 +195,10 @@
       "checked_at": "2026-09-29"
     },
     "G5": {
-      "pass": true,
-      "evidence": "Site has served over HTTPS, a working phone number published, 1 named attorney published.",
-      "source": "Public crawl of the firm's own site",
-      "checked_at": "2026-11-23"
+      "pass": false,
+      "evidence": "Site has served over HTTPS, a working phone number published, no attorney is named on the site we could read. The gate also asks for no misleading claims, which is an editorial read we have not recorded.",
+      "source": "Public crawl, partial",
+      "checked_at": "2026-12-12"
     },
     "G6": {
       "pass": true,
@@ -285,9 +279,9 @@
   },
   "score": {
     "total": 62,
-    "tier": "Verified",
-    "verdict": "3 of 5 eligibility gates passed. 2 could not be answered from the available records (G1, G2) and do not count against the firm. Strongest pillar: B; most headroom in pillar A (3/25).",
-    "computed_at": "2026-11-23",
+    "tier": "Listed",
+    "verdict": "1 eligibility gate(s) still to be checked. 2 could not be answered from the available records (G1, G2) and do not count against the firm. Strongest pillar: B; most headroom in pillar A (3/25).",
+    "computed_at": "2026-12-12",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -307,8 +301,8 @@
             "label": "Roster verifiability",
             "pts": 0,
             "max": 9,
-            "source": "no queryable source",
-            "evidence": "Texas publishes no attorney register we can query, so the roster is not verified here and this is not scored."
+            "source": "no roster published",
+            "evidence": "Our crawl found no roster on this firm's site, so there is nothing here to verify against a register. Publishing one, or telling us where it is, is what gate G5 asks for."
           },
           {
             "code": "A5",

@@ -216,6 +216,26 @@ PLACE_ALONE = {
     "coral gables", "coconut grove", "west palm beach", "palm beach", "boca raton",
     "fort lauderdale", "key west", "north carolina", "south carolina", "new jersey",
     "staten island", "san antonio", "fort worth", "las vegas", "north las vegas",
+    # The towns and neighbourhoods of the location pages published as attorneys today. Four
+    # Florida firms between them name eighteen of these, and one Arizona firm names fourteen.
+    #
+    # Every entry is a full place name of two words or more, and that is a rule rather than a
+    # coincidence. The single words that belong here on the face of it are the ones left out:
+    # "orlando", "augusta", "charleston" and "columbia" are all the first word of a page title
+    # a firm published, and Orlando De Castroverde and Orlando Marra are two lawyers this
+    # directory publishes with their bios under /attorneys/ and /attorney/. A list holding
+    # "orlando" deletes both of them. Their pages are caught by `sits_outside_the_roster`
+    # instead, which reads the section rather than the words.
+    "apache junction", "bayshore gardens", "bonita springs", "bullhead city", "cape coral",
+    "casa grande", "cave creek", "charlotte harbor", "charlotte park", "cherry hill",
+    "corpus christi", "crystal lake", "culver city", "cypress gardens", "daytona beach",
+    "east valley", "echo park", "el mirage", "everglades city", "fort meade", "fort myers",
+    "fort myers beach", "fountain hills", "four corners", "fuller heights", "fussels corner",
+    "green valley", "haines city", "lake havasu city", "las cruces", "litchfield park",
+    "miami gardens", "myrtle beach", "paradise valley", "peachtree corners", "port charlotte",
+    "san tan valley", "santa rosa", "show low", "sierra vista", "silver lake", "solana beach",
+    "st. cloud", "st. petersburg", "sugar land", "sun city west", "sun lakes", "upper darby",
+    "west los angeles", "west phoenix", "west valley", "winter haven", "winter park",
 }
 
 # A place at the front of a longer heading, which is a location or practice page rather than a
@@ -302,6 +322,42 @@ A_SLOGAN = re.compile(r"^(why\s|don'?t\s|your\s|we\s|our\s|get\s|call\s|free\s|"
 A_TOPIC = re.compile(r"\b(act|contamination|litigation|lawsuits?|settlements?|claims?|"
                      r"hazing|fraud|error)$", re.I)
 
+# The thing that happened to somebody, or the part of the body it happened to. A practice page
+# is headed with one of these and the heading is two capitalised words, which is the shape of a
+# name, so nothing above this line has ever caught them: "Food Poisoning", "Hurricane Damage"
+# and "Anesthesia Errors" are published as attorneys of real firms today.
+#
+# Unlike A_TOPIC this one reads at two words, which is the length almost all of them are. That
+# is only safe because every word in it is a noun no American surname ends in. The words left
+# out are the proof of how narrow the margin is: "burns", "strain" and "sprain" all belong here
+# on the face of it, and all three are struck out, because Andrea J. Burns, Erica G. Burns,
+# Jill Cantor-Burns, Rory Burns and Christine Strain are lawyers this directory publishes. The
+# four pages those words would have caught are in NOT_A_PERSON_PHRASE below instead.
+AN_INJURY_OR_A_CONDITION = re.compile(
+    r"\b(amputation|asphyxia|bites?|cancer|collisions?|concussions?|crashes|damage|denials?|"
+    r"disease|disorders?|electrocutions?|exposure|fatalities|fractures?|injur(y|ies)|"
+    r"lacerations?|malpractice|mistreatment|negligence|neglect|palsy|paralysis|poisoning|"
+    r"sores|syndrome|trauma|ulcers?|wrecks?)$", re.I)
+
+# The same shape again, for the kind of claim rather than the injury: a stage of a case, an
+# offence, a benefit. "Removal Proceedings", "Unpaid Overtime", "Severance Agreement".
+A_LEGAL_TOPIC = re.compile(
+    r"\b(agreements?|benefits?|charges?|compensation|custody|discrimination|disputes?|"
+    r"divorce|harassment|hearings?|holds?|offen[cs]es?|overtime|petitions?|proceedings?|"
+    r"retaliation|rights?|trafficking|violations?|visitation|wages?|waivers?)$", re.I)
+
+# A menu item, a resource shelf, a call to action. Exact phrases for the same reason
+# AN_ACCESSIBILITY_WIDGET is a list of them: the words are ordinary and a rule made of the
+# words would reach a real name. "Chemical Burns" is here rather than in the pattern above
+# because of the five lawyers named Burns.
+NOT_A_PERSON_PHRASE = {
+    "all services", "chemical burns", "common questions", "employment opportunities",
+    "expert witness", "first time", "free consultation", "get help", "how it works",
+    "knowledge base", "legal advice", "legal articles", "legal insights", "legal resources",
+    "our results", "serious burns", "severe burns", "speaking engagements", "third party",
+    "what is",
+}
+
 
 def is_a_thing_not_a_person(name):
     """The category this name falls in, or None. Conservative: ambiguous names stay."""
@@ -313,16 +369,63 @@ def is_a_thing_not_a_person(name):
         return "a location or practice page"
     if low in A_SECTION:
         return "a section heading"
+    if low in NOT_A_PERSON_PHRASE:
+        return "a menu item or a resource shelf"
     if low in AN_ACCESSIBILITY_WIDGET:
         return "an accessibility widget's menu"
     if AN_INSTITUTION.search(n) or CAMPUS_INITIALS.match(n):
         return "an institution"
+    # A heading a firm wrote as a question is a page about the answer. No roster heading is one.
+    if n.endswith("?"):
+        return "a question a practice page answers"
     words = n.split()
     if len(words) > 2 and A_SLOGAN.match(n):
         return "a line of marketing"
     if len(words) > 2 and A_TOPIC.search(n):
         return "a topic or a statute"
+    core = n.rstrip("?!.")
+    if AN_INJURY_OR_A_CONDITION.search(core):
+        return "an injury or a condition"
+    if A_LEGAL_TOPIC.search(core):
+        return "a legal topic"
     return None
+
+
+# Where on a firm's site the page sits, which is the only thing that gives away a heading made
+# of two ordinary capitalised words. "Fort Myers" and "Bonita Springs" read as people by every
+# test above and are location pages; the firms publishing them have a real roster elsewhere.
+#
+# The negative list is read before the positive one and loses to it, because a firm names its
+# practice sections after the work: nejamelaw.com publishes its lawyers under /attorney/ and
+# its practice pages under /personal-injury-attorneys/, and the second of those satisfies
+# ROSTER_PLURAL. Asking "is this a practice section" first and "is it also a roster section"
+# second is what tells the two apart.
+NOT_A_ROSTER_SECTION = re.compile(
+    r"accident|injur|malpractice|negligence|defect|compensation|insurance|claim|denial|"
+    r"immigration|visa|criminal|divorce|custody|employment|practice-area|service-area|"
+    r"location|cities|resources|blog|news|articles|faq|birth|abuse|death|crash|bite|fall|"
+    r"burn|cancer|disease|disorder", re.I)
+A_ROSTER_SECTION = re.compile(
+    r"team|staff|attorney|lawyer|abogad|people|profile|bio|personnel|professional|"
+    r"who-?we-?are|our-firm|the-firm|about|leadership|member|my-practice", re.I)
+
+
+def sits_outside_the_roster(url_or_path):
+    """Is this bio's parent section a practice area, a place, or a shelf of resources?
+
+    Read on the parent segment only. The bio's own slug is no use here: a location page is
+    /fort-myers/ and a lawyer is /jane-doe/, and both are two name-shaped tokens.
+
+    A page at the root of a site answers False, because the root is not a section and there is
+    nothing to judge. That is deliberate: a one-lawyer firm publishing its one bio at the root
+    is a real case, and `slug_declares_an_attorney` is what reads those.
+    """
+    segs = [s for s in urllib.parse.urlparse(url_or_path or "").path.split("/") if s]
+    if len(segs) < 2:
+        return False
+    parent = re.sub(r"-\d+$", "", segs[-2])
+    return bool(NOT_A_ROSTER_SECTION.search(parent)
+                and not A_ROSTER_SECTION.search(parent))
 
 
 
@@ -1109,6 +1212,18 @@ def collect(domain, verbose=False, record=None):
             continue
         name_from = "bio heading"
         role_from = "firm bio heading" if role else None
+        # Where the page sits, asked before anything else and asked of every page, which is the
+        # change that stops this loop refilling the rosters. The test below it has always read
+        # the address, and has always read it in the branch for a page whose heading names
+        # nobody, which is the branch these pages never reach: nejamelaw.com heads
+        # /personal-injury-attorneys/food-poisoning/ "Food Poisoning", farahandfarah.com heads
+        # /fort-myers/ "Fort Myers", and both of those pass `looks_like_a_person` on the first
+        # try. So the heading was taken, the address was never consulted, and Farah & Farah
+        # published a town as one of its 142 attorneys.
+        if sits_outside_the_roster(final):
+            result["rejected"].append({"heading": heading, "url": final,
+                                       "why": "not in a roster section"})
+            continue
         if not looks_like_a_person(name):
             # The page does not name them, so ask the roster that linked to it. Three Valparaiso
             # lawyers were lost this way: every bio at wp-law.com is headed "Get to Know Don",
