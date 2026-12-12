@@ -34,6 +34,10 @@ const REVIEWED = new Set([
   // family of firms, and both men have a /attorney/ or /lawyers/ bio at each.
   'David Altman',
   'Steven Altman',
+  // The third name in Altman Nussbaum Shunnarah, and the same three firms again. A bio at each:
+  // shunnarah.com/attorney/larry-nussbaum/, dolmanlaw.com/about-us/our-attorneys/larry-nussbaum/
+  // and anslawyers.com/larry-nussbaum/.
+  'Larry Nussbaum',
 ]);
 
 const THRESHOLD = 3;
