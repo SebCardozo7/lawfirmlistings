@@ -395,18 +395,25 @@ def is_a_thing_not_a_person(name):
 # of two ordinary capitalised words. "Fort Myers" and "Bonita Springs" read as people by every
 # test above and are location pages; the firms publishing them have a real roster elsewhere.
 #
-# The negative list is read before the positive one and loses to it, because a firm names its
-# practice sections after the work: nejamelaw.com publishes its lawyers under /attorney/ and
-# its practice pages under /personal-injury-attorneys/, and the second of those satisfies
-# ROSTER_PLURAL. Asking "is this a practice section" first and "is it also a roster section"
-# second is what tells the two apart.
+# A section has to carry a practice word and no roster word, and the roster side is written in
+# the plural for the reason ROSTER_PLURAL is: "attorneys" and "lawyers", never the singular.
+# /car-accident-attorney/ is one practice page and its children are the forty towns it serves,
+# which is how Hogan Smith came to publish "Lehigh Acres" and "Punta Gorda"; /our-attorneys/ is
+# a roster. Reading the singular as a roster word kept 111 page titles under 36 such sections.
+#
+# When a section carries both, the roster wins and the page is kept. That is deliberate and it
+# is the reason "Food Poisoning" under nejamelaw.com/personal-injury-attorneys/ is caught by
+# A_LEGAL_TOPIC rather than here: a plural practice section cannot be told from
+# /houston-personal-injury-trial-lawyers/, which is a real roster of 25 people, or
+# /texas-trial-lawyers/, which is 19 more. Losing 44 lawyers to catch a page is the wrong
+# trade, so this rule declines the ones it cannot separate and the vocabulary takes them.
 NOT_A_ROSTER_SECTION = re.compile(
     r"accident|injur|malpractice|negligence|defect|compensation|insurance|claim|denial|"
     r"immigration|visa|criminal|divorce|custody|employment|practice-area|service-area|"
-    r"location|cities|resources|blog|news|articles|faq|birth|abuse|death|crash|bite|fall|"
-    r"burn|cancer|disease|disorder", re.I)
+    r"location|cities|resources|blog|news|articles|faq|birth|abuse|death|damage|crash|bite|"
+    r"fall|burn|cancer|disease|disorder", re.I)
 A_ROSTER_SECTION = re.compile(
-    r"team|staff|attorney|lawyer|abogad|people|profile|bio|personnel|professional|"
+    r"team|staff|attorneys|lawyers|abogados|people|profile|bio|personnel|professional|"
     r"who-?we-?are|our-firm|the-firm|about|leadership|member|my-practice", re.I)
 
 
@@ -1278,11 +1285,10 @@ def collect(domain, verbose=False, record=None):
         # Where the page sits, asked before anything else and asked of every page, which is the
         # change that stops this loop refilling the rosters. The test below it has always read
         # the address, and has always read it in the branch for a page whose heading names
-        # nobody, which is the branch these pages never reach: nejamelaw.com heads
-        # /personal-injury-attorneys/food-poisoning/ "Food Poisoning", farahandfarah.com heads
-        # /fort-myers/ "Fort Myers", and both of those pass `looks_like_a_person` on the first
-        # try. So the heading was taken, the address was never consulted, and Farah & Farah
-        # published a town as one of its 142 attorneys.
+        # nobody, which is the branch these pages never reach: hoganlaw heads
+        # /car-accident-attorney/lehigh-acres/ "Lehigh Acres" and it passes
+        # `looks_like_a_person` on the first try. So the heading was taken, the address was
+        # never consulted, and one firm published forty Florida towns as its attorneys.
         if sits_outside_the_roster(final):
             result["rejected"].append({"heading": heading, "url": final,
                                        "why": "not in a roster section"})
