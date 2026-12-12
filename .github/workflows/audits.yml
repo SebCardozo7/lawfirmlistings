@@ -1,0 +1,47 @@
+# The audits that read the committed data, run where somebody will see them fail.
+#
+# check_rosters.mjs was written to stop a build: its own header says "the build fails, somebody
+# reads it, and it goes into one of two lists". Nothing ever ran it. Cloudflare's build command
+# is `astro build`, which does not, and there was no workflow here at all, so the audit sat at
+# exit code 1 while the site published "Fort Myers", "Hurricane Damage" and "Food Poisoning" as
+# named attorneys of real firms. Fifteen months of pushes, no red mark anywhere.
+#
+# This runs them on every push to main and on every pull request. It does not block the deploy:
+# Cloudflare builds from the push regardless, so a red mark here stops nobody from shipping a
+# heading fix while a roster question is open. Wiring an audit into `npm run build` is the
+# stronger version, and the backlog has recorded for two runs that doing so is a decision for
+# whoever owns the build rather than for whoever happens to be editing.
+#
+# Only the audits that need no `dist/` are here. check_outbound, check_tiers, check_meta and
+# check_practice_slugs read the built pages and belong in a job that builds first.
+name: Audits
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      # Each on its own step, so the summary names the audit that failed rather than "npm".
+      - name: Names published at three or more firms
+        run: node scripts/check_rosters.mjs
+
+      - name: One firm, one profile
+        run: node scripts/check_duplicates.mjs
+
+      - name: Every published claim has its evidence
+        run: node scripts/check_evidence.mjs
+
+      - name: The listing rules match the engine's gates
+        run: node scripts/check_listing_rules.mjs
+
+      - name: The pipeline's stages still line up
+        run: node scripts/check_pipeline.mjs

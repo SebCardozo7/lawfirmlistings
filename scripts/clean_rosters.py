@@ -49,18 +49,29 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the crawler learned about location pages afterwards, and for a few hours the cleanup knew
 # about 114 names and the crawler about 173.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from crawl_attorneys import is_a_thing_not_a_person  # noqa: E402
+from crawl_attorneys import is_a_thing_not_a_person, sits_outside_the_roster  # noqa: E402
 
 # Words the crawler glues to the front of a real name. The name stays; the word goes.
 PREFIX = re.compile(r"^(biography|about|meet|attorney|profile)\s+(?=[A-Z])", re.I)
 
 
-def is_not_a_person(name: str) -> str | None:
+def is_not_a_person(name: str, source_url: str = "") -> str | None:
     """The category this name falls in, or None when it is left alone."""
     n = " ".join((name or "").split())
     if not n:
         return "empty"
-    return is_a_thing_not_a_person(n)
+    why = is_a_thing_not_a_person(n)
+    if why:
+        return why
+    # And the ones no reading of the words can catch. "Fort Myers", "Bonita Springs" and
+    # "Cherry Hill" are two capitalised tokens apiece, which is the shape of a name, and the
+    # only thing that gives them away is that the page sits under the firm's practice areas
+    # or its list of towns rather than with its people. A vocabulary of American town names
+    # would be the wrong fix: it would have to hold "Orlando", and this directory publishes
+    # Orlando De Castroverde and Orlando Marra.
+    if source_url and sits_outside_the_roster(source_url):
+        return "a page outside the roster"
+    return None
 
 
 def main() -> int:
@@ -92,7 +103,7 @@ def main() -> int:
         keep, changed = [], False
         for a in attorneys:
             name = (a.get("name") or "").strip()
-            why = is_not_a_person(name)
+            why = is_not_a_person(name, a.get("source_url") or "")
             if why:
                 removed[why] += 1
                 changed = True
