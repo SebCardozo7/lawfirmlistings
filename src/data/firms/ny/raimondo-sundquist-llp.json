@@ -371,10 +371,10 @@
     "checked_at": "2026-10-01"
   },
   "score": {
-    "total": 50,
+    "total": 48,
     "tier": "Verified",
     "verdict": "All 5 eligibility gates passed. Strongest pillar: A; most headroom in pillar E (1/15).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-16",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -438,7 +438,7 @@
         ]
       },
       "C": {
-        "score": 12,
+        "score": 11,
         "max": 20,
         "subs": [
           {
@@ -460,10 +460,10 @@
           {
             "code": "C3",
             "label": "Review recency",
-            "pts": 2.5,
+            "pts": 1,
             "max": 5,
             "source": "places",
-            "evidence": "2 of 8 sampled reviews are from the last 12 months (newest 2026-03-03) · a sample of five per business listing, not every review"
+            "evidence": "1 of 8 sampled reviews are from the last 12 months (newest 2026-03-03) · a sample of five per business listing, not every review"
           },
           {
             "code": "C5",
@@ -544,12 +544,12 @@
         ]
       }
     },
-    "floor_abc": 36,
+    "floor_abc": 35,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 15,
-      "floor_met": true,
+      "gap": 17,
+      "floor_met": false,
       "coverage_met": true,
       "path": [
         "B1 Fee terms published: +6 available",
@@ -557,10 +557,10 @@
         "E1 Free consult & fee transparency: +5 available"
       ]
     },
-    "raw": 43.5,
+    "raw": 42.0,
     "assessed": 87,
     "coverage": 1.0,
-    "floor_abc_pct": 0.64,
+    "floor_abc_pct": 0.614,
     "gates_unavailable": [],
     "gates_unresolvable": [],
     "assessable": 87,
