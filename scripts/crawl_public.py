@@ -539,6 +539,9 @@ def crawl(domain, fetched_at):
     # never counts as anything but home, and an attorney index has to satisfy the same test
     # that would have proposed it.
     guessed = {kind for path, kind in CANDIDATE_PATHS} & set(plan)
+    # Deferred on purpose: crawl_attorneys imports this module at load time, so asking for it
+    # at the top of this one would be circular. This is the only place here that needs it.
+    from crawl_attorneys import slug_reads_as_a_name
     for kind, url in plan.items():
         if not rp.can_fetch(UA, url):
             record["robots_disallowed"].append(url)
@@ -554,10 +557,26 @@ def crawl(domain, fetched_at):
                 % (kind, url, kind))
             continue
         if kind == "attorneys" and not lib_discover.is_attorney_path(landed):
-            record["notes"].append(
-                "attorneys: %s redirected to %s, which does not read as a roster, so no "
-                "attorney index was recorded" % (url, landed))
-            continue
+            # A firm with one lawyer has no roster to keep apart from the bio, so its
+            # /attorneys/ redirects to that one person: facchettilaw.com sends it to
+            # /adrianos-facchetti/. The destination is not a roster because the firm has
+            # nothing to put in one, and discarding it published "names no attorney" about a
+            # firm whose only lawyer was one redirect away. Five firms were in that state,
+            # and one of them wrote in to ask why.
+            #
+            # The exception is deliberately narrow. The destination has to read as a person,
+            # by the same test the headings go through, so the thirty-nine other firms whose
+            # /attorneys/ lands on /about-us/, on /404, or on an article about attorney fees
+            # are still discarded and still say so in the notes.
+            if slug_reads_as_a_name(landed):
+                record["notes"].append(
+                    "attorneys: %s redirected to %s, which reads as one person, so that bio "
+                    "was recorded as the attorney index" % (url, landed))
+            else:
+                record["notes"].append(
+                    "attorneys: %s redirected to %s, which does not read as a roster, so no "
+                    "attorney index was recorded" % (url, landed))
+                continue
         harvest(kind, html, final)
 
     record["schema_detected"] = len(record["json_ld"]) > 0
