@@ -92,13 +92,6 @@
       "registry_status": "Active",
       "registry_url": "https://apps.calbar.ca.gov/attorney/Licensee/Detail/230501",
       "admitted_year": 2004
-    },
-    {
-      "name": "Electric Scooter",
-      "source_url": "https://valleyaccidentlawyers.com/practice-areas-2/san-fernando-electric-scooter-accident-lawyer/",
-      "role": "Accident",
-      "role_source": "firm bio heading",
-      "name_source": "bio heading"
     }
   ],
   "languages": [
@@ -219,9 +212,9 @@
     },
     "G5": {
       "pass": true,
-      "evidence": "Site has served over HTTPS, a working phone number published, 3 named attorneys published.",
+      "evidence": "Site has served over HTTPS, a working phone number published, 2 named attorneys published.",
       "source": "Public crawl of the firm's own site",
-      "checked_at": "2026-11-23"
+      "checked_at": "2026-12-12"
     },
     "G6": {
       "pass": true,
@@ -280,14 +273,14 @@
     "checked_at": "2026-10-12"
   },
   "score": {
-    "total": 45,
+    "total": 48,
     "tier": "Verified",
     "verdict": "4 of 5 eligibility gates passed. 1 could not be answered from the available records (G3) and does not count against the firm. Strongest pillar: C; most headroom in pillar D (3/25).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-12",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 12,
+        "score": 15,
         "max": 25,
         "subs": [
           {
@@ -296,15 +289,15 @@
             "pts": 9,
             "max": 10,
             "source": "registry",
-            "evidence": "Mean 16.5 years since admission across 2 of 3 named attorneys (longest 22, shortest 11) · the State Bar of California's licensee search"
+            "evidence": "Mean 16.5 years since admission across 2 of 2 named attorneys (longest 22, shortest 11) · the State Bar of California's licensee search"
           },
           {
             "code": "A6",
             "label": "Roster verifiability",
-            "pts": 3,
+            "pts": 6,
             "max": 6,
             "source": "registry",
-            "evidence": "2 of 3 named attorneys matched to the California register; whether the bios carry bar numbers has not been read here, so those 3 points leave the scale rather than counting against the firm"
+            "evidence": "2 of 2 named attorneys matched to the California register; whether the bios carry bar numbers has not been read here, so those 3 points leave the scale rather than counting against the firm"
           },
           {
             "code": "A5",
@@ -453,12 +446,12 @@
         ]
       }
     },
-    "floor_abc": 31,
+    "floor_abc": 34,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 20,
-      "floor_met": false,
+      "gap": 17,
+      "floor_met": true,
       "coverage_met": true,
       "path": [
         "D2 Search authority: +7 available",
@@ -466,10 +459,10 @@
         "B2 Specificity: +4 available"
       ]
     },
-    "raw": 37.6,
+    "raw": 40.6,
     "assessed": 84,
     "coverage": 1.0,
-    "floor_abc_pct": 0.574,
+    "floor_abc_pct": 0.63,
     "gates_unavailable": [
       "G3"
     ],

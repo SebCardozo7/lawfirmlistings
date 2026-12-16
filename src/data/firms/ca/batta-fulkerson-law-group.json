@@ -89,12 +89,6 @@
       "role": "Personal Injury Attorney",
       "role_source": "firm bio heading",
       "source_url": "https://battafulkerson.com/pacific-beach-personal-injury-attorney/"
-    },
-    {
-      "name": "Solana Beach",
-      "role": "Personal Injury Attorney",
-      "role_source": "firm bio heading",
-      "source_url": "https://battafulkerson.com/solana-beach-personal-injury-attorney/"
     }
   ],
   "languages": [
@@ -215,9 +209,9 @@
     },
     "G5": {
       "pass": true,
-      "evidence": "Site has served over HTTPS, a working phone number published, 3 named attorneys published.",
+      "evidence": "Site has served over HTTPS, a working phone number published, 2 named attorneys published.",
       "source": "Public crawl of the firm's own site",
-      "checked_at": "2026-11-23"
+      "checked_at": "2026-12-12"
     },
     "G6": {
       "pass": true,
@@ -311,14 +305,14 @@
     "checked_at": "2026-09-30"
   },
   "score": {
-    "total": 51,
+    "total": 54,
     "tier": "Verified",
     "verdict": "4 of 5 eligibility gates passed. 1 could not be answered from the available records (G3) and does not count against the firm. Strongest pillar: C; most headroom in pillar B (0/15).",
-    "computed_at": "2026-11-23",
+    "computed_at": "2026-12-12",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 11,
+        "score": 13,
         "max": 25,
         "subs": [
           {
@@ -327,15 +321,15 @@
             "pts": 10,
             "max": 10,
             "source": "registry",
-            "evidence": "Mean 91.0 years since admission across 1 of 3 named attorneys (longest 91, shortest 91) · the State Bar of California's licensee search"
+            "evidence": "Mean 91.0 years since admission across 1 of 2 named attorneys (longest 91, shortest 91) · the State Bar of California's licensee search"
           },
           {
             "code": "A6",
             "label": "Roster verifiability",
-            "pts": 1,
+            "pts": 3,
             "max": 6,
             "source": "registry",
-            "evidence": "1 of 3 named attorneys matched to the California register; whether the bios carry bar numbers has not been read here, so those 3 points leave the scale rather than counting against the firm"
+            "evidence": "1 of 2 named attorneys matched to the California register; whether the bios carry bar numbers has not been read here, so those 3 points leave the scale rather than counting against the firm"
           },
           {
             "code": "A5",
@@ -484,23 +478,23 @@
         ]
       }
     },
-    "floor_abc": 29,
+    "floor_abc": 31,
     "next_tier": {
       "name": "Certified",
       "needed": 65,
-      "gap": 14,
+      "gap": 11,
       "floor_met": false,
       "coverage_met": true,
       "path": [
         "B1 Results published: +6 available",
-        "A6 Roster verifiability: +5 available",
-        "B2 Specificity: +5 available"
+        "B2 Specificity: +5 available",
+        "B3 Results disclosure: +4 available"
       ]
     },
-    "raw": 43.0,
+    "raw": 45.0,
     "assessed": 84,
     "coverage": 1.0,
-    "floor_abc_pct": 0.537,
+    "floor_abc_pct": 0.574,
     "gates_unavailable": [
       "G3"
     ],
