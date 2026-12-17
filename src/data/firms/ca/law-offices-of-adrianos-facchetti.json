@@ -5,7 +5,7 @@
   "website": "https://facchettilaw.com/",
   "domain": "facchettilaw.com",
   "phone": "(626) 793-8607",
-  "status": "listed",
+  "status": "certified",
   "practices": [
     {
       "slug": "personal-injury",
@@ -86,7 +86,17 @@
       "source_url": "https://maps.google.com/?cid=7965522975446583724&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
     }
   ],
-  "attorneys": [],
+  "attorneys": [
+    {
+      "name": "Adrianos Facchetti",
+      "role_source": "not stated by the firm",
+      "source_url": "https://facchettilaw.com/adrianos-facchetti/",
+      "registry_status": "Active",
+      "registry_url": "https://apps.calbar.ca.gov/attorney/Licensee/Detail/243213",
+      "bar_number": "243213",
+      "admitted_year": 2006
+    }
+  ],
   "languages": [
     "English",
     "Spanish"
@@ -94,8 +104,7 @@
   "fee_model": "Contingency",
   "free_consultation": true,
   "availability": [
-    "24/7 intake line",
-    "Hospital & home visits"
+    "24/7 intake line"
   ],
   "about": [
     "Law Offices of Adrianos Facchetti is a personal injury firm with a single office in Burbank.",
@@ -135,9 +144,11 @@
   "results": [],
   "digital": {
     "trust_pages": {
+      "bar_numbers_on_bios": false,
       "disclaimer": true,
       "privacy_policy": true,
-      "blog": true
+      "blog": true,
+      "attorney_bios": true
     },
     "schema_detected": true,
     "psi": {
@@ -189,18 +200,16 @@
   },
   "gates": {
     "G1": {
-      "pass": false,
-      "evidence": "This firm names no attorney on its own site, so there is no licence to look up. The State Bar of California does publish a register we can query; it was not the obstacle.",
-      "source": "the State Bar of California's licensee search, nothing to query",
-      "checked_at": "2026-10-13",
-      "unresolvable": "The firm names no attorney, so the register has no name to look up and no answer to give"
+      "pass": true,
+      "source": "the State Bar of California's licensee search",
+      "checked_at": "2026-12-16",
+      "evidence": "1 of 1 named attorneys hold an active California licence and none carries an adverse status"
     },
     "G2": {
-      "pass": false,
-      "checked_at": "2026-10-13",
-      "source": "the State Bar of California's licensee search, nothing to query",
-      "evidence": "With no attorney named, there is no disciplinary record to look up either.",
-      "unresolvable": "With no attorney named, there is no licence whose disciplinary record could be read"
+      "pass": true,
+      "source": "the State Bar of California's licensee search",
+      "checked_at": "2026-12-16",
+      "evidence": "No named attorney carries a disbarment, a suspension or a disciplinary resignation on the State Bar of California's record, across the 1 we identified. Administrative suspensions, which the State Bar states are non-disciplinary, are not counted here"
     },
     "G3": {
       "pass": false,
@@ -209,10 +218,10 @@
       "checked_at": "2026-10-12"
     },
     "G5": {
-      "pass": false,
-      "evidence": "Site has served over HTTPS, a working phone number published, no attorney is named on the site we could read. The gate also asks for no misleading claims, which is an editorial read we have not recorded.",
-      "source": "Public crawl, partial",
-      "checked_at": "2026-11-23"
+      "pass": true,
+      "evidence": "Site has served over HTTPS, a working phone number published, 1 named attorney published.",
+      "source": "Public crawl of the firm's own site",
+      "checked_at": "2026-12-16"
     },
     "G6": {
       "pass": true,
@@ -250,7 +259,7 @@
     "checked_at": "2026-10-12"
   },
   "results_published": {
-    "count": 17,
+    "count": 20,
     "counted_from": "stated amounts",
     "amounts": [
       5000000,
@@ -258,6 +267,7 @@
       1250000,
       1000000,
       850000,
+      700000,
       600000,
       500000,
       450000,
@@ -269,6 +279,8 @@
       100000,
       95000,
       94999,
+      25000,
+      23950,
       20000
     ],
     "largest": 5000000,
@@ -277,43 +289,42 @@
       "motor vehicle",
       "truck",
       "premises",
-      "wrongful death",
       "pedestrian",
       "assault"
     ],
-    "disclaimer": false,
+    "disclaimer": true,
     "venues": [],
-    "text_length": 6911,
+    "text_length": 9314,
     "readable": true,
     "url": "https://facchettilaw.com/case-results/",
-    "checked_at": "2026-10-12"
+    "checked_at": "2026-12-16"
   },
   "score": {
-    "total": 69,
-    "tier": "Listed",
-    "verdict": "1 eligibility gate(s) still to be checked. 3 could not be answered from the available records (G1, G2, G3) and do not count against the firm. Strongest pillar: C; most headroom in pillar A (0/25).",
-    "computed_at": "2026-11-23",
+    "total": 72,
+    "tier": "Certified",
+    "verdict": "4 of 5 eligibility gates passed. 1 could not be answered from the available records (G3) and does not count against the firm. Strongest pillar: C; most headroom in pillar D (11/25).",
+    "computed_at": "2026-12-16",
     "methodology": "v2.0",
     "pillars": {
       "A": {
-        "score": 0,
+        "score": 15,
         "max": 25,
         "subs": [
           {
             "code": "A2",
             "label": "Experience",
-            "pts": 0,
+            "pts": 9,
             "max": 10,
-            "source": "no roster published",
-            "evidence": "Our crawl found no roster on this firm's site, so there is no admission year to establish for anybody. Publishing one, or telling us where it is, is what gate G5 asks for."
+            "source": "registry",
+            "evidence": "Mean 20.0 years since admission across 1 of 1 named attorneys (longest 20, shortest 20) · the State Bar of California's licensee search"
           },
           {
             "code": "A6",
             "label": "Roster verifiability",
-            "pts": 0,
+            "pts": 6,
             "max": 9,
-            "source": "no roster published",
-            "evidence": "Our crawl found no roster on this firm's site, so there is nothing here to verify against a register. Publishing one, or telling us where it is, is what gate G5 asks for."
+            "source": "registry",
+            "evidence": "1 of 1 named attorneys matched to the California register; no bar number published on any bio"
           },
           {
             "code": "A5",
@@ -326,7 +337,7 @@
         ]
       },
       "B": {
-        "score": 8,
+        "score": 12,
         "max": 15,
         "subs": [
           {
@@ -335,7 +346,7 @@
             "pts": 4.5,
             "max": 6,
             "source": "firm",
-            "evidence": "17 results published on the firm's own site, counted from stated amounts"
+            "evidence": "20 results published on the firm's own site, counted from stated amounts"
           },
           {
             "code": "B2",
@@ -343,15 +354,15 @@
             "pts": 3,
             "max": 5,
             "source": "firm",
-            "evidence": "6 case types named; no court or county named, so no result can be looked up"
+            "evidence": "5 case types named; no court or county named, so no result can be looked up"
           },
           {
             "code": "B3",
             "label": "Results disclosure",
-            "pts": 0,
+            "pts": 4,
             "max": 4,
             "source": "firm",
-            "evidence": "No prior-results disclaimer on the results page. A past result is not a prediction of another one, and the disclaimer is the sentence that says so"
+            "evidence": "Prior-results disclaimer present beside the published results"
           }
         ]
       },
@@ -401,9 +412,9 @@
             "code": "D1",
             "label": "Website trust & experience",
             "pts": 2.0,
-            "max": 5.0,
+            "max": 6.0,
             "source": "observed",
-            "evidence": "CWV fail · no fee statement · privacy policy · disclaimer · fresh content · scored out of 5 of the 7: nothing has measured accessibility or bar numbers on bios here yet, so it is not counted against this firm"
+            "evidence": "CWV fail · no bar numbers on bios · no fee statement · privacy policy · disclaimer · fresh content · scored out of 6 of the 7: nothing has measured accessibility here yet, so it is not counted against this firm"
           },
           {
             "code": "D2",
@@ -432,7 +443,7 @@
         ]
       },
       "E": {
-        "score": 10,
+        "score": 7,
         "max": 15,
         "subs": [
           {
@@ -454,39 +465,36 @@
           {
             "code": "E4",
             "label": "Availability",
-            "pts": 5.0,
+            "pts": 2.5,
             "max": 5,
             "source": "observed",
-            "evidence": "24/7 intake line · Hospital & home visits"
+            "evidence": "24/7 intake line"
           }
         ]
       }
     },
-    "floor_abc": 26,
+    "floor_abc": 46,
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
-      "gap": 9,
-      "floor_met": false,
+      "gap": 6,
+      "floor_met": true,
       "coverage_met": true,
       "path": [
-        "B3 Results disclosure: +4 available",
-        "A5 Accountability: +3 available",
-        "D1 Website trust & experience: +3.0 available"
+        "D1 Website trust & experience: +4.0 available",
+        "A6 Roster verifiability: +3 available",
+        "A5 Accountability: +3 available"
       ]
     },
-    "raw": 47.0,
-    "assessed": 68,
+    "raw": 63.5,
+    "assessed": 88,
     "coverage": 1.0,
-    "floor_abc_pct": 0.697,
+    "floor_abc_pct": 0.798,
     "gates_unavailable": [
       "G3"
     ],
-    "gates_unresolvable": [
-      "G1",
-      "G2"
-    ],
-    "assessable": 68,
+    "gates_unresolvable": [],
+    "assessable": 88,
     "comparable": true
   }
 }

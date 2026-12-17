@@ -565,6 +565,14 @@ def normalise_case(name):
     return " ".join(fix(w) for w in name.split())
 
 
+# The words that join two nouns into a phrase. A person's name does not contain one, and a
+# page title very often does. Read only between the first and last word: "For The People" is a
+# firm and "Van Der Berg" is a family, and neither is decided here.
+PHRASE_CONNECTORS = frozenset((
+    "for", "and", "of", "the", "with", "to", "in", "on", "at", "by", "from", "your", "our",
+))
+
+
 def looks_like_a_person(name):
     if not name or len(name) > 60:
         return False
@@ -603,6 +611,23 @@ def looks_like_a_person(name):
     # Jane Doe" by HONORIFIC_PREFIX, so neither reaches here still carrying one.
     if words[0].casefold().strip(".,") == "the":
         return False
+    # And the same article in the middle of a phrase, with the other words that join two nouns
+    # together. "Bikes For Kids", "Know Your Rights", "Path To Recovery", "Fall From Heights"
+    # and "Tylenol Linked To Autism" are each two to five capitalised words that no vocabulary
+    # of practices or places holds, and every one was published as an attorney.
+    #
+    # The single-letter initial is why "a" and "an" are not in this list. Lowercased, a middle
+    # initial is the word "a", and putting it here would have taken Rachel A. Moss, Lee A.
+    # Ciccarelli and three hundred other lawyers off their own rosters. Requiring two letters
+    # and no full stop keeps an initial out of the test a second way.
+    #
+    # Name particles are deliberately absent too: "de", "del", "van", "von", "bin" and "al"
+    # join the parts of a person's name rather than two nouns, and belong to the people who
+    # carry them.
+    for w in words[1:-1]:
+        bare = w.strip('.,"')
+        if len(bare) >= 2 and bare.isalpha() and bare.casefold() in PHRASE_CONNECTORS:
+            return False
     # A given name and an initial, which is how a page prints somebody it is not naming in
     # full. Gelbstein & Associates publishes its client reviews on its about page as "Isaac H."
     # and "Sara S.", and reading that page as a roster stored five of its clients as the firm's
