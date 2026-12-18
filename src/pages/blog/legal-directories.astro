@@ -1,0 +1,222 @@
+---
+/**
+ * Legal directories: what each costs and whether the link counts.
+ *
+ * Every count in the prose is taken from src/data/blog/legal-directories.ts, so correcting a row
+ * corrects the sentence that leans on it. Each directory gets its own section, written from that
+ * row: what it is, what it costs, who it suits, what to watch, and a screenshot of its own site.
+ *
+ * Two kinds of number appear and the page keeps them apart: what a directory prints on its own
+ * site, and what other people report paying. The second kind always names who said it and when.
+ * The page states its own limits where a reader will see them.
+ */
+import Article from '../../layouts/Article.astro';
+import { DIRECTORIES, GROUPS, FAQ, CHECKED, type Link, type Free } from '../../data/blog/legal-directories';
+import { longDate } from '../../data/blog';
+
+const n = DIRECTORIES.length;
+const count = (fn: (d: typeof DIRECTORIES[number]) => boolean) => DIRECTORIES.filter(fn).length;
+const priced = DIRECTORIES.filter(d => d.pricePublished);
+const byLink = (l: Link) => count(d => d.link === l);
+const byFree = (f: Free) => count(d => d.free === f);
+const names = (ds: typeof DIRECTORIES) => ds.map(d => d.name);
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+const owners = new Map<string, number>();
+for (const d of DIRECTORIES) owners.set(d.owner, (owners.get(d.owner) ?? 0) + 1);
+const [topOwner, topOwned] = [...owners.entries()].sort((a, b) => b[1] - a[1])[0];
+const freeOnes = DIRECTORIES.filter(d => d.free === 'Yes');
+const followed = DIRECTORIES.filter(d => d.link === 'Followed');
+const unread = DIRECTORIES.filter(d => d.link === 'Not readable');
+
+const linkRows: { label: string; value: number; soft?: boolean }[] = [
+  { label: 'Followed', value: byLink('Followed') },
+  { label: 'Nofollow or sponsored', value: byLink('Nofollow') + byLink('Sponsored') },
+  { label: 'No link to your site', value: byLink('No link') },
+  { label: 'Indirect', value: byLink('Indirect') },
+  { label: 'We could not read it', value: byLink('Not readable'), soft: true },
+];
+const max = Math.max(...linkRows.map(r => r.value));
+const tag = (l: Link) => l === 'Followed' ? 'yes' : l === 'Not readable' ? 'na' : 'no';
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const w = (x: number) => words[x] ?? String(x);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const num = (d: typeof DIRECTORIES[number]) => DIRECTORIES.indexOf(d) + 1;
+const shot = (slug: string) => `/blog/legal-directories/${slug}.webp`;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Article slug="legal-directories" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>{cap(w(priced.length))} of {n} print a price.</strong> The rest sell by quote, so we collected what firms report paying for each one.</li>
+    <li><strong>{cap(w(freeOnes.length))} give you a free profile</strong>: {list(names(freeOnes))}. Start there.</li>
+    <li><strong>The link to your site was followed on {w(followed.length)}.</strong> On Avvo and Super Lawyers it is nofollow, and on FindLaw it is marked sponsored.</li>
+    <li><strong>{topOwner} owns {w(topOwned)} of the {n}</strong>, and sells most of them as one package.</li>
+  </ul>
+
+  <p>A legal directory is a website that lists lawyers so that people with a legal problem can find one. For a law firm it offers two things: people who are looking for a lawyer right now, and a link from a site that search engines trust.</p>
+  <p>Most firms pay for the second without checking whether they are getting it. Most also sign without knowing the price in advance, because very few directories print one.</p>
+  <p>So we read all {n}. For each one we opened its own pricing and sign-up pages, then opened live profiles and looked at the link that points to the firm's website. Where no price is printed, we collected what agencies and law firms have published about what they paid. This is what we found on {longDate(CHECKED)}.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#compared">All {n} directories compared</a></li>
+      <li><a href="#judge">How to judge a legal directory</a></li>
+      {GROUPS.map(g => <li><a href={`#${g.id}`}>{g.title}</a></li>)}
+      <li><a href="#cost">What legal directories cost</a></li>
+      <li><a href="#pick">Which ones are right for your firm</a></li>
+      <li><a href="#before">Before you pay for a listing</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="compared">All {n} legal directories compared</h2>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead>
+          <tr><th>Directory</th><th>Free profile</th><th>Approximate cost</th><th>How you get listed</th><th>Link to your site</th></tr>
+        </thead>
+        <tbody>
+          {DIRECTORIES.map(d => (
+            <tr class={d.ours ? 'is-ours' : undefined}>
+              <td><a href={`#${d.slug}`}>{d.name}</a>{d.ours && <><br /><small>This site</small></>}</td>
+              <td>{d.free}</td>
+              <td>{d.pricePublished ? <strong>{d.costShort}</strong> : d.costShort}</td>
+              <td>{d.how}</td>
+              <td><span class={`post-tag post-tag--${tag(d.link)}`}>{d.link}</span><br /><small>{d.linkNote}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">A cost in bold is printed on the directory's own site. "Reported" means somebody else published the figure, and each one is sourced in the section for that directory. "Not confirmed" means no page we could open says it in words.</p>
+  </div>
+
+  <h2 id="judge">How to judge a legal directory</h2>
+  <p>Three questions sort every directory on this list.</p>
+  <h3>Do the people you want use it?</h3>
+  <p>Someone with a DUI charge searches Google and may land on Avvo or Nolo. A general counsel choosing a litigation firm reads Chambers. Neither of them is on the other's site. A directory is only useful if your kind of client is its kind of visitor.</p>
+  <h3>What does it cost, and for how long?</h3>
+  <p>The monthly figure matters less than the term. Several of the directories below are sold on contracts of one to three years, and one of them lets the lawyer cancel only in narrow cases. A cheap listing you cannot leave is expensive.</p>
+  <h3>Does the link count?</h3>
+  <p>A link from another site helps yours rank only if search engines are told they may follow it. A directory can mark its links <strong>nofollow</strong> or <strong>sponsored</strong>, which tells Google not to count them. The link still sends visitors. It does not pass authority.</p>
+  <div class="post-wide">
+    <div class="post-bars">
+      {linkRows.map(r => (
+        <div class={`post-bar${r.soft ? ' post-bar--soft' : ''}`}>
+          <span>{r.label}</span>
+          <i style={`width:${Math.max(4, Math.round((r.value / max) * 100))}%`}></i>
+          <b>{r.value}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">What the link to the firm's own website looked like on the profiles we read, across {n} directories.</p>
+  </div>
+  <p>The followed links were on {list(names(followed))}. Three things stood out in the rest.</p>
+  <ul>
+    <li><strong>FindLaw marks the link as sponsored.</strong> On both profiles we read, and on the advertiser cards in its search results. Firms listed without advertising were nofollow.</li>
+    <li><strong>Justia does the opposite of what you would guess.</strong> The paid cards in its results were marked sponsored. The free ones were followed.</li>
+    <li><strong>{cap(w(byLink('No link')))} give you no link at all.</strong> {list(names(DIRECTORIES.filter(d => d.link === 'No link')))} keep the visitor on their own site.</li>
+  </ul>
+
+  {GROUPS.map(g => (
+    <>
+      <h2 id={g.id}>{g.title}</h2>
+      <p>{g.intro}</p>
+      {DIRECTORIES.filter(d => d.group === g.id).map(d => (
+        <section class="post-entry" id={d.slug}>
+          <h3><span>{num(d)}.</span>{d.name}</h3>
+          <p class="post-entry-kind">{d.kind}</p>
+          <figure class="post-shot">
+            <img src={shot(d.slug)} width={d.shot.w} height={d.shot.h} alt={`The ${d.name} website`} loading="lazy" decoding="async" />
+            <figcaption>{d.shot.caption}</figcaption>
+          </figure>
+          <dl class="post-facts">
+            <div><dt>Free profile</dt><dd>{d.free}</dd></div>
+            <div><dt>Cost</dt><dd>{d.costShort}</dd></div>
+            <div><dt>Link to your site</dt><dd>{d.link}</dd></div>
+            <div><dt>Owner</dt><dd>{d.owner}</dd></div>
+          </dl>
+          {d.about.map(p => <p>{p}</p>)}
+          <h4>What it costs</h4>
+          <p>{d.cost}</p>
+          <p class="post-src">Sources: {d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="nofollow noopener" target="_blank">{s.label}</a></>)}.</p>
+          <h4>How you get listed</h4>
+          <p>{d.how}</p>
+          <h4>The link to your site</h4>
+          <p><span class={`post-tag post-tag--${tag(d.link)}`}>{d.link}</span> {d.linkNote}</p>
+          <div class="post-verdict">
+            <div class="is-for"><b>Best for</b>{d.bestFor}</div>
+            <div class="is-watch"><b>Watch out for</b>{d.watch}</div>
+          </div>
+        </section>
+      ))}
+    </>
+  ))}
+
+  <h2 id="cost">What legal directories cost</h2>
+  <p>{cap(w(priced.length))} of the {n} print a price for the listing on their own site: {list(priced.map(d => `${d.name} (${d.price.toLowerCase()})`))}. UpCounsel prints its transaction fee and not its membership, and two local BBB chapters publish a dues table. Everywhere else the price is "available upon request".</p>
+  <p>That is not a sign the product is bad. It does mean two firms can pay different amounts for the same placement, and that you cannot compare directories without sitting through a call with each one. From what firms and agencies have published, the money falls into four bands.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What you are buying</th><th>What it tends to cost</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>A free profile</td><td><strong>$0</strong></td><td>{list(names(freeOnes))}</td></tr>
+          <tr><td>A paid profile</td><td>About $50 to $400 a month, or $79 to $500 a year where the price is printed</td><td>Avvo, FindLaw, Lawyers.com, Super Lawyers, Lawyer.com, Lawyer Legion, Law Firm Listings</td></tr>
+          <tr><td>Placement at the top of a city page</td><td>A few hundred dollars a month in a quiet market, $1,000 or more for injury in a large one</td><td>Justia, Avvo, Lawyers.com</td></tr>
+          <tr><td>Leads</td><td>$10 to $150 a lead, or a membership from $455 a month</td><td>Nolo, Thumbtack, LegalMatch</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Ranges drawn from the figures sourced under each directory above. Most are reported by third parties and several are years old.</p>
+  </div>
+
+  <h3>One company owns {w(topOwned)} of them</h3>
+  <p>{topOwner} owns {list(names(DIRECTORIES.filter(d => d.owner === topOwner)))}. It bought FindLaw from Thomson Reuters in December 2024, and Super Lawyers came with it.</p>
+  <p>This matters when you are quoted. FindLaw's own page describes one package with profiles across Avvo, FindLaw, Martindale, LawInfo and Lawyers.com. Buying two of these separately is often buying the same thing twice. Ask the rep which sites the quote covers, by name.</p>
+
+  <h2 id="pick">Which legal directories are right for your firm</h2>
+  <h3>A solo or small firm with no budget</h3>
+  <p>Claim the free profiles and stop there: {list(names(freeOnes.filter(d => !d.ours)))}. Fill in every field, add photos, and answer your reviews. That is a few hours of work and it covers the places most people will check before they call.</p>
+  <h3>A consumer practice in a competitive city</h3>
+  <p>Injury, family, criminal and immigration firms are who the paid placements are built for. Test one at a time for three months and count signed cases. Justia and Avvo are sensible first tests, because the free profile already tells you whether people in your city use the site.</p>
+  <h3>A business or corporate firm</h3>
+  <p>Your clients do not browse consumer directories. Put the effort into Chambers and Best Lawyers, which are read by in-house counsel and by other lawyers who refer work. Both are free to be considered for and both take time.</p>
+  <h3>A firm that wants the link</h3>
+  <p>If the goal is authority for your own website, only the followed links count: {list(names(followed))}. Of those, Justia is the one any firm can get for free today.</p>
+  <h3>A firm that wants its public record checked</h3>
+  <p>That is what we do. <a href="#law-firm-listings">Law Firm Listings</a> scores a firm from public records and shows the evidence under every number. The profile is free and the firm cannot buy a better score.</p>
+
+  <h2 id="before">Before you pay for a listing</h2>
+  <ol>
+    <li><strong>Get the price in writing</strong>, with the length of the contract and how to cancel.</li>
+    <li><strong>Ask which sites the quote covers.</strong> Several of these are one package under different names.</li>
+    <li><strong>Look at a live profile at the tier you are being sold.</strong> Right-click the link to that firm's website, choose Inspect, and read the <code>rel</code> attribute. If it says nofollow or sponsored, you are buying visitors and not authority.</li>
+    <li><strong>Ask what happens when you stop paying.</strong> On some directories the profile is unpublished the day the subscription ends.</li>
+    <li><strong>Use a tracked phone number or a dedicated email</strong> on the listing, so you can count what it brought.</li>
+    <li><strong>Decide in advance what a signed case is worth to you</strong>, and cancel anything that costs more than that after three months.</li>
+  </ol>
+
+  <h2 id="faq">Questions firms ask about legal directories</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>For each directory we read its own pricing, sign-up and terms pages. Then we opened between one and seven live profiles and read the HTML of the link to the firm's website. A price counts as printed only when a figure for the listing is on the directory's own site. Reported costs come from agencies, software companies and law firms that published what they paid or were quoted, and each is named with its year.</p>
+  <div class="post-note">
+    <strong>The limits.</strong> {list(names(unread))} put a human-verification check in front of every page. We do not get around those, so their link column says "not readable" and their screenshots are of the site where the listing is sold. Many of the reported costs come from marketing agencies that compete with the directory they describe, and several are years old. A profile at a different tier can carry a different link from the ones we read. HG.org, which is on most older lists of legal directories, no longer loads. If a row is wrong, <a href="/contact/">tell us</a> and we will fix it.
+  </div>
+</Article>

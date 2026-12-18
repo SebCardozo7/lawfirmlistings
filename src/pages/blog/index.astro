@@ -1,0 +1,79 @@
+---
+/**
+ * The blog index: a list of things to read, newest first.
+ *
+ * No covers and no counters. A title that says what the piece is, one sentence, the date its
+ * facts were checked. The guides index showed three numbers about us before it showed a single
+ * headline, which is the order a reader cares about turned upside down.
+ */
+import Base from '../../layouts/Base.astro';
+import { POSTS, PLANNED, longDate } from '../../data/blog';
+
+const [lead, ...rest] = POSTS;
+---
+<Base title="Blog: Marketing for Law Firms"
+  description="Plain answers for the people who decide where a law firm is listed and how it gets found: directories, reviews, websites and AI search.">
+  <section class="blog">
+    <header class="blog-head">
+      <h1>The blog</h1>
+      <p>For the people who decide where a law firm is listed and how it gets found. Directories, reviews, websites and AI search, with the facts checked and dated.</p>
+    </header>
+
+    <a class="blog-lead" href={`/blog/${lead.slug}/`}>
+      <span class="blog-topic">{lead.topic}</span>
+      <h2>{lead.title}</h2>
+      <p>{lead.description}</p>
+      <span class="blog-date">Facts checked {longDate(lead.updated)} · {lead.minutes} min read</span>
+    </a>
+
+    {rest.length > 0 && (
+      <ul class="blog-list">
+        {rest.map(p => (
+          <li>
+            <a href={`/blog/${p.slug}/`}>
+              <span class="blog-topic">{p.topic}</span>
+              <h2>{p.title}</h2>
+              <p>{p.description}</p>
+              <span class="blog-date">Facts checked {longDate(p.updated)} · {p.minutes} min read</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {PLANNED.length > 0 && (
+      <div class="blog-next">
+        <h2>Coming next</h2>
+        <ul>
+          {PLANNED.map(p => <li><span>{p.topic}</span>{p.title}</li>)}
+        </ul>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style is:global>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+  body:has(.blog){background:#fff}
+  .blog{width:min(820px,calc(100% - 40px));margin-inline:auto;padding:64px 0 110px}
+  .blog-head{padding-bottom:30px;border-bottom:2px solid var(--ink)}
+  .blog-head h1{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:clamp(2.4rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.02em;color:var(--ink);margin:0 0 14px}
+  .blog-head p{font-size:1.18rem;line-height:1.55;color:#4A4B53;margin:0;max-width:640px}
+  .blog a{display:block;text-decoration:none;color:inherit}
+  .blog-topic{display:block;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+  .blog h2{font-family:'Newsreader',Georgia,serif;font-weight:600;color:var(--ink);letter-spacing:-.012em;margin:0 0 10px}
+  .blog a:hover h2{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .blog a p{margin:0 0 12px;color:#4A4B53;line-height:1.55}
+  .blog-date{font-size:.9rem;color:var(--muted)}
+  .blog-lead{padding:38px 0 36px;border-bottom:1px solid var(--line-2)}
+  .blog-lead h2{font-size:clamp(1.7rem,3.4vw,2.3rem);line-height:1.12}
+  .blog-lead p{font-size:1.12rem}
+  .blog-list{list-style:none;margin:0;padding:0}
+  .blog-list li{padding:28px 0;border-bottom:1px solid var(--line)}
+  .blog-list h2{font-size:1.45rem;line-height:1.2}
+  .blog-next{margin-top:56px}
+  .blog .blog-next h2{font-family:inherit;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .blog-next ul{list-style:none;margin:0;padding:0}
+  .blog-next li{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500;font-size:1.06rem}
+  .blog-next li span{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+</style>
