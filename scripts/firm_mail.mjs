@@ -57,7 +57,25 @@ function keys() {
   const out = kv(['key', 'list', '--prefix', 'lead:']);
   return JSON.parse(out.slice(out.indexOf('['))).map(k => k.name);
 }
+/**
+ * What this machine wrote in the last two minutes, by key.
+ *
+ * KV answers a read that follows a write with the old value for up to a minute. The first run
+ * of this script recorded three events on one row in a row, each read the row as it stood
+ * before the last write, and two of the three were lost without an error. So a write is
+ * remembered here and a read prefers it while it is fresh.
+ */
+const CACHE = join(ROOT, '.crawl', 'ledger-recent.json');
+const FRESH = 2 * 60 * 1000;
+function recent() {
+  try {
+    const all = JSON.parse(readFileSync(CACHE, 'utf8'));
+    return Object.fromEntries(Object.entries(all).filter(([, v]) => Date.now() - v.at < FRESH));
+  } catch { return {}; }
+}
 function read(key) {
+  const mine = recent()[key];
+  if (mine) return mine.lead;
   const out = kv(['key', 'get', key]);
   return JSON.parse(out.slice(out.indexOf('{')));
 }
@@ -67,6 +85,7 @@ function write(key, lead) {
   const tmp = join(dir, `lead-${lead.id}.json`);
   writeFileSync(tmp, JSON.stringify(lead), 'utf8');
   try { kv(['key', 'put', key, '--path', tmp]); } finally { rmSync(tmp, { force: true }); }
+  writeFileSync(CACHE, JSON.stringify({ ...recent(), [key]: { at: Date.now(), lead } }), 'utf8');
 }
 function find(id) {
   const key = keys().find(k => k.endsWith(`:${id}`));
@@ -74,7 +93,9 @@ function find(id) {
   return { key, lead: read(key) };
 }
 const stamp = (lead, at, kind, detail, by) => {
-  const events = [...(lead.events || []), { at, kind, detail, by }];
+  // Recording the same thing twice is a no-op, so a command can be run again after a failure.
+  const had = (lead.events || []).some(e => e.at === at && e.kind === kind && e.detail === detail);
+  const events = had ? [...lead.events] : [...(lead.events || []), { at, kind, detail, by }];
   events.sort((a, b) => a.at.localeCompare(b.at));
   return { ...lead, events };
 };
