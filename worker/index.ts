@@ -24,7 +24,7 @@ import {
 } from './outbound';
 import { isFreeRequest } from '../src/data/listing';
 import type { Enquiry } from './outbound';
-import { advanceLead, newLeadId, recordLead } from './ledger';
+import { advanceLead, newLeadId, recordLead, seenJustNow } from './ledger';
 import { handleLeads } from './leadspage';
 import { handleUnsubscribe } from './unsubscribe';
 import { drainBatch, leadsToken, proposeBatch } from './batch';
@@ -112,6 +112,17 @@ async function submit(request: Request, env: Env): Promise<Response> {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) {
     return json(400, { error: 'That email address does not look right.' });
+  }
+
+  // The same form sent again inside ten minutes is a second press of the button, not a second
+  // enquiry. It is answered as a success and goes no further. A failure of the check must not
+  // cost us the enquiry, so it is logged and the submission carries on.
+  try {
+    if (await seenJustNow(env, values.email, values.firm, values.request)) {
+      return json(200, { ok: true });
+    }
+  } catch (err) {
+    console.error('duplicate check failed', err);
   }
 
   const enquiry: Enquiry = {

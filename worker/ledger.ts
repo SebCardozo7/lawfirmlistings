@@ -100,6 +100,31 @@ const RANK: Record<LeadStatus, number> = {
   arrived: 0, quoted: 1, chased: 2, closed: 3, won: 3, lost: 3,
 };
 
+/**
+ * True when this same submission arrived in the last ten minutes, and marks it as seen.
+ *
+ * One agency pressed the button five times in twenty seconds. Each press was a real request as
+ * far as this Worker could tell, so the firm got five acknowledgements, five quotes an hour
+ * later and five follow-ups two days after that, and the ledger counted five leads.
+ *
+ * A key of its own rather than a scan of the ledger, because a KV list lags a write by up to a
+ * minute and the second press comes five seconds after the first. The request is part of the
+ * key on purpose: a firm that asks for a correction and then, minutes later, asks about a
+ * listing has said two things, and both are kept.
+ */
+export async function seenJustNow(
+  env: LeadEnv, email: string, firm: string, request?: string,
+): Promise<boolean> {
+  if (!env.FOLLOWUPS) return false;
+  const what = [email, firm, request ?? ''].map(v => v.trim().toLowerCase()).join('|');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(what));
+  const key = 'seen:' + [...new Uint8Array(digest)].slice(0, 16)
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+  if (await env.FOLLOWUPS.get(key)) return true;
+  await env.FOLLOWUPS.put(key, '1', { expirationTtl: 600 });
+  return false;
+}
+
 /** Writes the row. Returns its key, or null where there is nothing to write to. */
 export async function recordLead(
   env: LeadEnv, e: Enquiry, id: string, origin?: string,
