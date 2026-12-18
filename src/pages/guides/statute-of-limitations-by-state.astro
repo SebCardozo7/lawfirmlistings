@@ -33,6 +33,15 @@ const LABEL: Record<Key, string> = {
 const files = import.meta.glob('../../data/research/statute-of-limitations-*.json', { eager: true, import: 'default' }) as Record<string, any>;
 const byCode = new Map<string, any>(Object.values(files).filter(d => d.code).map(d => [d.code, d]));
 
+/**
+ * A research file is not a published guide. Georgia's file was committed for the deadline
+ * calculator before its guide page was, and this page linked to a guide that did not exist,
+ * four times. A state is linked only when the page that would answer the link is in this
+ * folder: `own` still supplies the figures, `guide` decides the link.
+ */
+const pages = new Set(Object.keys(import.meta.glob('./*-statute-of-limitations.astro'))
+  .map(f => f.slice(2, -'.astro'.length)));
+
 const states = (hub.states as any[]).map(e => {
   const own = byCode.get(e.code);
   const cells = {} as Record<Key, Cell>;
@@ -48,7 +57,7 @@ const states = (hub.states as any[]).map(e => {
   }
   if (own && !e.from && own.headline.years !== cells.personal_injury.years)
     throw new Error(`${e.code}: the hub says ${cells.personal_injury.years} years, the state page says ${own.headline.years}`);
-  return { state: e.state as string, code: e.code as string, via: e.via as string | undefined, copy: !own && !!e.copy, cells, own, reading: (own?.reading ?? e.reading ?? []) as any[] };
+  return { state: e.state as string, code: e.code as string, via: e.via as string | undefined, copy: !own && !!e.copy, cells, own, guide: own && pages.has(own.slug) ? own : undefined, reading: (own?.reading ?? e.reading ?? []) as any[] };
 }).sort((a, b) => a.state.localeCompare(b.state));
 
 const read = new Date(hub.measured_at).toLocaleDateString('en-US',
@@ -76,7 +85,7 @@ const deathDiffers = states.filter(s => s.cells.wrongful_death.years !== pi(s));
 const propLonger = states.filter(s => (s.cells.property_damage.years ?? 0) > pi(s));
 
 // From the state guides: the notice a claim against the government needs, and the outer limits.
-const withPage = states.filter(s => s.own);
+const withPage = states.filter(s => s.guide);
 const govNotices = withPage.map(s => ({ s, row: s.own.rows.find((r: any) => r.group === 'government') }))
   .filter(x => x.row);
 // The shortest notice period any state guide carries, for the takeaway.
@@ -106,7 +115,7 @@ const topInjury = (code: string) => firms
  */
 const relFor = (f: typeof firms[number] | undefined) =>
   (f ? firmLinkRel(f.data) : 'nofollow noopener');
-const covered = states.filter(s => s.own || s.reading.length).map(s => ({
+const covered = states.filter(s => s.guide || s.reading.length).map(s => ({
   ...s,
   top: topInjury(s.code),
   reading: s.reading.map(r => {
@@ -227,7 +236,7 @@ const schema = [
         <tbody>
           {states.map(s => (
             <tr>
-              <th scope="row">{s.own ? <a href={`/guides/${s.own.slug}/`}>{s.state}</a> : s.state}</th>
+              <th scope="row">{s.guide ? <a href={`/guides/${s.guide.slug}/`}>{s.state}</a> : s.state}</th>
               {KEYS.map(k => (
                 <td>
                   <span class="period">{s.cells[k].period}</span>
@@ -292,7 +301,7 @@ const schema = [
     <p>Each state below has a full guide on this site with every deadline the state sets, its tolling rules and its notice requirements, or a page from a firm in that state that we read and checked against the statute. The highest-scoring verified injury firm in each is computed from this directory, not chosen, and <a href="/methodology/">the method is published</a>.</p>
     {covered.map(s => (
       <>
-        <h3>{s.own ? <a href={`/guides/${s.own.slug}/`}>{s.state} statute of limitations</a> : s.state}</h3>
+        <h3>{s.guide ? <a href={`/guides/${s.guide.slug}/`}>{s.state} statute of limitations</a> : s.state}</h3>
         <p>
           Personal injury: <b>{s.cells.personal_injury.period}</b>.
           {s.top && <> Highest-scoring verified injury firm: <a href={`/firms/${s.top.data.slug}/`}>{s.top.data.name}</a> in {s.top.data.market.city}, at <b>{s.top.data.score?.total}</b>.</>}
