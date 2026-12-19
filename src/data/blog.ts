@@ -9,6 +9,8 @@
  * the person who decides where it is listed and what it spends on being found, and every piece
  * answers a question that person types into a search box.
  */
+import covers from './blog/covers.json';
+
 export interface Post {
   slug: string;
   title: string;
@@ -46,6 +48,17 @@ export const postBySlug = (slug: string): Post => {
   const post = POSTS.find(p => p.slug === slug);
   if (!post) throw new Error(`no blog post with slug ${slug}`);
   return post;
+};
+
+/**
+ * The cover of a post. scripts/blog_cover.mjs draws it from src/data/blog/covers.json and writes
+ * two files: the WebP the pages show, and the JPEG a link preview reads, since not every
+ * preview reads WebP. A post with no entry there fails the build rather than ship bare.
+ */
+export const coverOf = (slug: string): { webp: string; jpg: string; alt: string } => {
+  const c = (covers as Record<string, { alt?: string }>)[slug];
+  if (!c) throw new Error(`blog: "${slug}" has no cover in src/data/blog/covers.json`);
+  return { webp: `/blog/covers/${slug}.webp`, jpg: `/blog/covers/${slug}.jpg`, alt: c.alt ?? '' };
 };
 
 export const longDate = (iso: string): string =>

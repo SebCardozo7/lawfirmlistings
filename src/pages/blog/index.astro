@@ -2,12 +2,12 @@
 /**
  * The blog index: a list of things to read, newest first.
  *
- * No covers and no counters. A title that says what the piece is, one sentence, the date its
+ * No counters. A cover, a title that says what the piece is, one sentence, the date its
  * facts were checked. The guides index showed three numbers about us before it showed a single
  * headline, which is the order a reader cares about turned upside down.
  */
 import Base from '../../layouts/Base.astro';
-import { POSTS, PLANNED, longDate } from '../../data/blog';
+import { POSTS, PLANNED, coverOf, longDate } from '../../data/blog';
 
 const [lead, ...rest] = POSTS;
 ---
@@ -20,6 +20,7 @@ const [lead, ...rest] = POSTS;
     </header>
 
     <a class="blog-lead" href={`/blog/${lead.slug}/`}>
+      <img class="blog-cover" src={coverOf(lead.slug).webp} alt="" width="1200" height="630" />
       <span class="blog-topic">{lead.topic}</span>
       <h2>{lead.title}</h2>
       <p>{lead.description}</p>
@@ -31,10 +32,13 @@ const [lead, ...rest] = POSTS;
         {rest.map(p => (
           <li>
             <a href={`/blog/${p.slug}/`}>
-              <span class="blog-topic">{p.topic}</span>
-              <h2>{p.title}</h2>
-              <p>{p.description}</p>
-              <span class="blog-date">Facts checked {longDate(p.updated)} · {p.minutes} min read</span>
+              <img class="blog-cover" src={coverOf(p.slug).webp} alt="" width="1200" height="630" loading="lazy" />
+              <div>
+                <span class="blog-topic">{p.topic}</span>
+                <h2>{p.title}</h2>
+                <p>{p.description}</p>
+                <span class="blog-date">Facts checked {longDate(p.updated)} · {p.minutes} min read</span>
+              </div>
             </a>
           </li>
         ))}
@@ -65,12 +69,17 @@ const [lead, ...rest] = POSTS;
   .blog a:hover h2{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
   .blog a p{margin:0 0 12px;color:#4A4B53;line-height:1.55}
   .blog-date{font-size:.9rem;color:var(--muted)}
+  .blog-cover{display:block;width:100%;height:auto;border-radius:14px}
   .blog-lead{padding:38px 0 36px;border-bottom:1px solid var(--line-2)}
+  .blog-lead .blog-cover{margin-bottom:26px}
   .blog-lead h2{font-size:clamp(1.7rem,3.4vw,2.3rem);line-height:1.12}
   .blog-lead p{font-size:1.12rem}
   .blog-list{list-style:none;margin:0;padding:0}
   .blog-list li{padding:28px 0;border-bottom:1px solid var(--line)}
   .blog-list h2{font-size:1.45rem;line-height:1.2}
+  .blog-list a{display:grid;grid-template-columns:260px 1fr;gap:26px;align-items:start}
+  .blog-list .blog-cover{border-radius:10px}
+  @media (max-width:640px){.blog-list a{grid-template-columns:1fr;gap:16px}}
   .blog-next{margin-top:56px}
   .blog .blog-next h2{font-family:inherit;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
   .blog-next ul{list-style:none;margin:0;padding:0}
