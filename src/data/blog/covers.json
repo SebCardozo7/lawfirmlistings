@@ -2,9 +2,8 @@
   "legal-directories": {
     "topic": "Directories",
     "headline": "20 legal directories, compared",
-    "figure": "collage",
     "ground": "dark",
-    "alt": "Screenshots of ten legal directory sites, arranged as a collage.",
+    "alt": "Screenshots of ten legal directory sites arranged as a collage, with a card reading: free profile, $0, followed link.",
     "shots": [
       "blog/legal-directories/justia.webp",
       "blog/legal-directories/findlaw.webp",
@@ -16,6 +15,14 @@
       "blog/legal-directories/chambers-usa.webp",
       "blog/legal-directories/legalmatch.webp",
       "blog/legal-directories/nolo.webp"
+    ],
+    "rows": [
+      {
+        "label": "Free profile",
+        "meta": "$0",
+        "tag": "Followed",
+        "tone": "good"
+      }
     ]
   }
 }
