@@ -24,13 +24,21 @@ export interface Post {
 
 /** Decided and not written yet. Shown on the index as what is coming, never linked. */
 export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
-  { topic: 'AI search', title: 'How to Get Your Law Firm Cited by ChatGPT and Google AI Overviews' },
   { topic: 'Marketing', title: 'Law Firm Marketing Statistics for 2027, With the Source of Each One' },
   { topic: 'Websites', title: 'What a Law Firm Website Needs: 12 Things Clients and Search Engines Check' },
   { topic: 'Marketing', title: 'How Much Law Firms Spend on Marketing, by Firm Size' },
 ];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'get-your-law-firm-cited-by-ai',
+    title: 'How to Get a Law Firm Cited by ChatGPT and Google AI Overviews',
+    description:
+      "What Google, OpenAI and the citation studies say about getting a law firm named in AI answers: which bots to allow, what gets cited, what does not work.",
+    topic: 'AI search',
+    updated: '2026-12-20',
+    minutes: 15,
+  },
   {
     slug: 'google-reviews-for-law-firms',
     title: 'Google Reviews for Law Firms: What the Bar, the FTC and Google Allow',

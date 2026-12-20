@@ -1,0 +1,184 @@
+---
+/**
+ * How to get a law firm cited by ChatGPT and Google AI Overviews.
+ *
+ * The facts and their sources are in src/data/blog/get-your-law-firm-cited-by-ai.ts. This is the
+ * article where being wrong is cheapest to do and hardest to notice, because the studies move
+ * every few months and several contradict each other, so each figure carries its date and
+ * sample and the page says where two studies disagree.
+ */
+import Article from '../../layouts/Article.astro';
+import { BOTS, STUDIES, LEGAL, USE, CLICKS, STEPS, WARNINGS, FAQ, READ, type Call } from '../../data/blog/get-your-law-firm-cited-by-ai';
+import { longDate } from '../../data/blog';
+
+const tag = (c: Call) => c === 'Allow' ? 'yes' : c === 'Your call' ? 'na' : 'no';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Article slug="get-your-law-firm-cited-by-ai" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Google says there is no special markup or file.</strong> Its guide, last updated in December 2026, says AI features are rooted in ordinary search ranking, and that llms.txt is not used.</li>
+    <li><strong>ChatGPT search needs two things:</strong> OAI-SearchBot allowed in robots.txt, and your host or CDN allowing OpenAI's IP ranges.</li>
+    <li><strong>Ranking well no longer guarantees a citation.</strong> Ahrefs found 76% of AI Overview citations in the top 10 in July 2025 and 38% in March 2026.</li>
+    <li><strong>For lawyers, the sources that get cited are often directories.</strong> One agency study found 96% of Perplexity answers to "best lawyer" queries cited one.</li>
+  </ul>
+
+  <p>More people now ask an assistant before they call a lawyer. In one 2026 survey, 41.9% of US adults said they would use ChatGPT to research a lawyer, up from 9% in 2023. That raises a question a law firm can act on: when the assistant answers, is your firm in it, and is the answer right?</p>
+  <p>The honest answer is that nobody has a formula. Google says getting into AI Overviews is still SEO. OpenAI documents what lets its crawler in. The studies of what gets cited contradict each other and one of the best-known has been superseded by its own authors. So this page sorts what the companies have written from what the studies found and from what vendors claim, with a date on each.</p>
+  <p>We read the sources on {longDate(READ)}. This field changes quickly, so check the dates before you rely on a number.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#use">Are clients really asking AI?</a></li>
+      <li><a href="#bots">The crawlers, and what to allow</a></li>
+      <li><a href="#studies">What the studies say gets cited</a></li>
+      <li><a href="#legal">What AI cites for lawyer searches</a></li>
+      <li><a href="#steps">What to do, in order</a></li>
+      <li><a href="#clicks">What it does to clicks</a></li>
+      <li><a href="#wrong">When the answer is wrong</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="use">Are clients really asking AI?</h2>
+  <p>Some are, and the numbers are growing, but most surveys measure what people say they would do. Treat them as direction and not as traffic.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Figure</th><th>What it says</th><th>Source</th><th>Sample</th></tr></thead>
+        <tbody>
+          {USE.map(u => (
+            <tr>
+              <td><strong>{u.figure}</strong></td>
+              <td>{u.what}</td>
+              <td><a href={u.url} rel="nofollow noopener" target="_blank">{u.who}</a></td>
+              <td>{u.sample}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Read together: AI is becoming a first stop for a minority and a second stop for more. The Clio figures cut both ways, since the same assistant that sends some people to a lawyer talks others out of hiring one.</p>
+
+  <h2 id="bots">The crawlers, and what to allow</h2>
+  <p>Each assistant has its own bot, and each company separates the bot that builds search answers from the one that trains models. That separation is the useful part: you can opt out of training and still be found.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead><tr><th>Bot</th><th>Owner</th><th>What it does</th><th>Our advice</th><th>Notes</th></tr></thead>
+        <tbody>
+          {BOTS.map(b => (
+            <tr>
+              <td><a href={b.src.url} rel="nofollow noopener" target="_blank"><code>{b.bot}</code></a></td>
+              <td>{b.owner}</td>
+              <td>{b.does}</td>
+              <td><span class={`post-tag post-tag--${tag(b.call)}`}>{b.call}</span></td>
+              <td>{b.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">From each company's own documentation, read on {longDate(READ)}. "Our advice" assumes a firm that wants to be found.</p>
+  </div>
+  <p>There is a caveat on robots.txt. Cloudflare reported in August 2025 that Perplexity used undeclared crawlers to get around no-crawl rules, and Perplexity's own page says its user-request fetcher generally ignores robots.txt. A robots.txt file is a request. If you want to keep a bot out, you need to block it at the host as well.</p>
+
+  <h2 id="studies">What the studies say gets cited</h2>
+  <p>This is the part that changes fastest, and the studies do not agree. We list them with their dates, their samples and what each cannot tell you.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead><tr><th>Study</th><th>When</th><th>What it found</th><th>The catch</th></tr></thead>
+        <tbody>
+          {STUDIES.map(s => (
+            <tr>
+              <td><a href={s.url} rel="nofollow noopener" target="_blank">{s.who}</a></td>
+              <td>{s.when}</td>
+              <td>{s.found}</td>
+              <td>{s.caveat}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>What can be said with some confidence. First, ranking and being cited are related but not the same, and the link has loosened. Second, being mentioned and linked on other sites correlates with being cited, and the stated reasons differ by study. Third, adding schema or an llms.txt file did not show up in any test we read. Fourth, the sources cited differ by assistant, so what works for one may not move another.</p>
+
+  <h2 id="legal">What AI cites for lawyer searches</h2>
+  <p>Almost all of this evidence comes from marketing agencies, so weigh it as such. It points the same way, though.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead><tr><th>Study</th><th>When</th><th>What it found</th><th>The catch</th></tr></thead>
+        <tbody>
+          {LEGAL.map(s => (
+            <tr>
+              <td><a href={s.url} rel="nofollow noopener" target="_blank">{s.who}</a></td>
+              <td>{s.when}</td>
+              <td>{s.found}</td>
+              <td>{s.caveat}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Two readings follow. The firm's own site matters most as a source, since company sites were two thirds of citations in one test and 68% of Perplexity answers cited the firm's own website in the other. And directories are a large share of what gets cited for lawyer searches, so the profile that is right on them is part of how an assistant describes your firm. We looked at what each of them gives a firm in <a href="/blog/legal-directories/">20 legal directories compared</a>, and at which links count in <a href="/blog/link-building-for-lawyers/">link building for lawyers</a>.</p>
+  <p>Note also how little overlap there is between assistants: in the Forward Push test, ChatGPT and Perplexity named the same firms only about 6% of the time. A firm that does well in one cannot assume it does in the other.</p>
+
+  <h2 id="steps">What to do, in order</h2>
+  <p>This is what the sources support. None of it is a guarantee, and Google says as much.</p>
+  <ol>
+    {STEPS.map(s => <li><strong>{s.title}.</strong> {s.body}</li>)}
+  </ol>
+
+  <h2 id="clicks">What it does to clicks</h2>
+  <p>If the answer is on the page, fewer people click through. How many fewer depends on whom you ask.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Figure</th><th>What it says</th><th>Source</th></tr></thead>
+        <tbody>
+          {CLICKS.map(c => (
+            <tr>
+              <td><strong>{c.figure}</strong></td>
+              <td>{c.what}</td>
+              <td><a href={c.url} rel="nofollow noopener" target="_blank">{c.who}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Google disputes the drops. In August 2025 it said total organic clicks from Search were relatively stable year on year and that the quality of clicks had risen, and it published no data with the claim. The three studies above each measure something different, so they are not in conflict as much as they look. They agree that a click is worth less when an AI answer sits above it, and that being named inside the answer is the way to be seen.</p>
+  <p>If you want to see how your firm's own profile reads to an assistant, <a href="/list-your-firm/">find it here</a>. It is a page that cites its sources, and we correct what is wrong for free.</p>
+
+  <h2 id="wrong">When the answer is wrong</h2>
+  <p>AI answers about lawyers can be wrong in ways that matter, and lawyers are held to what is said in their name.</p>
+  <ul>
+    {WARNINGS.map(w => <li><a href={w.url} rel="nofollow noopener" target="_blank">{w.who}</a>. {w.what}</li>)}
+  </ul>
+  <p>Two practical points. Test the assistants on your own firm name and correct what you find at the source, in your directory profiles and your Business Profile, because that is what they read. And if you put a chatbot on your own site, the Oregon opinion treats what it says as your advertising. We have not read the ABA's Formal Opinion 512 on lawyers' use of generative AI, because the ABA's website was offline while we researched this, so we do not say what it covers.</p>
+
+  <h2 id="faq">Questions firms ask about AI search</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We read each company's own documentation and each study on {longDate(READ)}, and linked every one where it is used. Where a figure was superseded, we give the new one and say so.</p>
+  <div class="post-note">
+    <strong>The limits.</strong> Most of the legal evidence comes from marketing agencies and vendors, and the surveys measure stated intent. Several studies are correlations. We did not find a documented case of an assistant inventing a US law firm, and we do not claim one. Cloudflare's own pages disagree about what is blocked by default for new sites, so we tell you to check yours. OpenAI's publisher FAQ that documents the utm_source=chatgpt.com parameter is no longer live at its old address, and we read it in archived copies. This is a field where the numbers move every few months.
+  </div>
+</Article>

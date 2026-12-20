@@ -74,5 +74,44 @@
         "text": "Clear at every step."
       }
     ]
+  },
+  "get-your-law-firm-cited-by-ai": {
+    "topic": "AI search",
+    "headline": "Getting cited by ChatGPT and AI Overviews",
+    "ground": "dark",
+    "tilt": "right",
+    "alt": "Five crawler names with what each one does: OAI-SearchBot allow, GPTBot your call, Googlebot allow, Claude-SearchBot allow, PerplexityBot allow.",
+    "rows": [
+      {
+        "label": "OAI-SearchBot",
+        "meta": "ChatGPT search",
+        "tag": "Allow",
+        "tone": "good"
+      },
+      {
+        "label": "GPTBot",
+        "meta": "Training",
+        "tag": "Your call",
+        "tone": "mute"
+      },
+      {
+        "label": "Googlebot",
+        "meta": "AI Overviews",
+        "tag": "Allow",
+        "tone": "good"
+      },
+      {
+        "label": "Claude-SearchBot",
+        "meta": "Claude search",
+        "tag": "Allow",
+        "tone": "good"
+      },
+      {
+        "label": "PerplexityBot",
+        "meta": "Perplexity",
+        "tag": "Allow",
+        "tone": "good"
+      }
+    ]
   }
 }
