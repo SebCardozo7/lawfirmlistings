@@ -1,0 +1,162 @@
+---
+/**
+ * Google reviews for law firms: what the bar, the FTC and Google allow.
+ *
+ * The rules and the sources are in src/data/blog/google-reviews-for-law-firms.ts, each with the
+ * page it was read on. This page lays them side by side, because the useful fact is where the
+ * three rule-makers disagree: the bar opinions differ by state, the FTC allows some incentives,
+ * and Google allows none.
+ *
+ * It is a map and not legal advice, and it says so. The ABA's site was offline while we
+ * researched it, so the Model Rules and Formal Opinion 496 are cited through the state opinions
+ * and a news report, and the page says that too.
+ */
+import Article from '../../layouts/Article.astro';
+import { PRACTICES, CASES, STATES, NUMBERS, STEPS, FAQ, READ, type Verdict } from '../../data/blog/google-reviews-for-law-firms';
+import { longDate } from '../../data/blog';
+
+const tag = (v: Verdict) => v === 'Fine' ? 'yes' : v === 'Do not' ? 'no' : 'na';
+const doNot = PRACTICES.filter(p => p.verdict === 'Do not');
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Article slug="google-reviews-for-law-firms" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Asking every client for a review is allowed</strong> by every source we read. Asking only the happy ones is not: Google bans it and the FTC warns against it.</li>
+    <li><strong>Give nothing for a review.</strong> Google bans every incentive. A few bars allow a nominal gift, most are silent, and Florida's rule points the other way.</li>
+    <li><strong>The sanctions are for replies.</strong> Lawyers in Georgia, Illinois and Colorado were disciplined for answering a bad review with client details.</li>
+    <li><strong>This is a map, not legal advice.</strong> The rules differ by state and move often. Check yours.</li>
+  </ul>
+
+  <p>A law firm's Google reviews are the first thing many people read about it. They are also where a lawyer can break three sets of rules with one reply: the state bar's, the Federal Trade Commission's and Google's.</p>
+  <p>Those rules do not agree. A gift card for a review might be allowed by one state bar, tolerated by the FTC if it does not depend on what the review says, and banned by Google. A reply that sounds like plain self-defence can be a breach of confidentiality. So we collected the written sources and put them side by side: what each says, where we read it, and what that means for the way a firm asks and answers.</p>
+  <p>It is a map and not legal advice. We are not a law firm. Where we could not read a primary source we say so, and the rules change, so confirm the ones that matter against your own state bar's current text.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#who">Three rule-makers, three different answers</a></li>
+      <li><a href="#matrix">What each one says about {PRACTICES.length} common practices</a></li>
+      {PRACTICES.map(p => <li><a href={`#${p.id}`}>{p.name}</a></li>)}
+      <li><a href="#cases">What happens when a reply goes wrong</a></li>
+      <li><a href="#states">The state opinions we read</a></li>
+      <li><a href="#numbers">How many reviews clients expect</a></li>
+      <li><a href="#steps">A process that stays inside all three</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="who">Three rule-makers, three different answers</h2>
+  <ul>
+    <li><strong>Your state bar.</strong> The rules of professional conduct apply to a review as they do to any other statement about your services: do not mislead (Rule 7.1), do not give anything of value for a recommendation (Rule 7.2), and keep client information confidential (Rule 1.6). Each state writes its own version and publishes its own ethics opinions, and they differ.</li>
+    <li><strong>The Federal Trade Commission.</strong> Its Consumer Reviews and Testimonials Rule, 16 CFR Part 465, has applied since October 21, 2024. It bans fake reviews, buying reviews conditioned on what they say, insider reviews without disclosure, company-controlled review sites passed off as independent, and suppressing reviews with threats. The FTC can seek civil penalties of up to $53,088 per violation, the figure it set in January 2025 and said in September 2026 it would keep through 2026.</li>
+    <li><strong>Google.</strong> Its content policy applies to every business on Maps. It bans incentives, selectively soliciting good reviews and discouraging bad ones, and it can remove reviews or limit a profile.</li>
+  </ul>
+  <p>Of the three, Google is the strictest on incentives and the FTC is the one with the largest penalty. The bars are the only ones who can discipline a lawyer's licence.</p>
+
+  <h2 id="matrix">What each one says about {PRACTICES.length} common practices</h2>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead><tr><th>What you might do</th><th>Our reading</th><th>State bars</th><th>FTC</th><th>Google</th></tr></thead>
+        <tbody>
+          {PRACTICES.map(p => (
+            <tr>
+              <td><a href={`#${p.id}`}>{p.name}</a></td>
+              <td><span class={`post-tag post-tag--${tag(p.verdict)}`}>{p.verdict}</span></td>
+              <td>{p.bar}</td>
+              <td>{p.ftc}</td>
+              <td>{p.google}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Read on {longDate(READ)} in the pages linked under each practice below. "Our reading" is ours: where the sources disagree we take the strictest one.</p>
+  </div>
+
+  {PRACTICES.map(p => (
+    <section class="post-entry" id={p.id}>
+      <h3>{p.name}</h3>
+      <p><span class={`post-tag post-tag--${tag(p.verdict)}`}>{p.verdict}</span></p>
+      {p.about.map(t => <p>{t}</p>)}
+      <p><strong>What to do.</strong> {p.doThis}</p>
+      <p class="post-src">Sources: {p.sources.map((s, i) => <>{i > 0 && '; '}<a href={s.url} rel="nofollow noopener" target="_blank">{s.label}</a>{s.secondary && ' (secondary)'}</>)}</p>
+    </section>
+  ))}
+
+  <h2 id="cases">What happens when a reply goes wrong</h2>
+  <p>Most of the discipline in this area comes from replies and not from requests. {doNot.length} of the {PRACTICES.length} practices above are marked "Do not", and the one behind these cases is answering a review with facts about the client. The outcomes run from a reprimand to, in Colorado, a suspension.</p>
+  <ul>
+    {CASES.map(c => <li><a href={c.url} rel="nofollow noopener" target="_blank">{c.who}, {c.year}</a>. {c.what}{c.secondary && ' (secondary source)'}</li>)}
+  </ul>
+
+  <h2 id="states">The state opinions we read</h2>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead><tr><th>State</th><th>Opinion</th><th>Year</th><th>In short</th></tr></thead>
+        <tbody>
+          {STATES.map(s => (
+            <tr>
+              <td>{s.state}</td>
+              <td><a href={s.url} rel="nofollow noopener" target="_blank">{s.cite}</a></td>
+              <td>{s.year}</td>
+              <td>{s.says}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">These are the opinions we could open, not every state's. If yours is not here, it has its own rules.</p>
+  </div>
+  <p>Two things to know about Florida and New York. Florida's Rule 4-7.13 on testimonials, as reproduced on a court-rules website, say a testimonial is misleading if the speaker was given something of value for it or if it was written or drafted by the lawyer. We could not open the Florida Bar's own opinions on reviews, so we have not summarised them. New York changed its advertising rules on June 1, 2026, adopting the ABA's 2018 versions of Rules 7.1 and 7.3 and dropping the disclaimers older opinions relied on, so read its 2015 opinion with that in mind.</p>
+
+  <h2 id="numbers">How many reviews clients expect</h2>
+  <p>The rules are one side. The other is what clients do with reviews. These are the surveys we could open. Only two are about lawyers, and both have limits.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Figure</th><th>What it says</th><th>Source</th><th>Sample</th></tr></thead>
+        <tbody>
+          {NUMBERS.map(n => (
+            <tr>
+              <td><strong>{n.figure}</strong></td>
+              <td>{n.what}</td>
+              <td><a href={n.url} rel="nofollow noopener" target="_blank">{n.who}</a></td>
+              <td>{n.sample}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Read together they say the same things. Have more than a handful of reviews, keep the rating high but not perfect, and keep them coming, because recent ones count. None of it is an argument for buying, writing or selecting reviews, and the sources above say what happens if you do.</p>
+
+  <h2 id="steps">A process that stays inside all three</h2>
+  <ol>
+    {STEPS.map(s => <li><strong>{s.title}.</strong> {s.body}</li>)}
+  </ol>
+  <p>Google also says that more reviews and positive ratings can help your local ranking, alongside distance and relevance. It says nothing that suggests replying to reviews changes the ranking, so reply for the readers.</p>
+  <p>If you want to see how your firm's own reviews look to the people comparing it, <a href="/list-your-firm/">find your profile here</a>. We read the review count and rating from the firm's verified Google listings, and correcting what we show is free.</p>
+
+  <h2 id="faq">Questions firms ask about Google reviews</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We read the state opinions, the FTC rule and its staff questions and answers, Google's content policy and its Business Profile help pages on {longDate(READ)}, and linked each one where it is used. Several pages were read through a summarising tool and not as full text, and we quote only short phrases.</p>
+  <div class="post-note">
+    <strong>The limits.</strong> This is not legal advice. The American Bar Association's website was offline while we researched this page, so the Model Rules (7.1, 7.2, 7.3, 1.6 and 8.4) and Formal Opinion 496 were not read at the source. We cite the state opinions that apply them and the ABA Journal's report of Opinion 496. We did not read the Florida Bar's opinions on reviews, the full Pennsylvania opinion on replies (2014-200) or any Arizona opinion. We found no opinion that addresses asking only happy clients. The two legal surveys come from vendors and from a self-selected sample of their own users, and the BrightLocal survey is about local businesses in general. Check the current text of your state's rules before you act.
+  </div>
+</Article>

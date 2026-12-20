@@ -26,12 +26,20 @@ export interface Post {
 export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
   { topic: 'AI search', title: 'How to Get Your Law Firm Cited by ChatGPT and Google AI Overviews' },
   { topic: 'Marketing', title: 'Law Firm Marketing Statistics for 2027, With the Source of Each One' },
-  { topic: 'Reviews', title: 'How to Get More Google Reviews for a Law Firm Without Breaking the Bar Rules' },
   { topic: 'Websites', title: 'What a Law Firm Website Needs: 12 Things Clients and Search Engines Check' },
   { topic: 'Marketing', title: 'How Much Law Firms Spend on Marketing, by Firm Size' },
 ];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'google-reviews-for-law-firms',
+    title: 'Google Reviews for Law Firms: What the Bar, the FTC and Google Allow',
+    description:
+      "What bar opinions, the FTC rule and Google's policy allow when a law firm asks for, rewards or answers Google reviews, with every source linked.",
+    topic: 'Reviews',
+    updated: '2026-12-20',
+    minutes: 16,
+  },
   {
     slug: 'link-building-for-lawyers',
     title: 'Link Building for Lawyers: 20 Directory Links, Tested',
