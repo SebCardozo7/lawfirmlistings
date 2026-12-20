@@ -27,12 +27,20 @@ export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
   { topic: 'AI search', title: 'How to Get Your Law Firm Cited by ChatGPT and Google AI Overviews' },
   { topic: 'Marketing', title: 'Law Firm Marketing Statistics for 2027, With the Source of Each One' },
   { topic: 'Reviews', title: 'How to Get More Google Reviews for a Law Firm Without Breaking the Bar Rules' },
-  { topic: 'Directories', title: 'Dofollow or Nofollow: Which Directory Links Help a Law Firm Rank' },
   { topic: 'Websites', title: 'What a Law Firm Website Needs: 12 Things Clients and Search Engines Check' },
   { topic: 'Marketing', title: 'How Much Law Firms Spend on Marketing, by Firm Size' },
 ];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'link-building-for-lawyers',
+    title: 'Link Building for Lawyers: 20 Directory Links, Tested',
+    description:
+      'Link building for lawyers starts with directories. We read live profiles on 20: which links are followed, which are nofollow, and how to get each one.',
+    topic: 'Directories',
+    updated: '2026-12-19',
+    minutes: 14,
+  },
   {
     slug: 'legal-directories',
     title: '20 Legal Directories for Law Firms: Costs, Free Profiles and Links',

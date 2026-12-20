@@ -24,5 +24,35 @@
         "tone": "good"
       }
     ]
+  },
+  "link-building-for-lawyers": {
+    "topic": "Directories",
+    "headline": "Link building for lawyers: 20 links, tested",
+    "ground": "light",
+    "alt": "Two legal directory sites behind three cards reading: Justia, followed. Avvo, nofollow. FindLaw, sponsored.",
+    "shots": [
+      "blog/legal-directories/justia.webp",
+      "blog/legal-directories/avvo.webp"
+    ],
+    "rows": [
+      {
+        "label": "Justia",
+        "meta": "Free",
+        "tag": "Followed",
+        "tone": "good"
+      },
+      {
+        "label": "Avvo",
+        "meta": "Free",
+        "tag": "Nofollow",
+        "tone": "warn"
+      },
+      {
+        "label": "FindLaw",
+        "meta": "Paid",
+        "tag": "Sponsored",
+        "tone": "mute"
+      }
+    ]
   }
 }

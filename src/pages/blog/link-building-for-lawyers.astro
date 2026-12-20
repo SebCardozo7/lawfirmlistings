@@ -1,0 +1,264 @@
+---
+/**
+ * Link building for lawyers: which directory links count.
+ *
+ * The verdict on each link is the one legal-directories.ts already holds, read on live
+ * profiles. This page adds how strong each directory's site is (Ahrefs, named as Ahrefs every
+ * time) and what it takes to get the link, then says what Google's own pages say about links
+ * that are nofollow and links that are paid for.
+ *
+ * Our own directory is on the list. It sells a followed link with the annual listing, and the
+ * section on paid links says what Google's policy is without leaving ours out.
+ */
+import Article from '../../layouts/Article.astro';
+import { DIRECTORIES, type Link } from '../../data/blog/legal-directories';
+import { ROWS, REL, BEYOND, FAQ, GOOGLE, LINKS_READ, AUTHORITY_READ } from '../../data/blog/link-building-for-lawyers';
+import { longDate } from '../../data/blog';
+
+const n = ROWS.length;
+const by = (l: Link) => ROWS.filter(r => r.link === l);
+const followed = by('Followed');
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+const names = (rs: typeof ROWS) => rs.map(r => r.name);
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const w = (x: number) => words[x] ?? String(x);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const tag = (l: Link) => l === 'Followed' ? 'yes' : l === 'Not readable' ? 'na' : 'no';
+const dir = (slug: string) => DIRECTORIES.find(d => d.slug === slug)!;
+const big = (x: number) => x.toLocaleString('en-US');
+const rated = ROWS.filter(r => r.dr !== null);
+const ours = ROWS.find(r => r.ours)!;
+const strongest = [...rated].sort((a, b) => b.dr! - a.dr!)[0];
+
+const linkRows: { label: string; value: number; soft?: boolean }[] = [
+  { label: 'Followed', value: by('Followed').length },
+  { label: 'Nofollow or sponsored', value: by('Nofollow').length + by('Sponsored').length },
+  { label: 'No link to your site', value: by('No link').length },
+  { label: 'Indirect', value: by('Indirect').length },
+  { label: 'We could not read it', value: by('Not readable').length, soft: true },
+];
+const max = Math.max(...linkRows.map(r => r.value));
+
+const SECTIONS: { id: string; links: Link[]; title: string; intro: string; shots: boolean }[] = [
+  { id: 'followed', links: ['Followed'], shots: true,
+    title: `The ${w(followed.length)} directories with a followed link`,
+    intro: `These are the links a search engine is free to count. One is open to every licensed attorney at no cost, three you have to be chosen for, and two come with a paid membership.` },
+  { id: 'nofollow', links: ['Sponsored', 'Nofollow'], shots: false,
+    title: `The ${w(by('Nofollow').length + by('Sponsored').length)} that mark the link nofollow or sponsored`,
+    intro: 'A marked link is not a wasted profile. These are some of the most visited sites on the list. The link sends people. Google is told not to treat it as a vote.' },
+  { id: 'nolink', links: ['Indirect', 'No link'], shots: false,
+    title: `The ${w(by('Indirect').length + by('No link').length)} that give you no direct link`,
+    intro: `${cap(w(by('Indirect').length))} of these send visitors through their own redirect or app. ${cap(w(by('No link').length))} keep the visitor on their own site and pass along a lead or an enquiry.` },
+  { id: 'unread', links: ['Not readable'], shots: false,
+    title: `The ${w(by('Not readable').length)} we could not read`,
+    intro: 'All of them belong to the same owner and ask every visitor to prove they are human before any page loads. We do not get around those checks, so we have no finding to give you.' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Article slug="link-building-for-lawyers" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>{cap(w(followed.length))} of {n} directories gave a followed link</strong> on the live profiles we read: {list(names(followed))}.</li>
+    <li><strong>Only Justia's is free to every licensed attorney.</strong> Three come by selection and two with a paid membership.</li>
+    <li><strong>A nofollow link is not worthless.</strong> Google has read nofollow as a hint since 2019, and the profile still sends people.</li>
+    <li><strong>Google asks that a paid link be marked.</strong> Buy a listing for the clients it can send, never for the link.</li>
+  </ul>
+
+  <p>Link building for lawyers is the work of getting other websites to link to your firm's site. Search engines read a link as one site vouching for another, so a firm that trusted sites link to tends to rank above a firm they do not.</p>
+  <p>For most firms the first links are directory profiles, because a directory will list a lawyer before anyone has written a word about them. The trouble is that a directory decides what kind of link it gives, and most do not say. Some give a link that search engines may count. Some mark it so that they will not. Some give no link at all.</p>
+  <p>So we looked. On {longDate(LINKS_READ)} we opened live profiles on {n} legal directories and read the HTML of the link that points to the firm's own website. Then we looked up how strong each directory's site is. This page is what we found, what Google says about each kind of link, and where to get links that are not directories.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#rel">Followed, nofollow and sponsored</a></li>
+      <li><a href="#tested">All {n} directory links, tested</a></li>
+      {SECTIONS.map(s => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+      <li><a href="#nofollow-help">Does a nofollow link help?</a></li>
+      <li><a href="#paid">Paying for a link</a></li>
+      <li><a href="#dr">What Domain Rating tells you</a></li>
+      <li><a href="#beyond">Links that are not directories</a></li>
+      <li><a href="#check">Check any link in two minutes</a></li>
+      <li><a href="#plan">A first month of link building</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="rel">Followed, nofollow and sponsored: what each one tells Google</h2>
+  <p>Every link on a web page is a line of HTML, and that line can carry an attribute called <code>rel</code>. The site that publishes the link chooses the value. You, the firm being linked to, have no say in it.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What the link carries</th><th>What it means</th><th>Does it count toward ranking?</th></tr></thead>
+        <tbody>
+          {REL.map(r => <tr><td><strong>{r.value}</strong></td><td>{r.means}</td><td>{r.counts}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Paraphrased from Google's documentation on <a href={GOOGLE.qualify} rel="nofollow noopener" target="_blank">qualifying outbound links</a>, read on {longDate(AUTHORITY_READ)}.</p>
+  </div>
+  <p>"Dofollow" is the word everybody uses and it is not a real attribute. A followed link is simply one with none of the three values above. That is why you check for what is there, not for the word "dofollow".</p>
+
+  <h2 id="tested">All {n} directory links, tested</h2>
+  <p>The table runs from the links that count to the ones we could not read. Inside each group the strongest site comes first.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead>
+          <tr><th>Directory</th><th>Link to your site</th><th>Domain Rating</th><th>What we saw</th><th>How you get it</th></tr>
+        </thead>
+        <tbody>
+          {ROWS.map(r => (
+            <tr class={r.ours ? 'is-ours' : undefined}>
+              <td><a href={`#${r.slug}`}>{r.name}</a>{r.ours && <><br /><small>This site</small></>}</td>
+              <td><span class={`post-tag post-tag--${tag(r.link)}`}>{r.link}</span></td>
+              <td>{r.dr ?? 'n/a'}</td>
+              <td>{r.linkNote}</td>
+              <td>{r.how}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Links read on live profiles on {longDate(LINKS_READ)}. Domain Rating is Ahrefs' 0 to 100 estimate of how strongly a whole site is linked to, read on {longDate(AUTHORITY_READ)}. It is not a Google figure.</p>
+  </div>
+  <div class="post-wide">
+    <div class="post-bars">
+      {linkRows.map(r => (
+        <div class={`post-bar${r.soft ? ' post-bar--soft' : ''}`}>
+          <span>{r.label}</span>
+          <i style={`width:${Math.max(4, Math.round((r.value / max) * 100))}%`}></i>
+          <b>{r.value}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">The link to the firm's own website, across {n} directories.</p>
+  </div>
+  <p>Fewer than a third of the directories give a link that counts. For what each directory costs and who it suits, see <a href="/blog/legal-directories/">our comparison of all {n} legal directories</a>.</p>
+
+  {SECTIONS.map(s => (
+    <>
+      <h2 id={s.id}>{s.title}</h2>
+      <p>{s.intro}</p>
+      {ROWS.filter(r => s.links.includes(r.link)).map(r => (
+        <section class="post-entry" id={r.slug}>
+          <h3>{r.name}</h3>
+          {s.shots && (
+            <figure class="post-shot">
+              <img src={`/blog/legal-directories/${r.slug}.webp`} width={dir(r.slug).shot.w} height={dir(r.slug).shot.h} alt={`The ${r.name} website`} loading="lazy" decoding="async" />
+              <figcaption>{dir(r.slug).shot.caption}</figcaption>
+            </figure>
+          )}
+          <dl class="post-facts">
+            <div><dt>Link</dt><dd>{r.link}</dd></div>
+            <div><dt>Domain Rating</dt><dd>{r.dr ?? 'n/a'}</dd></div>
+            <div><dt>Sites linking to it</dt><dd>{r.refdomains ? big(r.refdomains) : 'n/a'}</dd></div>
+            <div><dt>How you get it</dt><dd>{r.how}</dd></div>
+          </dl>
+          <p><span class={`post-tag post-tag--${tag(r.link)}`}>{r.link}</span> {r.linkNote}</p>
+          <p>{r.advice}</p>
+        </section>
+      ))}
+    </>
+  ))}
+
+  <h2 id="nofollow-help">Does a nofollow link help?</h2>
+  <p>Less than a followed one, and more than nothing.</p>
+  <p>When nofollow was introduced in 2005, Google ignored any link that carried it. That changed in September 2019. Google announced that nofollow, sponsored and ugc would from then on be <a href={GOOGLE.hints} rel="nofollow noopener" target="_blank">"treated as hints about which links to consider or exclude"</a>, and from March 1, 2020 the same applied to crawling and indexing. Its documentation still says that links marked this way will generally not be followed.</p>
+  <p>Put plainly: do not count on a nofollow link to move your rankings, and do not treat it as dead either. Three things it does regardless.</p>
+  <ul>
+    <li><strong>It sends people.</strong> Somebody reading your Avvo profile can click through to your site whatever the attribute says. A visitor is worth more than a ranking signal.</li>
+    <li><strong>It shows up for your name.</strong> Search for almost any lawyer and directory profiles are on the first page. A claimed profile with the right phone number is a result you control.</li>
+    <li><strong>It confirms the firm exists.</strong> The same name, address and phone number on established sites is one of the ways a search engine can tell that a firm is where it says it is.</li>
+  </ul>
+  <p>That is the case for claiming a free profile such as Avvo's even though its link is nofollow. It is not a case for paying extra to get a link there, because on the profiles we read paying did not change the attribute.</p>
+
+  <h2 id="paid">Paying for a link: what Google's policy says</h2>
+  <p>Google's <a href={GOOGLE.spam} rel="nofollow noopener" target="_blank">spam policies</a> list buying or selling links for ranking purposes as link spam, and that list includes exchanging money for links. The same page accepts that paid links are a normal part of advertising, and says they do not break the policy as long as they carry <code>rel="sponsored"</code> or <code>rel="nofollow"</code>. It also names low-quality directory links as an example of link spam.</p>
+  <p>Read against that, the directories fall into three kinds.</p>
+  <ul>
+    <li><strong>They mark what is paid for.</strong> Justia marks its paid placements sponsored and leaves the free profile link alone. FindLaw marks advertiser links sponsored. This is the policy followed to the letter.</li>
+    <li><strong>The link comes with selection, and money does not change it.</strong> Best Lawyers, Chambers and Expertise.com link to the firms they choose. Nobody paid for those links, which is exactly why they are worth having.</li>
+    <li><strong>The link comes with a paid membership.</strong> On Lawyer.com and LegalMatch the followed links we read were on paying members' profiles. Our own annual listing is in this group too: the link on a free profile here is nofollow, and with the annual listing, at $500 a year, it is followed.</li>
+  </ul>
+  <p>We are not going to tell you a paid membership with a followed link will hurt your site, because we have no evidence that it does. What we can say is what Google has written: a link that exists because money changed hands is one it asks to be marked, and one it may decide not to count. So the rule for any paid listing, ours included, is the same. Pay for what the listing does, which is put the firm in front of people looking for a lawyer. If the link is the only reason you would pay, do not pay.</p>
+
+  <h2 id="dr">Domain Rating: what the number tells you, and what it does not</h2>
+  <p>The table gives a Domain Rating for each directory. It is a score from 0 to 100 that Ahrefs, an SEO tool, gives a website according to how many other sites link to it and how strong those are. On {longDate(AUTHORITY_READ)} the strongest site on the list was {strongest.name}, at {strongest.dr}, with {big(strongest.refdomains!)} sites linking to it.</p>
+  <div class="post-wide">
+    <div class="post-bars">
+      {followed.map(r => (
+        <div class="post-bar">
+          <span>{r.name}</span>
+          <i style={`width:${r.dr}%`}></i>
+          <b>{r.dr}</b>
+        </div>
+      ))}
+      <div class="post-bar post-bar--soft">
+        <span>{ours.name}, this site</span>
+        <i style={`width:${Math.max(4, ours.dr!)}%`}></i>
+        <b>{ours.dr}</b>
+      </div>
+    </div>
+    <p class="post-caption">Ahrefs Domain Rating of the {w(followed.length)} directories whose link was followed, and of our own, on {longDate(AUTHORITY_READ)}.</p>
+  </div>
+  <p>Use it as a rough guide and no more. Three limits matter.</p>
+  <ul>
+    <li><strong>Google does not use it.</strong> Domain Rating is Ahrefs' estimate. It is a fair way to compare how established two sites are. It is not a measure of what a link will do for you.</li>
+    <li><strong>It describes the whole site, not your page.</strong> Your link sits on one profile among hundreds of thousands. How much of the site's strength reaches that page depends on how the directory links to it.</li>
+    <li><strong>A high number with a nofollow link is still a nofollow link.</strong> Yelp and the Better Business Bureau are the two strongest sites on the list, and neither gives a link that counts.</li>
+  </ul>
+  <p>Ours is the lowest number on the page, at {ours.dr}. We are a new directory and we would rather print that than have you find it out.</p>
+
+  <h2 id="beyond">Links that are not directories</h2>
+  <p>Directories are where link building for a law firm starts. They are not where it ends, and the links that move a firm furthest are usually ones no competitor can buy. We did not test the sources below the way we tested the directories, so check each link with the method in the next section.</p>
+  <ol>
+    {BEYOND.map(b => <li><strong>{b.where}.</strong> {b.why}</li>)}
+  </ol>
+  <p>Two things to leave alone. Do not buy packages of links from a seller who will not tell you which sites they are on. And be wary of anything that offers hundreds of directory submissions for one price: Google names low-quality directory links in its spam policies, and a directory nobody visits sends nobody.</p>
+
+  <h2 id="check">Check any link in two minutes</h2>
+  <p>You do not need a tool or an agency for this. You need the page your link is on.</p>
+  <ol>
+    <li><strong>Open your profile</strong> on the directory, signed out, the way a stranger would see it.</li>
+    <li><strong>Right-click the link to your website</strong> and choose Inspect. The browser opens a panel with the link's HTML highlighted. It starts with <code>&lt;a href=</code>.</li>
+    <li><strong>Read the href.</strong> It should be your own address. If it starts with the directory's address, the link goes through a redirect, and that is not a direct link to you.</li>
+    <li><strong>Look for rel.</strong> If you see <code>nofollow</code>, <code>sponsored</code> or <code>ugc</code>, the link is marked. If there is no rel, or only values like <code>noopener</code>, <code>noreferrer</code> or <code>me</code>, it is followed.</li>
+    <li><strong>Check that it is a link at all.</strong> A button that opens a contact form, or a web address printed as text you cannot click, is not a link.</li>
+    <li><strong>Check again in six months.</strong> Directories change this without telling anyone. Every finding on this page has a date for that reason.</li>
+  </ol>
+
+  <h2 id="plan">A first month of link building for a law firm</h2>
+  <p>In the order we would do it, starting with what is free.</p>
+  <ol>
+    <li><strong>Set up Google Business Profile.</strong> No link to count, and still the listing most local clients see first.</li>
+    <li><strong>Claim Justia.</strong> It is the one free followed link on this list that any licensed attorney can have, from one of the strongest sites on it.</li>
+    <li><strong>Claim Avvo and Yelp.</strong> The profiles exist already. Fix the name, address, phone number and website so they match your site exactly.</li>
+    <li><strong>Look yourself up on Best Lawyers, Super Lawyers, Chambers and Expertise.com.</strong> If you are listed, make sure the website on the profile is current.</li>
+    <li><strong>Open your state bar profile</strong> and add your website if there is a field for it.</li>
+    <li><strong>List the organisations that already name the firm</strong>: associations, alumni pages, sponsors, the chamber of commerce. Ask each one to make the name a link.</li>
+    <li><strong>Run the two-minute check</strong> on every profile you now have, and write down the date.</li>
+    <li><strong>Only then look at anything paid</strong>, and judge it by the clients it can send. Our <a href="/blog/legal-directories/#before">checklist before paying for a listing</a> has the questions to ask.</li>
+  </ol>
+  <p>If your firm is in a market we cover, it probably has a profile here already. <a href="/list-your-firm/">Find it and check what we published</a>. Correcting it is free.</p>
+
+  <h2 id="faq">Questions firms ask about link building</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>For each directory we opened between one and seven live profiles on {longDate(LINKS_READ)} and read the HTML of the link to the firm's own website. The profiles are not listed here because each one names a lawyer. Domain Rating and the count of linking sites come from Ahrefs, read on {longDate(AUTHORITY_READ)}. What Google says is taken from three of its own pages, linked where each is used.</p>
+  <div class="post-note">
+    <strong>The limits.</strong> A handful of profiles is a reading, not a census: a directory can treat a paid profile and a free one differently, and where we saw only one kind we say so. {list(names(by('Not readable')))} sit behind a human-verification check that we do not get around. The sources in "Links that are not directories" were not tested. And a followed link is permission for a search engine to count a link, not a promise that it will.
+  </div>
+</Article>
