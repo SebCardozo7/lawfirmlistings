@@ -52,6 +52,8 @@ export interface Directory {
   sources: { label: string; url: string }[];
   bestFor: string;
   watch: string;
+  /** A second link verdict for a paid tier, where the link changes with it. Only ours has one so far. */
+  paidLink?: { link: Link; note: string };
   /** This site. Said out loud wherever the row appears. */
   ours?: boolean;
 }
@@ -169,7 +171,8 @@ export const DIRECTORIES: Directory[] = [
     slug: 'law-firm-listings', name: 'Law Firm Listings', group: 'free', kind: 'Scored directory. This site',
     owner: 'Law Firm Listings', free: 'Yes', price: '$500 a year', pricePublished: true,
     how: 'Firms in the markets we cover are listed and scored without asking. Any firm can ask to run its profile.',
-    link: 'Nofollow', linkNote: 'Nofollow on a free profile. Followed with the annual listing.',
+    link: 'Nofollow', linkNote: 'Nofollow on a free profile.',
+    paidLink: { link: 'Followed', note: 'Followed on a profile the firm runs, which is what the annual listing buys. The rule is that simple: followed with the listing, nofollow without it. The money is part of it, and the page says so.' },
     source: 'https://lawfirmlistings.com/list-your-firm/',
     shot: { w: 1200, h: 667, caption: 'Law Firm Listings. This is our own directory, so read this entry knowing that.' },
     about: [
@@ -177,7 +180,7 @@ export const DIRECTORIES: Directory[] = [
       `We publish the profiles without being asked and nobody pays to be included. What a firm can buy is control of its own page. Payment does not change a score, a tier or a position in any ranked list.`,
     ],
     costShort: 'Free, or $500 a year to run the profile',
-    cost: `The profile is free. The annual listing is $500 a year and the price is on the site. It buys a panel to edit offices, phone, practice areas and fee terms, your logo, verified case results, and a followed link to your site from your profile and from every card you appear in. Corrections and score appeals are free, with or without a listing.`,
+    cost: `The profile is free. The annual listing is $500 a year and the price is on the site. It buys a panel to edit offices, phone, practice areas and fee terms, your logo, verified case results, and a followed link to your site from your profile and from every card you appear in. The link is followed because the firm runs the page: it has claimed it and keeps it current, and that is a firm we are glad to send readers to. It is also paid, which is the kind of link Google asks to be marked, so buy the listing for the page and the readers and treat the link as the smaller reason. Corrections and score appeals are free, with or without a listing.`,
     sources: [{ label: 'Law Firm Listings, prices', url: 'https://lawfirmlistings.com/list-your-firm/' }],
     bestFor: `Firms in the cities we cover that want the page about them to be right, and want the link on it to count.`,
     watch: `We are newer and smaller than the names above, and we cover a limited set of cities and practice areas so far. A firm cannot buy a better score.`,

@@ -89,7 +89,7 @@ const faqSchema = {
               <td>{d.free}</td>
               <td>{d.pricePublished ? <strong>{d.costShort}</strong> : d.costShort}</td>
               <td>{d.how}</td>
-              <td><span class={`post-tag post-tag--${tag(d.link)}`}>{d.link}</span><br /><small>{d.linkNote}</small></td>
+              <td><span class={`post-tag post-tag--${tag(d.link)}`}>{d.link}</span><br /><small>{d.linkNote}</small>{d.paidLink && <><br /><span class={`post-tag post-tag--${tag(d.paidLink.link)}`}>{d.paidLink.link} with the listing</span><br /><small>{d.paidLink.note}</small></>}</td>
             </tr>
           ))}
         </tbody>
@@ -140,7 +140,7 @@ const faqSchema = {
           <dl class="post-facts">
             <div><dt>Free profile</dt><dd>{d.free}</dd></div>
             <div><dt>Cost</dt><dd>{d.costShort}</dd></div>
-            <div><dt>Link to your site</dt><dd>{d.link}</dd></div>
+            <div><dt>Link to your site</dt><dd>{d.paidLink ? `${d.link} free, ${d.paidLink.link.toLowerCase()} with the listing` : d.link}</dd></div>
             <div><dt>Owner</dt><dd>{d.owner}</dd></div>
           </dl>
           {d.about.map(p => <p>{p}</p>)}
@@ -151,6 +151,7 @@ const faqSchema = {
           <p>{d.how}</p>
           <h4>The link to your site</h4>
           <p><span class={`post-tag post-tag--${tag(d.link)}`}>{d.link}</span> {d.linkNote}</p>
+          {d.paidLink && <p><span class={`post-tag post-tag--${tag(d.paidLink.link)}`}>{d.paidLink.link} with the listing</span> {d.paidLink.note}</p>}
           <div class="post-verdict">
             <div class="is-for"><b>Best for</b>{d.bestFor}</div>
             <div class="is-watch"><b>Watch out for</b>{d.watch}</div>

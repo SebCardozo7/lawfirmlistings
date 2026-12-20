@@ -85,7 +85,7 @@ export const GET: Record<string, { how: string; advice: string }> = {
   },
   'law-firm-listings': {
     how: 'Free profile, or $500 a year',
-    advice: 'This is our own directory. The link on a free profile is nofollow. With the annual listing it is followed. We are also the weakest site on this page by Domain Rating, so the reason to be here is the public record we check and publish, and the people who read it.',
+    advice: 'This is our own directory, so weigh what follows. The link on a free profile is nofollow. On a profile the firm runs, with the annual listing, it is followed. We give it to firms that have claimed their page and keep it current, because those are the firms we are glad to send a reader to. It is also paid, which is the kind of link Google asks to be marked, so buy the listing for the page and the readers. We are also the weakest site on this page by Domain Rating.',
   },
   'google-business-profile': {
     how: 'Free',
@@ -134,6 +134,7 @@ export interface LinkRow {
   link: Link;
   linkNote: string;
   ours: boolean;
+  paid: { link: Link; note: string } | null;
   dr: number | null;
   refdomains: number | null;
   how: string;
@@ -145,6 +146,7 @@ export const ROWS: LinkRow[] = DIRECTORIES.map(d => {
   if (!g) throw new Error(`link-building-for-lawyers: no GET entry for ${d.slug}`);
   const a = AUTHORITY[d.slug];
   return { slug: d.slug, name: d.name, link: d.link, linkNote: d.linkNote, ours: !!d.ours,
+    paid: d.paidLink ?? null,
     dr: a?.dr ?? null, refdomains: a?.refdomains ?? null, how: g.how, advice: g.advice };
 }).sort((x, y) => ORDER.indexOf(x.link) - ORDER.indexOf(y.link) || (y.dr ?? 0) - (x.dr ?? 0));
 
@@ -184,7 +186,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'What is link building for lawyers?',
     a: 'It is the work of getting other websites to link to a law firm\'s site. Search engines read a link as one site vouching for another, so a firm with links from trusted sites tends to rank above one without. For most firms it starts with directory profiles, bar and association listings and local organisations, because those are the links a firm is entitled to before anyone has written about it.' },
   { q: 'Which legal directories give a dofollow link?',
-    a: 'On the live profiles we read on December 18, 2026, the link to the firm\'s site was followed on six of 20: Justia, Best Lawyers, Chambers, Expertise.com, Lawyer.com and LegalMatch. Justia is the only one of the six that any licensed attorney can claim for free. Three come only by selection and two with a paid membership.' },
+    a: 'On the live profiles we read on December 18, 2026, the link to the firm\'s site was followed on six of 20: Justia, Best Lawyers, Chambers, Expertise.com, Lawyer.com and LegalMatch. Justia is the only one of the six that any licensed attorney can claim for free. Three come only by selection and two with a paid membership. Ours, on this site, is nofollow on a free profile and followed on a profile the firm runs with the annual listing.' },
   { q: 'Do nofollow links help a law firm\'s SEO?',
     a: 'Not in the way a followed link does. Google says a nofollow link will generally not be followed, and since 2019 it treats the attribute as a hint, which leaves it free to use a link when it chooses to. A nofollow link from Avvo or the Better Business Bureau still sends visitors, still shows up when someone searches your name, and still confirms that the firm exists where it says it does.' },
   { q: 'Is paying for a directory listing against Google\'s rules?',

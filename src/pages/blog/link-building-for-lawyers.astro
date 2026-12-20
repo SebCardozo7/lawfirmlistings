@@ -115,9 +115,9 @@ const faqSchema = {
           {ROWS.map(r => (
             <tr class={r.ours ? 'is-ours' : undefined}>
               <td><a href={`#${r.slug}`}>{r.name}</a>{r.ours && <><br /><small>This site</small></>}</td>
-              <td><span class={`post-tag post-tag--${tag(r.link)}`}>{r.link}</span></td>
+              <td><span class={`post-tag post-tag--${tag(r.link)}`}>{r.link}</span>{r.paid && <><br /><span class={`post-tag post-tag--${tag(r.paid.link)}`}>{r.paid.link} with the listing</span></>}</td>
               <td>{r.dr ?? 'n/a'}</td>
-              <td>{r.linkNote}</td>
+              <td>{r.linkNote}{r.paid && <> {r.paid.note}</>}</td>
               <td>{r.how}</td>
             </tr>
           ))}
@@ -154,12 +154,13 @@ const faqSchema = {
             </figure>
           )}
           <dl class="post-facts">
-            <div><dt>Link</dt><dd>{r.link}</dd></div>
+            <div><dt>Link</dt><dd>{r.paid ? `${r.link} free, ${r.paid.link.toLowerCase()} with the listing` : r.link}</dd></div>
             <div><dt>Domain Rating</dt><dd>{r.dr ?? 'n/a'}</dd></div>
             <div><dt>Sites linking to it</dt><dd>{r.refdomains ? big(r.refdomains) : 'n/a'}</dd></div>
             <div><dt>How you get it</dt><dd>{r.how}</dd></div>
           </dl>
           <p><span class={`post-tag post-tag--${tag(r.link)}`}>{r.link}</span> {r.linkNote}</p>
+          {r.paid && <p><span class={`post-tag post-tag--${tag(r.paid.link)}`}>{r.paid.link} with the listing</span> {r.paid.note}</p>}
           <p>{r.advice}</p>
         </section>
       ))}
@@ -183,7 +184,7 @@ const faqSchema = {
   <ul>
     <li><strong>They mark what is paid for.</strong> Justia marks its paid placements sponsored and leaves the free profile link alone. FindLaw marks advertiser links sponsored. This is the policy followed to the letter.</li>
     <li><strong>The link comes with selection, and money does not change it.</strong> Best Lawyers, Chambers and Expertise.com link to the firms they choose. Nobody paid for those links, which is exactly why they are worth having.</li>
-    <li><strong>The link comes with a paid membership.</strong> On Lawyer.com and LegalMatch the followed links we read were on paying members' profiles. Our own annual listing is in this group too: the link on a free profile here is nofollow, and with the annual listing, at $500 a year, it is followed.</li>
+    <li><strong>The link comes with a paid membership.</strong> On Lawyer.com and LegalMatch the followed links we read were on paying members' profiles. Our own annual listing is in this group too: the link on a free profile here is nofollow, and on a profile the firm runs, with the annual listing at $500 a year, it is followed.</li>
   </ul>
   <p>We are not going to tell you a paid membership with a followed link will hurt your site, because we have no evidence that it does. What we can say is what Google has written: a link that exists because money changed hands is one it asks to be marked, and one it may decide not to count. So the rule for any paid listing, ours included, is the same. Pay for what the listing does, which is put the firm in front of people looking for a lawyer. If the link is the only reason you would pay, do not pay.</p>
 
