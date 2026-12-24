@@ -825,6 +825,25 @@ SLUG_JOB_WORDS = ("attorney", "attorneys", "lawyer", "lawyers", "esq", "bio", "p
                   "abogado", "abogada")
 
 
+def bios_read_of(found: dict, index_url: str | None) -> list[dict]:
+    """
+    The individual bios that were opened, which is what bar_numbers_on_bios may be judged from.
+
+    A roster page and a bio are different pages, and only a bio can say whether a firm prints
+    its lawyers' bar numbers. The exception is a firm with one lawyer, whose /attorneys/
+    redirects to that lawyer: the page recorded as the index IS the bio, it was read, and
+    leaving it out left the key unwritten, so the firm was told its bios had "not been read here"
+    when the only bio there is had been. Narrow on purpose: one attorney, whose address reads as
+    a name, on the page that was recorded as the index.
+    """
+    atts = found.get("attorneys") or []
+    read = [a for a in atts if a.get("source_url") and a.get("source_url") != index_url]
+    if not read and len(atts) == 1 and index_url and atts[0].get("source_url") == index_url \
+            and slug_reads_as_a_name(index_url):
+        read = list(atts)
+    return read
+
+
 def slug_reads_as_a_name(path):
     """Does the last path segment look like a person rather than a topic?
 
@@ -1483,8 +1502,7 @@ def main():
                 if found.get("error") and not found.get("attorneys"):
                     continue
                 index_url = found.get("index_url") or None
-                bios_read = [a for a in (found.get("attorneys") or [])
-                             if a.get("source_url") and a.get("source_url") != index_url]
+                bios_read = bios_read_of(found, index_url)
                 if not bios_read:
                     continue
                 value = any(a.get("bar_number") for a in bios_read)
@@ -1528,8 +1546,7 @@ def main():
             # pattern (SBN, Reg. No., License No., a bare "Bar: 123456"): it found nothing the
             # narrow one had missed, so the absence is the firm's and not the regex's.
             index_url = (found.get("index_url") or None)
-            bios_read = [a for a in (found.get("attorneys") or [])
-                         if a.get("source_url") and a.get("source_url") != index_url]
+            bios_read = bios_read_of(found, index_url)
             if bios_read and not found.get("error"):
                 fresh.setdefault("trust_pages", {})["bar_numbers_on_bios"] = any(
                     a.get("bar_number") for a in bios_read)
