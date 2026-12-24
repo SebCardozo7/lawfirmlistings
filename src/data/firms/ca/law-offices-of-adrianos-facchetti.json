@@ -99,7 +99,8 @@
   ],
   "languages": [
     "English",
-    "Spanish"
+    "Spanish",
+    "Portuguese"
   ],
   "fee_model": "Contingency",
   "free_consultation": true,
@@ -144,11 +145,11 @@
   "results": [],
   "digital": {
     "trust_pages": {
-      "bar_numbers_on_bios": false,
       "disclaimer": true,
       "privacy_policy": true,
       "blog": true,
-      "attorney_bios": true
+      "attorney_bios": true,
+      "bar_numbers_on_bios": false
     },
     "schema_detected": true,
     "psi": {
@@ -253,10 +254,10 @@
     "bar_associations": [],
     "pts": 0,
     "evidence": "no bar or trial lawyers' association named on the pages we read · no professional liability cover disclosed, which is not scored here: plaintiff firms in this market do not publish it, and an absence shared by every firm separates none of them",
-    "pages_read": 1,
+    "pages_read": 3,
     "bios_published": 0,
     "source": "observed",
-    "checked_at": "2026-10-12"
+    "checked_at": "2026-12-24"
   },
   "results_published": {
     "count": 20,
@@ -300,10 +301,10 @@
     "checked_at": "2026-12-16"
   },
   "score": {
-    "total": 72,
+    "total": 74,
     "tier": "Certified",
     "verdict": "4 of 5 eligibility gates passed. 1 could not be answered from the available records (G3) and does not count against the firm. Strongest pillar: C; most headroom in pillar D (11/25).",
-    "computed_at": "2026-12-16",
+    "computed_at": "2026-12-24",
     "methodology": "v2.0",
     "pillars": {
       "A": {
@@ -443,7 +444,7 @@
         ]
       },
       "E": {
-        "score": 7,
+        "score": 8,
         "max": 15,
         "subs": [
           {
@@ -457,10 +458,10 @@
           {
             "code": "E3",
             "label": "Languages & accessibility",
-            "pts": 1.5,
+            "pts": 3,
             "max": 4,
             "source": "observed",
-            "evidence": "English, Spanish"
+            "evidence": "English, Spanish, Portuguese"
           },
           {
             "code": "E4",
@@ -477,7 +478,7 @@
     "next_tier": {
       "name": "Distinguished",
       "needed": 78,
-      "gap": 6,
+      "gap": 4,
       "floor_met": true,
       "coverage_met": true,
       "path": [
@@ -486,7 +487,7 @@
         "A5 Accountability: +3 available"
       ]
     },
-    "raw": 63.5,
+    "raw": 65.0,
     "assessed": 88,
     "coverage": 1.0,
     "floor_abc_pct": 0.798,

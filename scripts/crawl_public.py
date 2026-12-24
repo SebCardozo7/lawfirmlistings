@@ -66,6 +66,17 @@ CANDIDATE_PATHS = [
 SPANISH_SIGNALS = re.compile(
     r"se habla espa|hablamos espa|español|abogado|/es/|lang=[\"']es", re.I)
 
+# Portuguese is read only where the firm says it in a sentence about speaking it, or lists it
+# beside English or Spanish. A loose match on the word would also catch "Portuguese man o' war"
+# and a case named after a Portuguese-American, and a language a firm does not offer is worse
+# than one we missed. Run on the visible text, not the markup. Until 24 December 2026 the only
+# language this crawler could see besides English was Spanish, so a firm that wrote "We speak
+# English, Spanish and Portuguese" on its home page was published as English and Spanish.
+PORTUGUESE_SIGNALS = re.compile(
+    r"falamos portugu[eê]s|fala-se portugu[eê]s|\bportuguese[- ]speaking\b"
+    r"|\bspeaks?\b[^.<>]{0,60}\bportuguese\b"
+    r"|\b(?:english|spanish)\b[^.<>]{0,30}\bportuguese\b", re.I)
+
 # How a link's path is recognised. Reading the site's own nav beats guessing paths: firms that
 # use /our-attorneys/ or /verdicts/ were invisible when only the fixed list above was tried.
 #
@@ -357,6 +368,7 @@ def crawl(domain, fetched_at):
         "trust_pages": {},
         "attorney_page_urls": [],
         "spanish_signals": False,
+        "portuguese_signals": False,
         "claims": {},
         "robots_disallowed": [],
         "notes": [],
@@ -427,6 +439,8 @@ def crawl(domain, fetched_at):
         text = strip_tags(html)
         if SPANISH_SIGNALS.search(html) or SPANISH_SIGNALS.search(text):
             record["spanish_signals"] = True
+        if PORTUGUESE_SIGNALS.search(text):
+            record["portuguese_signals"] = True
 
         for label, pattern in PHRASE_SIGNALS:
             if label in record["claims"]:

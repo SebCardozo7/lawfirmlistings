@@ -33,6 +33,8 @@ def languages_of(rec: dict) -> list[str]:
     claims = rec.get("claims") or {}
     if "se_habla_espanol" in claims or rec.get("spanish_signals"):
         out.append("Spanish")
+    if rec.get("portuguese_signals"):
+        out.append("Portuguese")
     return out
 
 
