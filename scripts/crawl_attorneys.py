@@ -810,7 +810,7 @@ ROSTER_SECTIONS = {
     "about", "about-us", "about-our-firm", "our-firm", "the-firm", "firm", "our-team", "team",
     "our-attorneys", "attorneys", "attorney", "our-lawyers", "lawyers", "our-people", "people",
     "staff", "profiles", "bios", "meet-our-team", "meet-the-team", "meet-our-attorneys",
-    "who-we-are", "leadership", "nuestro-equipo", "abogados",
+    "who-we-are", "leadership", "nuestro-equipo", "abogados", "personnel",
 }
 
 
@@ -823,6 +823,28 @@ ROSTER_PLURAL = re.compile(r"attorneys|lawyers|abogados", re.I)
 # The job a firm hangs on a bio slug, at either end of the name.
 SLUG_JOB_WORDS = ("attorney", "attorneys", "lawyer", "lawyers", "esq", "bio", "profile",
                   "abogado", "abogada")
+
+
+def fetch_bio(url):
+    """fetch(), asking a second time for the address the firm itself publishes.
+
+    Every bio address in this file has had its trailing slash taken off so the same page is
+    never listed twice. hhjtrialattorneys.com answers /personnel/adam-hepburn/ with 200 and
+    /personnel/adam-hepburn with 403, to the same agent a second apart, so twenty bio pages read
+    as twenty refusals and the firm as naming nobody. That is a site declining a spelling, not
+    declining us, and the slash is the address its own sitemap and links use.
+
+    Only a 403, only on an address with no file extension, and only the one retry. A 403 on the
+    slashed address too is a refusal, and it is kept as one.
+    """
+    status, html, final = fetch(url)
+    last = url.rstrip("/").rsplit("/", 1)[-1]
+    if status == 403 and not url.endswith("/") and "." not in last and "?" not in url:
+        time.sleep(DELAY)
+        status2, html2, final2 = fetch(url + "/")
+        if status2 == 200 and html2:
+            return status2, html2, final2
+    return status, html, final
 
 
 def bios_read_of(found: dict, index_url: str | None) -> list[dict]:
@@ -872,6 +894,12 @@ def slug_reads_as_a_name(path):
     tokens = [t for t in slug.split("-") if t]
     if len(tokens) > 2 and tokens[-1].lower() in SLUG_JOB_WORDS:
         tokens = tokens[:-1]
+        # And sometimes the practice in front of the job: hhjtrialattorneys.com publishes
+        # /personnel/michael-hernandez-personal-injury-attorney/, one of three founders its home
+        # page links, and the other two are plain names. Peeled only after a job word was, so a
+        # slug that is a practice and nothing else is still a practice.
+        if len(tokens) > 2 and [t.lower() for t in tokens[-2:]] == ["personal", "injury"]:
+            tokens = tokens[:-2]
     if not 2 <= len(tokens) <= 4:
         return False
     return looks_like_a_person(" ".join(t.capitalize() for t in tokens))
@@ -1315,7 +1343,7 @@ def collect(domain, verbose=False, record=None):
     for url in bios[:MAX_BIOS]:
         if not rp.can_fetch(UA, url):
             continue
-        status, html, final = fetch(url)
+        status, html, final = fetch_bio(url)
         time.sleep(DELAY)
         if status != 200 or not html:
             continue

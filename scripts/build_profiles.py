@@ -713,6 +713,11 @@ def build(rec, cohort_lookup, market, cohort_id, practice):
     # out of reach for forty-two firms whatever they published, and the profile of a firm
     # advertising "Transparent Flat Fees" said it had published nothing.
     statement = fee_sentence(claims.get("contingency", {}).get("quote"))
+    # Both blocks came from the record in the function that moved to lib_claims.py (#202), and
+    # these two names went with it, so building any profile raised NameError here. Nobody saw it
+    # because no market had been built since.
+    tx = rec.get("transaction") or {}
+    dm = rec.get("domestic") or {}
     for block, keys in ((tx, ("flat_fee", "price")),
                         (dm, ("hourly", "retainer_figure", "flat_fee", "fee_terms"))):
         for key in keys:
