@@ -595,6 +595,29 @@ def crawl(domain, fetched_at):
 
     record["schema_detected"] = len(record["json_ld"]) > 0
 
+    # A language the firm declares about itself in its own structured data. hhjtrialattorneys.com
+    # publishes a whole /espanol/ section and says availableLanguage "English", "Spanish" in its
+    # JSON-LD, and no sentence on any page we read matches SPANISH_SIGNALS, so the profile said
+    # English only. The firm's own declaration is the strongest evidence there is, so it counts
+    # exactly as a sentence would. Only the two languages the engine reads.
+    def declared(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "availableLanguage":
+                    yield from (str(x.get("name", "") if isinstance(x, dict) else x)
+                                for x in (v if isinstance(v, list) else [v]))
+                else:
+                    yield from declared(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from declared(v)
+
+    langs = {s.strip().lower() for s in declared(record["json_ld"])}
+    if langs & {"spanish", "español", "espanol", "es"}:
+        record["spanish_signals"] = True
+    if langs & {"portuguese", "português", "portugues", "pt"}:
+        record["portuguese_signals"] = True
+
     # Gate G5 needs a live HTTPS site, a working contact method and published attorney names.
     # The first two are decidable here; the third needs the bio pages read, so it stays pending.
     record["g5_evidence"] = {
