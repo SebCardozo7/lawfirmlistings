@@ -6,13 +6,13 @@
  */
 import type { Stat } from '../data/blog/law-firm-marketing-statistics';
 
-interface Props { rows: Stat[]; caption?: string }
-const { rows, caption } = Astro.props;
+interface Props { rows: Stat[]; caption?: string; heading?: string }
+const { rows, caption, heading = 'Sells marketing?' } = Astro.props;
 ---
 <div class="post-wide">
   <div class="post-table-wrap">
     <table class="post-table post-table--bands">
-      <thead><tr><th>Figure</th><th>What it says</th><th>Measured by</th><th>Sells marketing?</th></tr></thead>
+      <thead><tr><th>Figure</th><th>What it says</th><th>Measured by</th><th>{heading}</th></tr></thead>
       <tbody>
         {rows.map(r => (
           <tr>

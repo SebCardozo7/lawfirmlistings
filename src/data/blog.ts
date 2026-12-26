@@ -25,10 +25,18 @@ export interface Post {
 /** Decided and not written yet. Shown on the index as what is coming, never linked. */
 export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
   { topic: 'Websites', title: 'What a Law Firm Website Needs: 12 Things Clients and Search Engines Check' },
-  { topic: 'Marketing', title: 'How Much Law Firms Spend on Marketing, by Firm Size' },
 ];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'how-much-law-firms-spend-on-marketing',
+    title: 'How Much Law Firms Spend on Marketing, by Firm Size',
+    description:
+      "How much law firms spend on marketing by firm size: budgets, share of revenue and service prices, with who measured each figure and what they sell.",
+    topic: 'Marketing',
+    updated: '2026-12-26',
+    minutes: 16,
+  },
   {
     slug: 'law-firm-marketing-statistics',
     title: 'Law Firm Marketing Statistics for 2027, With the Source of Each One',

@@ -125,5 +125,32 @@
       "4.5 stars",
       "$9.87 a click"
     ]
+  },
+  "how-much-law-firms-spend-on-marketing": {
+    "topic": "Marketing",
+    "headline": "How much law firms spend on marketing",
+    "ground": "light",
+    "alt": "A large dollar sign behind three cards: under 20 lawyers, $17,500; 20 to 50 lawyers, $156,000; 100 or more lawyers, $1.4 million.",
+    "glyph": "$",
+    "rows": [
+      {
+        "label": "Under 20 lawyers",
+        "meta": "Median",
+        "tag": "$17,500",
+        "tone": "good"
+      },
+      {
+        "label": "20 to 50 lawyers",
+        "meta": "Median",
+        "tag": "$156,000",
+        "tone": "warn"
+      },
+      {
+        "label": "100 or more",
+        "meta": "Median",
+        "tag": "$1.4M",
+        "tone": "mute"
+      }
+    ]
   }
 }

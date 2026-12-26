@@ -1,0 +1,236 @@
+---
+/**
+ * How much law firms spend on marketing, by firm size.
+ *
+ * The rows are in src/data/blog/how-much-law-firms-spend-on-marketing.ts. No two studies use the
+ * same size bands, so this page keeps each source's own bands and says so, and does not stitch
+ * them into one table that would look more settled than the evidence is.
+ */
+import Article from '../../layouts/Article.astro';
+import StatTable from '../../components/StatTable.astro';
+import { ALL, SMALL, MID, LARGE, DIRECTION, PRACTICE, PRICES, CHANNELS, NOT_USED, STEPS, FAQ, READ } from '../../data/blog/how-much-law-firms-spend-on-marketing';
+import { longDate } from '../../data/blog';
+
+const HEAD = 'Sells to law firms?';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+// Median annual marketing budget by size, Best Law Firms 2024 (prior year, self-reported).
+const medians = [
+  { label: 'Under 20 lawyers', value: 17_500, text: '$17,500' },
+  { label: '20 to 50 lawyers', value: 156_000, text: '$156,000' },
+  { label: '50 to 100 lawyers', value: 350_000, text: '$350,000' },
+  { label: '100 or more lawyers', value: 1_400_000, text: '$1.4 million' },
+];
+// Share of firms that raised their marketing budget in 2025, Best Law Firms.
+const raised = [
+  { label: 'All firms', value: 35 },
+  { label: '20 to 49 lawyers', value: 44 },
+  { label: '50 to 149 lawyers', value: 50 },
+  { label: '150 or more lawyers', value: 63 },
+];
+// Marketing as a share of total expenses, Clio 2025 (its own customers).
+const clio = [
+  { label: 'Solo firms', value: 9 },
+  { label: 'Small firms', value: 5 },
+  { label: 'Mid-sized firms', value: 5 },
+];
+// Cost per lead on Google search ads by practice, LocaliQ, April 2022 to March 2023.
+const cpl = [
+  { label: 'Personal injury', value: 159.17 },
+  { label: 'Family law', value: 103.54 },
+  { label: 'Criminal law', value: 101.49 },
+  { label: 'Estate and probate', value: 72.24 },
+];
+
+// Arithmetic only: a share of revenue turned into dollars.
+const revenues = [300_000, 1_000_000, 3_000_000, 10_000_000, 25_000_000];
+const shares = [1, 2, 5, 10];
+const dollars = (n: number) => (n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, '')} million` : `$${n.toLocaleString('en-US')}`);
+---
+<Article slug="how-much-law-firms-spend-on-marketing" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Most firms spend 1% to 5% of revenue.</strong> About half did in the 2025 Best Law Firms survey, and the 14% that spent 6% to 10% were nearly all under 20 lawyers. The Am Law 100 averaged about 1.2% in late 2022.</li>
+    <li><strong>In dollars, the median runs from $17,500 to $1.4 million.</strong> Under 20 lawyers, $17,500. From 20 to 50, $156,000. At 100 or more, $1.4 million. Self-reported in 2024 by firms that take part in rankings.</li>
+    <li><strong>No survey splits spend by practice area.</strong> What exists is the price of ads: a lead cost $72 for estate and probate and $159 for personal injury in 2022 and 2023.</li>
+    <li><strong>Few firms can say what it returns.</strong> Only 37% can track the return on their marketing, and 68% of firms under 50 lawyers have no written plan.</li>
+  </ul>
+
+  <p>Ask what law firms spend on marketing and the answers run from 1% of revenue to 30%. Most of that is not disagreement. It is different measures, different firms and, usually, someone selling the thing being measured. This page sets out what was measured for each size of firm, what it was a percentage of, and who did the measuring. It ends with a table that turns a percentage into dollars, because that is the sum most firms actually want.</p>
+  <p>We read each source on {longDate(READ)}. Where two sources disagree we show both, and where a figure circulates widely but we could not trace it, we say so near the end. For the wider set of marketing figures, including reply speed and reviews, see our <a href="/blog/law-firm-marketing-statistics/">law firm marketing statistics</a>.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#measure">One budget, three measures</a></li>
+      <li><a href="#short">The short answer</a></li>
+      <li><a href="#small">Solo and small firms</a></li>
+      <li><a href="#mid">Firms with 20 to 149 lawyers</a></li>
+      <li><a href="#large">Firms with 150 or more lawyers</a></li>
+      <li><a href="#practice">By practice area</a></li>
+      <li><a href="#direction">Is spending going up?</a></li>
+      <li><a href="#prices">What the services cost</a></li>
+      <li><a href="#channels">Where the money goes</a></li>
+      <li><a href="#arithmetic">From a percentage to dollars</a></li>
+      <li><a href="#not-used">Figures we did not use</a></li>
+      <li><a href="#do">What to do with this</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="measure">One budget, three measures</h2>
+  <p>Before any figure, check which of these it is. They are not interchangeable.</p>
+  <ul>
+    <li><strong>A share of revenue.</strong> What the firm earns. Thomson Reuters and BTI report this for large firms, and Best Law Firms reports it for all sizes. Whether salaries are inside it differs: Thomson Reuters' own survey asks for budgets excluding salaries, and BTI does not say.</li>
+    <li><strong>A share of expenses.</strong> What the firm spends. Clio reports this for its customers. A firm whose expenses are 70% of its revenue and which puts 9% of expenses into marketing is putting about 6% of revenue into it. That is an illustration, not Clio's figure.</li>
+    <li><strong>Dollars a year.</strong> The median budget, reported by Best Law Firms. It grows with firm size, so on its own it says little about whether a firm is spending a lot.</li>
+  </ul>
+  <p>The studies also draw their size bands differently, and not one covers every band. Best Law Firms used four in 2024 and five in 2025. Clio says solo, small and mid-sized without printing where the lines fall. Rankings.io counts employees, not lawyers. So there is no honest single table by firm size, and we have not made one. Each source below keeps its own bands.</p>
+
+  <h2 id="short">The short answer</h2>
+  <p>The figures that cover firms of every size come from the Best Law Firms surveys. The publisher sells rankings and advertising to law firms, and its respondents are firms that chose to take part.</p>
+  <StatTable rows={ALL} heading={HEAD} caption="Best Law Firms is the only source we found with figures for every size of firm, and its sample is self-selected." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {medians.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${Math.max(4, Math.round((r.value / 1_400_000) * 100))}%`}></i>
+          <b>{r.text}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Median annual marketing budget by firm size, reported in 2024 for the prior year. Best Law Firms, more than 3,700 firms. Dollars, not a share of revenue.</p>
+  </div>
+  <p>The ladder is steep: the top median is about eighty times the bottom one. That is mostly the difference in what the firms earn, which is why the shares below are the fairer comparison.</p>
+
+  <h2 id="small">Solo and small firms</h2>
+  <p>Small firms are where the surveys disagree most and where the evidence is thinnest. What can be said is that smaller firms put a bigger share of their money into marketing, many do little or none, and few have a plan.</p>
+  <StatTable rows={SMALL} heading={HEAD} caption="Small means different things here: under 20 lawyers, 29 or fewer, or 1 to 25 employees. The label in each row says which." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {clio.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${Math.round((r.value / 10) * 100)}%`}></i>
+          <b>{r.value}%</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Marketing as a share of total expenses. Clio, 2025, among its own customers. A share of what firms spend, not of what they earn.</p>
+  </div>
+  <p>Read that chart with care. Small firms spend 30% of their expenses on staff salaries, so marketing is a smaller slice of a bigger cost base. A bigger slice does not mean solos spend more dollars, and the median budgets above show that firms under 20 lawyers spend far fewer.</p>
+  <p>The share of firms with no budget at all is the figure we most wanted and could not establish. The ABA's technology survey is the likely source of the numbers that circulate, but americanbar.org refused our requests and the second-hand versions disagree. We list them under figures we did not use.</p>
+
+  <h2 id="mid">Firms with 20 to 149 lawyers</h2>
+  <p>Here firms start to track what they spend, and the sources that measure revenue share begin. Thomson Reuters' data comes from firms' own financial systems, which is firmer ground than a survey answer.</p>
+  <StatTable rows={MID} heading={HEAD} caption="Thomson Reuters' 'midsize' is its own segment and the data are from 2022. Best Law Firms' bands changed between its 2024 and 2025 surveys, so the two do not line up." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {raised.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${Math.round((r.value / 70) * 100)}%`}></i>
+          <b>{r.value}%</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Share of firms that raised their marketing budget in 2025. Best Law Firms, more than 4,800 firms. Firms under 20 lawyers held steady.</p>
+  </div>
+  <p>Two things stand out. The larger the firm, the more likely it was to raise its budget, and a small firm was more likely to hold or cut. And at mid-size, firms start to measure: a little over half of firms with 20 or more lawyers had systems to track what marketing returned, against about a third of smaller ones that did not measure it and did not want to.</p>
+
+  <h2 id="large">Firms with 150 or more lawyers</h2>
+  <p>This is the best-measured end of the market, partly because the firms report their finances to benchmarking services. It is also the end where marketing is a small slice of revenue.</p>
+  <StatTable rows={LARGE} heading={HEAD} caption="BTI's figures describe its own 121 interviews. Thomson Reuters' come from firms' financial data. They measure different things and are not the same number." />
+  <p>Notice that the two large-firm sources give different levels. Thomson Reuters had the Am Law 100 at about 1.2% of revenue in late 2022, and BTI had 2.4% across the firms it interviewed. We could not tell why. BTI does not say whether salaries are in its figure, Thomson Reuters' survey excludes them, and the samples differ. Read both as saying that large firms spend one to two and a half cents of each dollar on marketing, and no more precisely than that.</p>
+  <p>What the sources agree on is direction. Thomson Reuters had the share falling from about 1.7% in 2019 to about 1.2% for the Am Law 100, and BTI says every Am Law 200 firm spends proportionally less than before the pandemic. We found no free source for spend per lawyer or marketing staff per lawyer at these firms. BTI's per-group tables are in a paid report, and a figure from a consultancy called Calibrate reached us second-hand only.</p>
+
+  <h2 id="practice">By practice area</h2>
+  <p>This is the question firms ask most and the one the evidence answers least. We found no survey of marketing spend, as a share of revenue or in dollars, split by practice area. What exists is the price of advertising, which is a different thing: it says what a lead costs, not what a personal injury firm decides to spend.</p>
+  <StatTable rows={PRACTICE} heading={HEAD} caption="LocaliQ's campaigns ran from April 2022 to March 2023. Its page is titled for 2024, which is easy to misread, and workers' compensation and immigration are not broken out." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {cpl.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${Math.round((r.value / 180) * 100)}%`}></i>
+          <b>${r.value}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Median cost per lead on Google search ads by practice area. LocaliQ, campaigns from April 2022 to March 2023. Use it for the order of the practice areas, not for today's prices.</p>
+  </div>
+  <p>The order matters more than the amounts. Personal injury leads cost more than twice what estate and probate leads cost, so a firm in that field that wants the same number of leads needs more than twice the ad budget. The rules of thumb you will see for personal injury, from about 10% to more than 30% of revenue, come from agencies and a trade group and are not measured. They also disagree with each other, which we show under figures we did not use.</p>
+
+  <h2 id="direction">Is spending going up?</h2>
+  <p>The sources disagree. Best Law Firms and the Legal Marketing Association found budgets mostly steady or rising in 2025, a Chambers survey found marketing leaders expecting freezes in 2026, and solos were the group most likely to cut.</p>
+  <StatTable rows={DIRECTION} heading={HEAD} caption="The samples differ in size, firm size and date, so the figures show direction and not a trend line." />
+  <p>The fair summary is that most firms held their budgets in 2025 and a minority raised them, with the largest firms the likeliest to raise. By June 2026, 72% of the marketing leaders Chambers asked expected a freeze, and fewer firms in CallRail's October 2025 sample expected to raise budgets in 2026 than a year earlier. The Thomson Reuters expense index is a US-wide check on all of this: marketing and business development were adding to costs per lawyer in the third quarter of 2026, but only half a point of a 5.8% rise.</p>
+
+  <h2 id="prices">What the services cost</h2>
+  <p>A budget has to buy something. These are the prices we could find, and every one is a price list or a vendor's own guide, not a survey of what law firms paid. They show the shape of the market and not the number you will be quoted.</p>
+  <StatTable rows={PRICES} heading={HEAD} caption="Only the 2016 ABA Journal row is not a vendor's own price. It is ten years old." />
+  <p>Directories are a separate purchase, and prices there are rarely published. We compared what 20 of them cost and give, ours included, in <a href="/blog/legal-directories/">legal directories compared</a>. We could not find a published price for a FindLaw profile or a rate card from Super Lawyers or Best Lawyers, and a FindLaw figure we saw in a search summary did not appear on any page we opened.</p>
+
+  <h2 id="channels">Where the money goes</h2>
+  <p>Spend by channel is the least reliable part of this field, because most surveys count how many firms use a channel and not how much they spend on it. That is the most we can report.</p>
+  <StatTable rows={CHANNELS} heading={HEAD} caption="Counts of firms using a channel, not dollars. Two Clio reports give different referral figures for similar firms, and the row says so." />
+  <p>The pattern across sources is consistent even where the numbers are not. Smaller firms lean on referrals, print and a website. Larger firms add events, social media and speaking. And in both Clio reports a smaller share of larger firms name referrals as their best source of leads.</p>
+
+  <h2 id="arithmetic">From a percentage to dollars</h2>
+  <p>Most firms want the other direction: given revenue, what does a given share come to? This table is arithmetic and not data. It uses the two ends of the range most firms fall in, 1% and 5%, plus 2% and 10% for reference.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead>
+          <tr><th>Annual revenue</th>{shares.map(s => <th>{s}% of revenue</th>)}</tr>
+        </thead>
+        <tbody>
+          {revenues.map(rev => (
+            <tr>
+              <td><strong>{dollars(rev)}</strong></td>
+              {shares.map(s => <td>{dollars((rev * s) / 100)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Arithmetic, not a benchmark. Compare it with the share and dollar figures above, each of which says who measured it.</p>
+  </div>
+  <p>Put the median budget beside it. A firm with under 20 lawyers and a median budget of $17,500 spends 1.75% of revenue if it earns $1 million and 5.8% if it earns $300,000. Both are possible for a firm that size, which is why a dollar figure alone tells you little.</p>
+
+  <h2 id="not-used">Figures we did not use</h2>
+  <p>These circulate widely in articles on this subject. We left them out, and say why, because you will meet them elsewhere.</p>
+  <ul>
+    {NOT_USED.map(n => (
+      <li><strong>{n.claim}</strong> {n.why}{n.url && <> <a href={n.url} rel="nofollow noopener" target="_blank">The source we read</a>.</>}</li>
+    ))}
+  </ul>
+
+  <h2 id="do">What to do with this</h2>
+  <p>This is what the figures support, in the order we would do it. None of it is a guarantee, and none of it is advice about what your firm should spend.</p>
+  <ol>
+    {STEPS.map(s => <li><strong>{s.title}.</strong> <Fragment set:html={s.body} /></li>)}
+  </ol>
+  <p>To see how your firm's profile reads to a client, <a href="/list-your-firm/">find it here</a>. It cites its sources, and we correct what is wrong for free.</p>
+
+  <h2 id="faq">Questions firms ask about marketing budgets</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We read each source on {longDate(READ)} and linked it where it is used. Two research passes read the original pages, one for small firms and practice areas and one for mid-size and large firms, and we checked each figure here against their notes and the page named beside it. Every address was copied from those notes by a script, and none was typed by hand. Where a figure was read off a chart, the row says it is approximate.</p>
+  <div class="post-note">
+    <strong>The limits.</strong> Nearly every source sells to law firms, so we label that in each row. The surveys are of firms that join rankings, use a software product or read an agency's blog, and none is a random sample. We could not get BTI's per-size tables, which are paid, and Law360, the Legal Marketing Association and PwC refused automated requests, so we did not use them. We found nothing public on spend per lawyer in dollars for small or mid-size firms, start-up budgets from a survey, share of revenue by practice area, or what marketing returns at a large firm. If you hold a source for any of those, we would like to read it.
+  </div>
+</Article>
