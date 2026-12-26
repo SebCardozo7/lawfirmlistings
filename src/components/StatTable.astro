@@ -1,0 +1,29 @@
+---
+/**
+ * One table of statistics for the marketing-statistics article: the figure, what it is a
+ * percentage of, who measured it, and whether that someone sells marketing. The last column is
+ * the point of the article, so it is a column and not a footnote.
+ */
+import type { Stat } from '../data/blog/law-firm-marketing-statistics';
+
+interface Props { rows: Stat[]; caption?: string }
+const { rows, caption } = Astro.props;
+---
+<div class="post-wide">
+  <div class="post-table-wrap">
+    <table class="post-table post-table--bands">
+      <thead><tr><th>Figure</th><th>What it says</th><th>Measured by</th><th>Sells marketing?</th></tr></thead>
+      <tbody>
+        {rows.map(r => (
+          <tr>
+            <td><strong>{r.figure}</strong></td>
+            <td>{r.what}</td>
+            <td><a href={r.url} rel="nofollow noopener" target="_blank">{r.who}</a></td>
+            <td><span class={`post-tag post-tag--${r.interest === 'indep' ? 'yes' : 'na'}`}>{r.interest === 'indep' ? 'No' : 'Yes'}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {caption && <p class="post-caption">{caption}</p>}
+</div>

@@ -1,0 +1,163 @@
+---
+/**
+ * Law firm marketing statistics for 2027.
+ *
+ * The facts and their sources are in src/data/blog/law-firm-marketing-statistics.ts. Almost every
+ * number in this field comes from someone who sells marketing, so the article is organised around
+ * the label on each number and not around a headline total. A page of statistics with no dates,
+ * bases or sellers is the thing this one exists to replace.
+ */
+import Article from '../../layouts/Article.astro';
+import StatTable from '../../components/StatTable.astro';
+import { FIND, REVIEWS, SPEED, SEARCH, MONEY, ADS, SITES, NOT_USED, STEPS, FAQ, READ } from '../../data/blog/law-firm-marketing-statistics';
+import { longDate } from '../../data/blog';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+
+// What legal consumers rated most helpful when looking for an attorney, Martindale-Avvo 2023.
+const helpful = [
+  { label: 'Responsiveness', value: 61.5 },
+  { label: 'Pricing and fee information', value: 56.8 },
+  { label: 'Online reviews or testimonials', value: 50.6 },
+];
+// Cost per lead on Google search ads by practice, LocaliQ, campaigns April 2022 to March 2023.
+const cpl = [
+  { label: 'Personal injury', value: 159.17 },
+  { label: 'Family law', value: 103.54 },
+  { label: 'Criminal law', value: 101.49 },
+  { label: 'Estate and probate', value: 72.24 },
+];
+---
+<Article slug="law-firm-marketing-statistics" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Nearly every figure comes from a seller.</strong> Of the figures below, only a handful were measured by someone who does not sell marketing, and each row says which.</li>
+    <li><strong>Reply speed is the clearest finding.</strong> Over 80% of consumers said they would try another lawyer after 48 hours of silence, and in a secret-shopper test two thirds of firms never answered an email.</li>
+    <li><strong>Costs depend on what you measure.</strong> Legal clicks cost a median of $9.87, but the dearest injury keywords cost from $22 to $620. Cost per signed case ranges from $468 to $8,800, and the lowest does not add up.</li>
+    <li><strong>The studies disagree on AI search.</strong> Google AI Overviews appeared on about a fifth to a quarter of legal queries, and AI chatbots sent under 1% of tracked traffic.</li>
+  </ul>
+
+  <p>Marketing statistics are easy to find and hard to trust. Most are published by companies that sell marketing, many repeat each other, and the same figure turns up in ten articles with no date and no idea what it is a percentage of. This page collects the figures a law firm is most likely to act on, and puts four things beside each: who measured it, what it is a percentage of, when, and whether they sell marketing.</p>
+  <p>We read each source on {longDate(READ)}, or a page that reports it where the original would not open. Where two sources disagree we show both. Where we could not trace a figure that circulates widely, we say so near the end rather than leave it out in silence.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#read">How to read a marketing statistic</a></li>
+      <li><a href="#find">How people find and choose a lawyer</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#speed">How fast you answer</a></li>
+      <li><a href="#search">Search, AI and clicks</a></li>
+      <li><a href="#money">What firms spend</a></li>
+      <li><a href="#ads">What advertising costs</a></li>
+      <li><a href="#sites">Websites and AI use</a></li>
+      <li><a href="#not-used">Figures we did not use</a></li>
+      <li><a href="#do">What to do with this</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="read">How to read a marketing statistic</h2>
+  <p>Ask the same four questions of every number, including ours.</p>
+  <ul>
+    <li><strong>Who measured it, and do they sell it?</strong> A directory that surveys people about directories, or an agency that reports that SEO works, has a reason to be right. That does not make the figure false. It means you should look for a second source before you rely on it. The last column of each table says which.</li>
+    <li><strong>What is it a percentage of?</strong> "86% used an online resource" means something different among people who visited a legal directory, among all adults, and among people who hired a lawyer.</li>
+    <li><strong>When?</strong> A benchmark page can look new and hold data from three years ago. One we cite below does.</li>
+    <li><strong>Is it about lawyers?</strong> Several of the best-measured figures cover all local businesses or all industries. We mark those, and we keep them because they are the best we found, not because they are the same thing.</li>
+  </ul>
+
+  <h2 id="find">How people find and choose a lawyer</h2>
+  <p>Firms and clients describe the same market from opposite ends. Firms say most work comes from referrals. Clients say many of them look online, often to check a lawyer they were already told about. Both can be true, and the surveys that ask both groups show it.</p>
+  <StatTable rows={FIND} caption="Consumer figures are survey answers about what people say they would do or did, not measured traffic." />
+  <p>Two cautions. The Martindale-Avvo reports come from a company that runs a lawyer directory, and the sample over-represents people who look online. And the 2026 agency figures about AI come from a firm that sells search optimisation, so they show direction better than size. For how a firm can act on the AI numbers, see <a href="/blog/get-your-law-firm-cited-by-ai/">how to get a law firm cited by ChatGPT and Google AI Overviews</a>.</p>
+  <div class="post-wide">
+    <div class="post-bars">
+      {helpful.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${Math.round((r.value / 70) * 100)}%`}></i>
+          <b>{r.value}%</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">The three things legal consumers rated most helpful when looking for an attorney. Martindale-Avvo, 2023.</p>
+  </div>
+  <p>Notice what ranked first. Responsiveness came ahead of price and ahead of reviews, and it is the one of the three that costs nothing to improve.</p>
+
+  <h2 id="reviews">Reviews</h2>
+  <p>Almost everyone reads them. What is less clear is how much they decide, and the surveys disagree because they ask different questions. In a FindLaw survey, 82% of people who contacted a lawyer after finding them online said they relied on reviews. In a survey of people who had hired a lawyer in the past three years, 76% had checked Google reviews, but only 19% named reviews as what triggered them to get in touch, behind a trusted recommendation and credentials. Asking whether someone relied on reviews gets a high figure. Asking what made them act gets a lower one.</p>
+  <StatTable rows={REVIEWS} caption="Consumers' answers depend on the question: relied on, checked, or what triggered contact. We give each as it was asked." />
+  <p>The practical reading is modest. Have more than ten reviews, aim for around 4.5 or better, and do not treat a flat 5.0 as the goal, since a score just below it was trusted more often. How you may ask for reviews is limited by your state bar, the FTC and Google. We went through each in <a href="/blog/google-reviews-for-law-firms/">Google reviews for law firms</a>.</p>
+
+  <h2 id="speed">How fast you answer</h2>
+  <p>This is the section where the sources agree most. They are still sellers, but the direction is the same across a directory, a legal publisher, a call-handling company and a secret-shopper test.</p>
+  <StatTable rows={SPEED} caption="The Smith.ai figures come from its own clients and may not describe firms that do not use a receptionist service." />
+  <p>The secret-shopper result is the one to sit with. If two thirds of firms do not answer an email enquiry, then answering the same day puts a firm ahead of many of its competitors, at no cost beyond attention. We did not find a legal figure for the share of people who hire the first firm that replies, only an all-industry figure from a call-answering company, so we do not quote it.</p>
+
+  <h2 id="search">Search, AI and clicks</h2>
+  <p>The numbers here move every few months and the studies do not agree. Read the base of each: most measure informational searches, not the search of someone ready to hire.</p>
+  <StatTable rows={SEARCH} caption="Click-through figures are not comparable across studies: query mix, device, country and whether branded queries are included all differ." />
+  <p>What can be said with some confidence. An AI Overview appeared on roughly a fifth to a quarter of legal queries in the two measurements that tested legal terms, and across all searches mostly on informational ones. Where one shows, fewer people click, although one study saw clicks recover. And AI chatbots still send very little traffic, while consumers say they use them more each year. The behaviour is moving faster than the traffic.</p>
+
+  <h2 id="money">What firms spend</h2>
+  <p>Marketing budgets are measured by self-reported surveys, and the firms that answer are not typical. The largest recent one comes from a publisher of law firm rankings, so its respondents are firms that take part in a ranking process.</p>
+  <StatTable rows={MONEY} caption="Share-of-revenue figures and dollar medians describe different firms and cannot be converted into each other." />
+  <p>Read the two budget figures against each other. About half of firms spent 1% to 5% of revenue, and the fastest-growing firms in a separate study spent about 16.5%. That shows a link between spending and growth. It does not show that spending caused it. Firms that are growing may spend more because they can. And only 37% of firms said they can track what marketing returns, so many of the answers are guesses.</p>
+
+  <h2 id="ads">What advertising costs</h2>
+  <p>Legal is the most expensive category in paid search, and the published numbers differ by an order of magnitude depending on whether they describe a category median or a single keyword. Every figure below is labelled one or the other.</p>
+  <StatTable rows={ADS} caption="Cost per lead and cost per signed case are not the same thing. Roughly one in 13 qualified Local Services leads became a signed case in the one dataset that reported it." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {cpl.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${Math.round((r.value / 180) * 100)}%`}></i>
+          <b>${r.value}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Cost per lead on Google search ads by practice. LocaliQ, campaigns from April 2022 to March 2023, so use it for the order of the practices and not for today's prices.</p>
+  </div>
+  <p>Two further points. Google is moving Local Services Ads into Performance Max campaigns in phases, starting in August 2026 for home and storefront services, with remaining categories in 2027. Google's page does not say which phase includes lawyers, so check your account before you budget for it. And directory listings are a different purchase: we compared what 20 of them cost and give in <a href="/blog/legal-directories/">legal directories compared</a>.</p>
+
+  <h2 id="sites">Websites and AI use</h2>
+  <p>We found little law-firm-specific data on websites that came from anyone but an agency, and some figures that circulate (the share of firms with a blog, a bio page per lawyer or email marketing) we could not trace to a source we could read. What we have is below, with the general figures marked as general.</p>
+  <StatTable rows={SITES} caption="The 8.20 second figure is an average of lab measurements, not a pass rate, and slow outliers raise it." />
+  <p>The strongest independent figure is also the plainest: fewer than half of websites pass Google's three speed and stability checks on mobile, and sites built on WordPress did worse than the hosted site builders. A firm with a slow site is in the majority.</p>
+
+  <h2 id="not-used">Figures we did not use</h2>
+  <p>These circulate widely. We left them out, and say why, because you will meet them elsewhere.</p>
+  <ul>
+    {NOT_USED.map(n => (
+      <li><strong>{n.claim}</strong> {n.why}{n.url && <> <a href={n.url} rel="nofollow noopener" target="_blank">The measured figure</a>.</>}</li>
+    ))}
+  </ul>
+  <p>We also could not open several of the most-cited reports. Clio's Legal Trends Report and the ABA's Legal Technology Survey returned errors when we tried to read them, and we did not work around that. Where we quote them, it is through a publication that read them, and we say so.</p>
+
+  <h2 id="do">What to do with this</h2>
+  <p>This is what the figures support, in the order we would act on it. None of it is a guarantee.</p>
+  <ol>
+    {STEPS.map(s => <li><strong>{s.title}.</strong> <Fragment set:html={s.body} /></li>)}
+  </ol>
+  <p>If you want to see how your firm's profile reads to a client or to an assistant, <a href="/list-your-firm/">find it here</a>. It cites its sources, and we correct what is wrong for free.</p>
+
+  <h2 id="faq">Questions firms ask about marketing statistics</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We read each source on {longDate(READ)} and linked it where it is used. Three research passes each read their slice from the original pages, and we checked each figure here against those notes and the page named beside it. Where the original would not open, we used a publication that reports it, and the row says who.</p>
+  <div class="post-note">
+    <strong>The limits.</strong> Nearly all of the evidence comes from companies that sell marketing, directories or software to law firms, and most of the consumer figures are what people say they did or would do. Several benchmarks cover all industries and are marked as such. We could not read Clio's reports, the ABA's technology survey or several other sources that refused automated access, and we did not try to get around them. Dates matter here: check them before you rely on a figure.
+  </div>
+</Article>
