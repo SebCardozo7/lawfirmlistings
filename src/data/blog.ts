@@ -23,9 +23,28 @@ export interface Post {
 }
 
 /** Decided and not written yet. Shown on the index as what is coming, never linked. */
-export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [];
+export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
+  { topic: 'Marketing', title: 'Best Legal CRM and Intake Software: 12 Compared' },
+  { topic: 'Marketing', title: 'How Much Does Law Firm SEO Cost? Prices by What You Buy' },
+  { topic: 'Marketing', title: 'Google Local Services Ads for Lawyers: Cost, Rules and Results' },
+  { topic: 'Directories', title: 'How to Set Up a Law Firm Google Business Profile, Step by Step' },
+  { topic: 'Websites', title: 'Law Firm Advertising Rules: What Your Website Can Say, in 10 States' },
+  { topic: 'Marketing', title: 'How to Choose a Legal Marketing Agency: Questions and Contract Terms' },
+  { topic: 'Websites', title: 'Best Law Firm Website Platforms: 10 Compared, With Prices' },
+  { topic: 'Websites', title: 'Does a Law Firm Blog Work? What the Evidence Says' },
+  { topic: 'Reviews', title: 'Negative Reviews of a Law Firm: What You May Say and What You May Remove' },
+];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'answering-services-for-law-firms',
+    title: 'Best Answering Services for Law Firms: 12 Compared, With Prices',
+    description:
+      "Twelve answering services for law firms compared: published prices, what 300 minutes costs, intake, conflict checks and what the bar says about outsourcing.",
+    topic: 'Marketing',
+    updated: '2027-01-01',
+    minutes: 20,
+  },
   {
     slug: 'what-a-law-firm-website-needs',
     title: '12 Things a Law Firm Website Needs, With the Evidence for Each',

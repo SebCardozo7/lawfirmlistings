@@ -1,0 +1,249 @@
+---
+/**
+ * Answering services for law firms: twelve compared, with prices.
+ *
+ * Every figure in the prose and the tables comes from src/data/blog/answering-services.ts, so
+ * correcting a row corrects the sentence that leans on it. Each service gets its own section
+ * written from its row: what it is, what the plans cost, what it says about legal work, who it
+ * suits, what to watch, and a screenshot of its own site. Prices are the vendor's own, read in a
+ * browser on READ. The page keeps what a vendor prints apart from what others say about it.
+ */
+import Article from '../../layouts/Article.astro';
+import StatTable from '../../components/StatTable.astro';
+import { SERVICES, GROUPS, MISSED, ETHICS, NOT_USED, STEPS, FAQ, READ } from '../../data/blog/answering-services';
+import { longDate } from '../../data/blog';
+
+const n = SERVICES.length;
+const priced = SERVICES.filter(s => s.published);
+const quote = SERVICES.filter(s => !s.published);
+const clio = SERVICES.filter(s => s.clio);
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const w = (k: number) => words[k] ?? String(k);
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+const num = (s: typeof SERVICES[number]) => SERVICES.indexOf(s) + 1;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+
+// What about 100 calls a month would cost, as arithmetic on the published plans. Not data.
+// Calls are taken as three minutes each, which is the figure NextPhone uses in its own FAQ.
+// PATLive's own page puts it nearer two and a half. Minutes-billed services are priced at 300
+// minutes, per-call services at 100 calls. Where overage is not printed we use the smallest
+// plan that holds the 300 minutes, and say so.
+type Row = { name: string; sum: number; how: string; note?: string };
+const sums: Row[] = [
+  { name: 'NextPhone (AI)', sum: 299, how: 'Growth plan, unlimited calls', note: 'Pro is $199 without a Clio link' },
+  { name: 'Moneypenny (AI)', sum: 199, how: '100-call plan', note: 'Human escalation is extra' },
+  { name: 'PATLive', sum: 479, how: '300-minute plan' },
+  { name: 'Posh', sum: 650, how: '200-minute plan $435, plus 100 minutes at $2.15' },
+  { name: 'Moneypenny (live)', sum: 674.5, how: '250-minute plan $555, plus 50 minutes at $2.39' },
+  { name: 'Alert Go', sum: 750, how: '300 minutes at $2.50, before $100 for each signed retainer' },
+  { name: 'Smith.ai', sum: 915, how: '90-call plan $810, plus 10 calls at $10.50, before add-ons' },
+  { name: 'Back Office Betties', sum: 1310, how: '400-minute plan, the smallest that holds 300, plus $399 once', note: 'Overage not printed' },
+  { name: 'Abby Connect', sum: 1380, how: '500-minute plan, the smallest that holds 300', note: 'Overage not printed' },
+  { name: 'Ruby', sum: 1770, how: '500-minute plan, the smallest that holds 300', note: 'Overage not printed' },
+].sort((a, b) => a.sum - b.sum);
+const top = Math.max(...sums.map(r => r.sum));
+const dollars = (v: number) => '$' + (Number.isInteger(v) ? v.toLocaleString('en-US') : v.toFixed(2));
+---
+<Article slug="answering-services-for-law-firms" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>{cap(w(priced.length))} of the {n} print their prices, and {w(quote.length)} do not.</strong> {list(quote.map(s => s.name))} ask you to take a call first.</li>
+    <li><strong>For 300 minutes a month, human answering costs from {dollars(479)} to {dollars(1770)} on the published plans.</strong> The low end is PATLive and the high end Ruby, whose figure is the smallest plan that holds the minutes because it prints no overage. AI plans start at $199.</li>
+    <li><strong>The bar lets you outsource intake, with conditions.</strong> The ABA's 2023 opinion says a vendor counts as a nonlawyer assistant you must supervise, and the lawyer answers anything that needs legal advice.</li>
+    <li><strong>Only one sells conflict checks.</strong> Smith.ai does, at fifty cents a call. One other says it does not run them, and most do not mention them.</li>
+  </ul>
+
+  <p>A call you do not answer is a client who calls the next firm. In a secret-shopper test in 2019, 39% of calls to law firms went to voicemail, and most of those were never returned within three days. An answering service is the cheapest fix, and it is priced in a way that makes it hard to compare: some charge by the minute, some by the call, some a flat rate, and three print no price at all.</p>
+  <p>So we opened the pricing page of each of {w(n)} services used by law firms, in a browser, on {longDate(READ)}, and copied what it printed. Then we put the plans on one scale, read what each says about legal intake, and set out what the bar has said about handing your phones to a vendor. Where a page printed no price we say so, and where the only independent rating was a handful of votes we say that.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#compared">All {n} compared</a></li>
+      <li><a href="#judge">How to judge one</a></li>
+      <li><a href="#bar">What the bar says</a></li>
+      <li><a href="#cost">What 300 minutes a month costs</a></li>
+      {GROUPS.map(g => <li><a href={`#${g.id}`}>{g.title}</a></li>)}
+      <li><a href="#missed">How many calls firms miss</a></li>
+      <li><a href="#pick">Which is right for your firm</a></li>
+      <li><a href="#before">Before you sign</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="compared">All {n} answering services compared</h2>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead>
+          <tr><th>Service</th><th>Answered by</th><th>Published price</th><th>Included and overage</th><th>Contract and trial</th><th>Trustpilot</th></tr>
+        </thead>
+        <tbody>
+          {SERVICES.map(s => (
+            <tr>
+              <td><a href={`#${s.slug}`}>{s.name}</a></td>
+              <td>{s.kind}</td>
+              <td>{s.published ? <strong>{s.costShort}</strong> : s.costShort}</td>
+              <td>{s.included}</td>
+              <td>{s.terms}</td>
+              <td>{s.trustpilot ? `${s.trustpilot.score} of 5 (${s.trustpilot.count.toLocaleString('en-US')})` : 'No score'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Prices in bold are printed on the vendor's own pricing page, read on {longDate(READ)}. "Quote only" means the page asks you to get in touch. Trustpilot counts reviews across every industry the company serves, not only law.</p>
+  </div>
+
+  <h2 id="judge">How to judge an answering service</h2>
+  <p>Three questions sort every service on this list.</p>
+  <h3>What is it charging for?</h3>
+  <p>A minute, a call or a month. Per-minute services reward short calls and punish long ones, and the reverse is true for per-call services. The number of minutes also depends on what counts: PATLive says it bills live call time only, and AnswerConnect says its minutes include after-call work such as taking a message. The same month can add up to a different bill at each.</p>
+  <h3>What does it do that is legal?</h3>
+  <p>Most services say their people are trained for legal intake. What that means differs: a script you set, a set of questions by practice area, a conflict check, a transfer to an attorney who is on call. {cap(w(clio.length))} of the {n} name Clio on a page we read, which matters if your intake has to land in the case system without retyping. Of the twelve, one sells conflict checks and one says it does not run them. None of the pages we read mentions a legal-advice disclaimer for callers.</p>
+  <h3>Who is answering?</h3>
+  <p>A person, an AI, or both. The bar has started to say things about each, and they are not the same things. The next section sets them out.</p>
+
+  <h2 id="bar">What the bar says about outsourcing your phones</h2>
+  <p>An answering service is a nonlawyer taking a first conversation with a person who may become your client. The ABA addressed this in 2023 and state bars have added to it. These are the opinions we could read, and how.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What it says</th><th>Who said it</th><th>When</th></tr></thead>
+        <tbody>
+          {ETHICS.map(e => (
+            <tr>
+              <td>{e.claim}{e.note && <><br /><small>{e.note}</small></>}</td>
+              <td><a href={e.url} rel="nofollow noopener" target="_blank">{e.who}</a></td>
+              <td>{e.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Rules differ by state, and opinions are updated. This is not legal advice, and your own bar's rule is the one that binds you.</p>
+  </div>
+  <p>Put together, the position is that you may hand your phones to a vendor if you train and supervise them, keep the questions that need legal judgment for a lawyer, review close conflicts yourself, and protect what callers tell them. If an AI answers, you also owe callers the fact that it is one.</p>
+
+  <h2 id="cost">What 300 minutes a month costs</h2>
+  <p>Plans are built differently, so nothing on the pricing pages can be compared directly. This table puts them on one scale. It is arithmetic on the published plans and not data. We assumed about 100 calls a month, of three minutes each, which is the figure NextPhone uses in its own FAQ. PATLive's page implies nearer two and a half minutes. Services that bill by the call are priced at 100 calls, and services that bill by the minute at 300.</p>
+  <div class="post-wide">
+    <div class="post-bars">
+      {sums.map(r => (
+        <div class="post-bar">
+          <span>{r.name}</span>
+          <i style={`width:${Math.max(4, Math.round((r.sum / top) * 100))}%`}></i>
+          <b>{dollars(r.sum)}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">A month of about 100 calls of three minutes, on each service's published plans. Our sums, not the vendors'. AnswerConnect, Answering Legal and LEX Reception print no price and are left out.</p>
+  </div>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Service</th><th>How we got the figure</th><th>Note</th></tr></thead>
+        <tbody>
+          {sums.map(r => (
+            <tr><td><strong>{r.name}</strong></td><td>{dollars(r.sum)}: {r.how}</td><td>{r.note ?? ''}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Where a page does not print what a minute over the plan costs, we used the smallest plan that covers the minutes, which is the honest ceiling and not the likely bill. The AI plans answer with a machine, so they are not a like-for-like price.</p>
+  </div>
+  <p>Two things in that ordering are worth a second look. The cheapest human option at this volume is about a quarter of the dearest, and the difference is mostly how the plan is built and not how good the service is. And the services that do not print an overage rate are also the ones whose cost at this volume we could only bound. If your call volume moves month to month, the plan with a printed overage is the one you can budget.</p>
+
+  {GROUPS.map(g => (
+    <>
+      <h2 id={g.id}>{g.title}</h2>
+      <p>{g.intro}</p>
+      {SERVICES.filter(s => s.group === g.id).map(s => (
+        <section class="post-entry" id={s.slug}>
+          <h3><span>{num(s)}.</span>{s.name}</h3>
+          <p class="post-entry-kind">{s.tagline}</p>
+          <figure class="post-shot">
+            <img src={`/blog/answering-services/${s.slug}.webp`} width={s.shot.w} height={s.shot.h} alt={`The ${s.name} website`} loading="lazy" decoding="async" />
+            <figcaption>{s.shot.caption}</figcaption>
+          </figure>
+          <dl class="post-facts">
+            <div><dt>Price</dt><dd>{s.costShort}</dd></div>
+            <div><dt>Answered by</dt><dd>{s.kind}</dd></div>
+            <div><dt>Contract and trial</dt><dd>{s.terms}</dd></div>
+            <div><dt>Trustpilot</dt><dd>{s.trustpilot ? `${s.trustpilot.score} of 5, ${s.trustpilot.count.toLocaleString('en-US')} reviews` : 'No score'}</dd></div>
+          </dl>
+          {s.about.map(p => <p>{p}</p>)}
+          <h4>The plans</h4>
+          <ul>
+            {s.plans.map(p => <li>{p}</li>)}
+          </ul>
+          <h4>What it says about legal work</h4>
+          <p>{s.legal}</p>
+          <p class="post-src">Sources: {s.sources.map((x, i) => <>{i > 0 && ', '}<a href={x.url} rel="nofollow noopener" target="_blank">{x.label}</a></>)}.</p>
+          <div class="post-verdict">
+            <div class="is-for"><b>Who it suits</b>{s.bestFor}</div>
+            <div class="is-watch"><b>Watch out for</b>{s.watch}</div>
+          </div>
+        </section>
+      ))}
+    </>
+  ))}
+
+  <h2 id="missed">How many calls firms miss</h2>
+  <p>This is why the whole category exists, and the figures deserve the same care as the prices. The three that measure firms by phoning them come from companies that sell to law firms. The fourth is older and from a bar committee.</p>
+  <StatTable rows={MISSED} heading="Sells to firms?" caption="Clio sells intake and practice management software to law firms. Law Leaders sells AI intake. Every one of these samples is a test by researchers posing as clients, and none is a random sample of all firms." />
+  <p>They agree on the direction and not on the level: between about a third and three in five calls to a law firm are not answered by a person, and more firms missed the phone in 2024 than in 2019. What they cannot tell you is what a missed call cost, because a prospect who does not get through may be reached the next day. We did not use any figure for the money lost. One vendor's press release puts it at $109 billion a year and that is a model and not a measurement.</p>
+
+  <h2 id="pick">Which one is right for your firm</h2>
+  <h3>A solo or small firm with a few calls a day</h3>
+  <p>The services with a printed price ladder that starts low are the safest place to begin, and that means PATLive, Posh and Ruby, in that order of entry price, with Posh's free week and PATLive's fourteen days as the cheapest way to test one. Lawyerist suggests Back Office Betties for small firms that do not need nights, and LEX Reception for solo and mid-sized firms with a solid intake process.</p>
+  <h3>An injury firm running advertising</h3>
+  <p>Volume and speed matter most, so the charge that matters is the one on a signed case. Lawyerist names injury and class action firms as the fit for Alert Communications, which bills per signed retainer on two plans. Smith.ai charges per call and lets you add intake questions and conflict checks, at a cost that adds up quickly on a long intake.</p>
+  <h3>A firm that wants the answer in its case system</h3>
+  <p>Choose on the integration, and test it. Most name Clio or another legal system, among them Smith.ai, Abby Connect, Moneypenny, Answering Legal, LEX Reception, PATLive and Alert. A logo on a page is not an integration that works with your setup, so ask to see a call land in your system.</p>
+  <h3>A firm that wants a predictable bill</h3>
+  <p>NextPhone's flat rate and the plans that print an overage are the ones whose bill you can forecast. Against that, an AI taking first contact with a legal problem brings the duties in Florida's opinion, and we found no independent comparison of how well it does the job.</p>
+  <h3>A firm that already has people</h3>
+  <p>Overflow and after-hours only is the cheapest way to use any of these, and some say they do exactly that: AnswerConnect offers overflow answering and Abby Connect describes its smallest plan as for overflow or after-hours calls. It also limits how much a vendor hears.</p>
+
+  <h2 id="before">Before you sign</h2>
+  <ol class="post-steps">
+    {STEPS.map(s => (
+      <li><strong>{s.title}.</strong> <span set:html={s.body}></span></li>
+    ))}
+  </ol>
+  <p>If you are choosing between this and doing nothing, note where we stand. We are a directory of law firms and not an answering service, and none of the links on this page is an affiliate link. Once the calls are covered, the next thing a client checks is reviews: see <a href="/blog/google-reviews-for-law-firms/">what you may do about Google reviews</a>.</p>
+
+  <h2 id="faq">Questions firms ask about answering services</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We opened each vendor's pricing page in a browser on {longDate(READ)} and copied the prices, minutes and terms as printed, then opened its legal page where it had one. Ratings are the figures on each company's Trustpilot page that day. Where a price depends on a form, a call or a quote, we say so and print nothing. Vendors change prices, and Posh and Moneypenny both state changes from 1 January 2027, so check the page before you sign.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What we looked for</th><th>Why it is not in the tables</th></tr></thead>
+        <tbody>
+          {NOT_USED.map(x => (
+            <tr><td><strong>{x.claim}</strong></td><td>{x.why}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="post-note">
+    <strong>The limits.</strong> Prices are the vendors' own and can change. The ratings that exist are from one review site and from Lawyerist, which sells advertising to some of these vendors and flags sponsored content on its pages. We did not place a test call to any service, so nothing here says how well one answers. If a figure is out of date, <a href="/contact/">tell us</a> and we will fix it.
+  </div>
+</Article>
