@@ -203,5 +203,32 @@
       "Per call",
       "Flat rate"
     ]
+  },
+  "legal-crm-and-intake-software": {
+    "topic": "Marketing",
+    "headline": "Legal CRM and intake software, compared",
+    "ground": "light",
+    "tilt": "right",
+    "alt": "Three steps of a lead's path, from form filled in to consultation booked to engagement signed, each ticked.",
+    "rows": [
+      {
+        "label": "Form filled in",
+        "meta": "9:02 pm",
+        "tag": "Text sent",
+        "tone": "good"
+      },
+      {
+        "label": "Consultation",
+        "meta": "Booked",
+        "tag": "Tuesday",
+        "tone": "good"
+      },
+      {
+        "label": "Engagement letter",
+        "meta": "E-signed",
+        "tag": "Retained",
+        "tone": "warn"
+      }
+    ]
   }
 }

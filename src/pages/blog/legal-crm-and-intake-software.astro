@@ -1,0 +1,244 @@
+---
+/**
+ * Legal CRM and intake software: eleven compared, with prices.
+ *
+ * Every figure in the prose and the tables comes from src/data/blog/crm-intake-software.ts, so
+ * correcting a row corrects the sentence that leans on it. Each product gets its own section
+ * written from its row: what it is, what the plans cost, what it does for intake, who it suits,
+ * what to watch, and a screenshot of its own site. Prices are the vendor's own, read in a browser
+ * on READ. The page keeps what a vendor prints apart from what others say about it.
+ */
+import Article from '../../layouts/Article.astro';
+import StatTable from '../../components/StatTable.astro';
+import { PRODUCTS, GROUPS, SPEED, RULES, NOT_USED, STEPS, FAQ, READ } from '../../data/blog/crm-intake-software';
+import { longDate } from '../../data/blog';
+
+const n = PRODUCTS.length;
+const printed = PRODUCTS.filter(p => p.published);
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const w = (k: number) => words[k] ?? String(k);
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const num = (p: typeof PRODUCTS[number]) => PRODUCTS.indexOf(p) + 1;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+
+// What five users cost on the plan that has intake in it. Arithmetic on the printed prices, not data.
+// Only products that print a per-user price for a plan with CRM or intake can be summed.
+const SEATS = 5;
+type Row = { name: string; plan: string; annual: number; monthly: number | null; note: string };
+const sums: Row[] = [
+  { name: 'Freshsales', plan: 'Growth', annual: 9, monthly: null, note: 'A general CRM. No e-signature, payments or conflict checks of its own.' },
+  { name: 'Lawcus', plan: 'Elite', annual: 79, monthly: 89, note: 'Practice management. Texting is $10 an attorney extra.' },
+  { name: 'PracticePanther', plan: 'Business', annual: 89, monthly: 99, note: 'Practice management. Texting and e-signature included.' },
+  { name: 'MyCase', plan: 'Pro', annual: 100, monthly: 120, note: 'Practice management. Texting and e-signature included.' },
+].map(r => ({ ...r })).sort((a, b) => a.annual - b.annual);
+const top = Math.max(...sums.map(r => r.annual * SEATS));
+const dollars = (v: number) => '$' + v.toLocaleString('en-US');
+---
+<Article slug="legal-crm-and-intake-software" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Four of the {n} print a per-user price for a plan with CRM or intake, and six do not print one.</strong> MyCase, PracticePanther and Lawcus are legal suites, and Freshsales is a general CRM. Lawmatics, Law Ruler, Lead Docket, Intaker, Litify and Smokeball want a call first. Clio prints only the starting price of its practice management plan.</li>
+    <li><strong>The cheapest published plan with intake is Lawcus Elite at $79 a user, billed annually.</strong> PracticePanther Business is $89 and MyCase Pro is $100. The plan below each of them has no intake at all.</li>
+    <li><strong>Firms answer slowly.</strong> A marketing agency measured a median of 13 minutes to reply to an online form in 2025, and Clio found that 40% of firms answered a phone call in 2024. Both sell to law firms.</li>
+    <li><strong>Intake creates duties before a client exists.</strong> A form that invites facts can make someone a prospective client under Rule 1.18, and texting leads is governed by state rules that differ.</li>
+  </ul>
+
+  <p>A person who fills in your form has already decided to ask a lawyer for help, and what happens in the next hour is up to the firm. Software for it goes under two names, a legal CRM and intake software, and the products that sell it are priced in ways that do not line up. Some charge per user, some per contact, one partly per signed case, and most will not tell you until you have spoken to sales.</p>
+  <p>So we opened the pricing page of each of {w(n)} products in a browser on {longDate(READ)} and copied what it printed. Then we set out what each does for intake, what others say about it, and what the rules say about the forms and the follow-up. Where a page printed no price we say so, and where the only independent rating was a handful of reviews we say that.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#compared">All {n} compared</a></li>
+      <li><a href="#judge">How to judge one</a></li>
+      <li><a href="#speed">Why speed matters</a></li>
+      <li><a href="#rules">What the rules say</a></li>
+      <li><a href="#cost">What five users cost</a></li>
+      {GROUPS.map(g => <li><a href={`#${g.id}`}>{g.title}</a></li>)}
+      <li><a href="#pick">Which is right for your firm</a></li>
+      <li><a href="#before">Before you buy</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="compared">All {n} compared</h2>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table">
+        <thead>
+          <tr><th>Product</th><th>Printed price</th><th>Cheapest plan with intake</th><th>Trial and terms</th><th>Trustpilot</th></tr>
+        </thead>
+        <tbody>
+          {PRODUCTS.map(p => (
+            <tr>
+              <td><a href={`#${p.slug}`}>{p.name}</a></td>
+              <td>{p.published ? <strong>{p.costShort}</strong> : p.costShort}</td>
+              <td>{p.planWithIntake}</td>
+              <td>{p.terms}</td>
+              <td>{p.trustpilot ? `${p.trustpilot.score} of 5 (${p.trustpilot.count.toLocaleString('en-US')})` : 'No score'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Prices in bold are printed on the vendor's own pricing page, read on {longDate(READ)}. "Quote only" means the page asks you to get in touch. Trustpilot scores are for the whole company and not the intake product, and a score on fewer than ten reviews is not a rating.</p>
+  </div>
+
+  <h2 id="judge">How to judge one</h2>
+  <p>Three questions sort every product on this list.</p>
+  <h3>Is intake a product, or a tier?</h3>
+  <p>The intake tools (Lawmatics, Law Ruler, Lead Docket, Intaker, Litify) sell intake as the whole product. The suites (Clio, MyCase, PracticePanther, Smokeball, Lawcus) sell it as a layer that switches on at a certain plan, and the plan below that one has no intake forms. The price in an advertisement is often the price of the plan without it.</p>
+  <h3>What does a seat cost?</h3>
+  <p>A suite charges per user and every user pays for the intake layer, whether or not they touch it. An intake tool charges on contacts or users or, in two cases here, on outcomes: Clio Grow AI is billed per hired matter and Lawmatics' Merlin Qualify uses outcome-based pricing. The two are not comparable until you fix how many people and how many leads.</p>
+  <h3>What follows the lead?</h3>
+  <p>A form is the small part. What pays is the reply: an automatic text or email, a booking link, an engagement letter to sign and a payment, and a record of which advertisement brought the lead in. Products differ most in these, and the table above shows only where each one starts.</p>
+
+  <h2 id="speed">Why speed matters</h2>
+  <p>The case for this software rests on one claim, that the firm that answers first gets the client. We looked for evidence. Three studies bear on it, and all three come from businesses that sell to law firms.</p>
+  <StatTable rows={SPEED} heading="Sells to firms?" caption="Hennessey Digital is a legal marketing agency. Clio sells practice management and Clio Grow. Martindale-Avvo sells attorney profiles and marketing. Each sample is a test or survey by a company with an interest in the answer." />
+  <p>They agree that many firms are slow and that clients shop around. None of them tests whether the first firm to answer wins the case, and Martindale-Avvo's figures are about the first firm called. Our own article on <a href="/blog/answering-services-for-law-firms/">answering services</a> looks at the same problem on the phone.</p>
+
+  <h2 id="rules">What the rules say about intake and follow-up</h2>
+  <p>An intake form is a conversation with someone who is not yet your client, and the follow-up is marketing. Both have rules, and some of them have moved recently. These are the ones we could read, and how.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What it says</th><th>Who said it</th><th>When</th></tr></thead>
+        <tbody>
+          {RULES.map(e => (
+            <tr>
+              <td>{e.claim}{e.note && <><br /><small>{e.note}</small></>}</td>
+              <td><a href={e.url} rel="nofollow noopener" target="_blank">{e.who}</a></td>
+              <td>{e.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Rules differ by state and change. This is not legal advice, and your own bar's rules are the ones that bind you.</p>
+  </div>
+  <p>In practice, it means the form on your site should say that nothing sent through it creates a client relationship and that it may not be confidential. A text or email to a lead should follow your state's advertising rule and the federal consent rules. And if a vendor's AI is the one replying, the duties in our article on <a href="/blog/answering-services-for-law-firms/#bar">what the bar says about outsourcing your phones</a> apply to it as well.</p>
+
+  <h2 id="cost">What five users cost</h2>
+  <p>Only products that print a per-user price for a plan with intake or CRM in it can be added up, and that is four. This is arithmetic on the printed prices, not data, for a firm of {w(SEATS)} people who all use it, billed annually. The suites bundle case management and billing, so they are not a like-for-like price with a CRM alone.</p>
+  <div class="post-wide">
+    <div class="post-bars">
+      {sums.map(r => (
+        <div class="post-bar">
+          <span>{r.name} {r.plan}</span>
+          <i style={`width:${Math.max(4, Math.round((r.annual * SEATS / top) * 100))}%`}></i>
+          <b>{dollars(r.annual * SEATS)}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Monthly cost of {w(SEATS)} users on the cheapest plan with intake or CRM, billed annually. Our sums, not the vendors'.</p>
+  </div>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Product and plan</th><th>Per user, annual</th><th>Per user, monthly</th><th>{w(SEATS)} users, annual</th><th>{w(SEATS)} users, monthly</th><th>Note</th></tr></thead>
+        <tbody>
+          {sums.map(r => (
+            <tr>
+              <td><strong>{r.name} {r.plan}</strong></td>
+              <td>{dollars(r.annual)}</td>
+              <td>{r.monthly ? dollars(r.monthly) : 'Not shown'}</td>
+              <td>{dollars(r.annual * SEATS)}</td>
+              <td>{r.monthly ? dollars(r.monthly * SEATS) : 'Not shown'}</td>
+              <td>{r.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Clio Manage Starter is $49 a user, and has no intake. Clio Grow, Lawmatics, Law Ruler, Lead Docket, Intaker, Litify and Smokeball print no price and are left out. Texting, extra users, onboarding and add-ons are not in these sums.</p>
+  </div>
+  <p>The gap between the cheapest and dearest of the three legal suites is $105 a month at five users, and part of it is that texting and e-signature are included on two of them and texting is an extra on the third. If you need more than these four offer, the price you pay is the one a sales person quotes, and it is worth getting the same quote from two.</p>
+
+  {GROUPS.map(g => (
+    <>
+      <h2 id={g.id}>{g.title}</h2>
+      <p>{g.intro}</p>
+      {PRODUCTS.filter(p => p.group === g.id).map(p => (
+        <section class="post-entry" id={p.slug}>
+          <h3><span>{num(p)}.</span>{p.name}</h3>
+          <p class="post-entry-kind">{p.tagline}</p>
+          <figure class="post-shot">
+            <img src={`/blog/crm-software/${p.slug}.webp`} width={p.shot.w} height={p.shot.h} alt={`The ${p.name} website`} loading="lazy" decoding="async" />
+            <figcaption>{p.shot.caption}</figcaption>
+          </figure>
+          <dl class="post-facts">
+            <div><dt>Price</dt><dd>{p.costShort}</dd></div>
+            <div><dt>Intake starts at</dt><dd>{p.planWithIntake}</dd></div>
+            <div><dt>Trial and terms</dt><dd>{p.terms}</dd></div>
+            <div><dt>Trustpilot</dt><dd>{p.trustpilot ? `${p.trustpilot.score} of 5, ${p.trustpilot.count.toLocaleString('en-US')} ${p.trustpilot.count === 1 ? 'review' : 'reviews'}` : 'No score'}</dd></div>
+          </dl>
+          {p.about.map(t => <p>{t}</p>)}
+          <h4>The plans</h4>
+          <ul>
+            {p.plans.map(t => <li>{t}</li>)}
+          </ul>
+          <h4>What it does for intake</h4>
+          <p>{p.intake}</p>
+          <p class="post-src">Sources: {p.sources.map((x, i) => <>{i > 0 && ', '}<a href={x.url} rel="nofollow noopener" target="_blank">{x.label}</a></>)}.</p>
+          <div class="post-verdict">
+            <div class="is-for"><b>Who it suits</b>{p.bestFor}</div>
+            <div class="is-watch"><b>Watch out for</b>{p.watch}</div>
+          </div>
+        </section>
+      ))}
+    </>
+  ))}
+
+  <h2 id="pick">Which is right for your firm</h2>
+  <h3>A solo or small firm that wants one system</h3>
+  <p>The suites with a printed price are the ones you can budget. Lawcus Elite, PracticePanther Business and MyCase Pro all put intake, e-signature and payments in one bill, and Lawcus and PracticePanther charge less. If texting matters, check it is on the plan: it is included on two and extra on the third.</p>
+  <h3>A firm that already runs Clio</h3>
+  <p>Clio Grow is built to work with Clio Manage and, Lawyerist says, with nothing else. Clio prints no price for it, so ask for the Elite quote next to the price of Manage and Grow apart.</p>
+  <h3>A firm that runs a case system it likes and wants a better front door</h3>
+  <p>An intake tool beside it is what Lawmatics and Intaker are for, and both say they connect to MyCase and other systems. Expect to have a call with sales before you see a number, and to ask what a contact, a user and an extra integration cost.</p>
+  <h3>A high-volume injury or mass tort firm</h3>
+  <p>Law Ruler and Litify name this kind of firm, and Lawyerist names it for Law Ruler. Neither prints a price. Ask each what the first year costs in total, including onboarding, and whether the quote assumes three users.</p>
+  <h3>A firm on a very tight budget</h3>
+  <p>A general CRM like Freshsales is the cheapest way to track leads, at $9 a user. It gives you a pipeline and forms and leaves e-signature, payments and conflict checks to other tools. If most of your clients arrive by referral, that may be all you need.</p>
+
+  <h2 id="before">Before you buy</h2>
+  <ol class="post-steps">
+    {STEPS.map(s => (
+      <li><strong>{s.title}.</strong> <span set:html={s.body}></span></li>
+    ))}
+  </ol>
+  <p>We are a directory of law firms and not a software vendor, and none of the links on this page is an affiliate link. Once leads are coming in, the next thing a prospective client checks is your website: see <a href="/blog/what-a-law-firm-website-needs/">what a law firm website needs</a>.</p>
+
+  <h2 id="faq">Questions firms ask about legal CRM and intake software</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We opened each vendor's pricing page in a browser on {longDate(READ)} and copied the prices, plans and terms as printed, then its intake or CRM page where it had one. Trustpilot figures are those on each company's page that day. Where a price depends on a form, a call or a quote, we say so and print nothing. Vendors change prices, so check the page before you sign.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What we looked for</th><th>Why it is not in the tables</th></tr></thead>
+        <tbody>
+          {NOT_USED.map(x => (
+            <tr><td><strong>{x.claim}</strong></td><td>{x.why}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="post-note">
+    <strong>The limits.</strong> Prices are the vendors' own and can change. The ratings that exist are from one review site, where a score covers a whole company, and from Lawyerist, which has very few ratings of these products. We did not run a trial of any product, so nothing here says how well one works. If a figure is out of date, <a href="/contact/">tell us</a> and we will fix it.
+  </div>
+</Article>

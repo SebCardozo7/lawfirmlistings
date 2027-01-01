@@ -4,7 +4,7 @@
  * Two kinds of fact live in each row and are kept apart. What the vendor prints: plans, prices,
  * overage, contract and trial, each read from the vendor's own pricing page in a browser on
  * READ. And what others say: ratings, firm complaints, Lawyerist's editorial view. The second
- * kind always names who said it, and Lawyerist sells advertising to some of these vendors.
+ * kind always names who said it, and Lawyerist's pages can carry sponsored content.
  *
  * A price is printed only where the vendor's page printed it. Where a page says "get a quote"
  * the cell says so, and nothing is filled in from a third party's blog. Nexa Receptionists and

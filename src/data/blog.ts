@@ -24,7 +24,6 @@ export interface Post {
 
 /** Decided and not written yet. Shown on the index as what is coming, never linked. */
 export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
-  { topic: 'Marketing', title: 'Best Legal CRM and Intake Software: 12 Compared' },
   { topic: 'Marketing', title: 'How Much Does Law Firm SEO Cost? Prices by What You Buy' },
   { topic: 'Marketing', title: 'Google Local Services Ads for Lawyers: Cost, Rules and Results' },
   { topic: 'Directories', title: 'How to Set Up a Law Firm Google Business Profile, Step by Step' },
@@ -36,6 +35,15 @@ export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
 ];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'legal-crm-and-intake-software',
+    title: 'Best Legal CRM and Intake Software: 11 Compared, With Prices',
+    description:
+      "Eleven legal CRM and intake tools compared: printed prices, which plan has intake, what five users cost, and what the rules say about forms and texting leads.",
+    topic: 'Marketing',
+    updated: '2027-01-01',
+    minutes: 22,
+  },
   {
     slug: 'answering-services-for-law-firms',
     title: 'Best Answering Services for Law Firms: 12 Compared, With Prices',
