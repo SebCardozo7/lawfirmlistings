@@ -23,11 +23,18 @@ export interface Post {
 }
 
 /** Decided and not written yet. Shown on the index as what is coming, never linked. */
-export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
-  { topic: 'Websites', title: 'What a Law Firm Website Needs: 12 Things Clients and Search Engines Check' },
-];
+export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'what-a-law-firm-website-needs',
+    title: '12 Things a Law Firm Website Needs, With the Evidence for Each',
+    description:
+      "What a law firm website needs, in twelve checks: speed, lawyer pages, fees, forms, reviews, accessibility and advertising rules, with who measured each and what they sell.",
+    topic: 'Websites',
+    updated: '2027-01-01',
+    minutes: 18,
+  },
   {
     slug: 'how-much-law-firms-spend-on-marketing',
     title: 'How Much Law Firms Spend on Marketing, by Firm Size',
@@ -44,7 +51,7 @@ export const POSTS: Post[] = [
       "Law firm marketing statistics for 2027: how clients find lawyers, reviews, reply speed, ad costs and AI search, each with who measured it and who sells it.",
     topic: 'Marketing',
     updated: '2026-12-26',
-    minutes: 17,
+    minutes: 18,
   },
   {
     slug: 'get-your-law-firm-cited-by-ai',

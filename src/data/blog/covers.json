@@ -164,5 +164,32 @@
       "Core Web Vitals",
       "Measured on mobile"
     ]
+  },
+  "what-a-law-firm-website-needs": {
+    "topic": "Websites",
+    "headline": "12 things a law firm website needs",
+    "ground": "gradient",
+    "alt": "The number 12 beside three checked items: loads fast, says its fees, names the lawyer.",
+    "glyph": "12",
+    "rows": [
+      {
+        "label": "Loads fast",
+        "meta": "On a phone",
+        "tag": "Check",
+        "tone": "good"
+      },
+      {
+        "label": "Says its fees",
+        "meta": "Clients ask",
+        "tag": "Check",
+        "tone": "good"
+      },
+      {
+        "label": "Names the lawyer",
+        "meta": "Every page",
+        "tag": "Check",
+        "tone": "warn"
+      }
+    ]
   }
 }

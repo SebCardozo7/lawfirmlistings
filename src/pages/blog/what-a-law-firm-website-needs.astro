@@ -1,0 +1,225 @@
+---
+/**
+ * What a law firm website needs.
+ *
+ * Twelve things, each with the evidence for it and the label on that evidence: who measured it
+ * and whether they sell to law firms. The facts are in src/data/blog/what-a-law-firm-website-needs.ts.
+ * Where the only evidence is a seller's survey, or there is none, the page says that and stops.
+ */
+import Article from '../../layouts/Article.astro';
+import StatTable from '../../components/StatTable.astro';
+import {
+  SPEED, SECURE, PAGES, LAWYERS, CONTACT, INTAKE, FEES, REVIEWS, LOCAL, TITLES, ACCESS, RULES,
+  CLAIMS, NOT_USED, STEPS, FAQ, READ,
+} from '../../data/blog/what-a-law-firm-website-needs';
+import { longDate } from '../../data/blog';
+
+const HEAD = 'Sells to firms?';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+
+// Share of websites with a good score on each Core Web Vital, on mobile, July 2025. HTTP Archive.
+const vitals = [
+  { label: 'Good layout stability (CLS)', value: 81 },
+  { label: 'Good responsiveness (INP)', value: 77 },
+  { label: 'Good loading (LCP)', value: 62 },
+  { label: 'All three', value: 48 },
+];
+// What happened when 500 law firms were phoned. Clio, 2019.
+const calls = [
+  { label: 'Answered the call', value: 56 },
+  { label: 'Went to voicemail', value: 39 },
+  { label: 'Rang out', value: 5 },
+];
+const items = [
+  ['speed', '1. It loads fast on a phone'],
+  ['secure', '2. It is secure and kept up to date'],
+  ['pages', '3. It has a page for each area of law'],
+  ['lawyers', '4. It has a page for each lawyer'],
+  ['contact', '5. It has a phone number that reaches someone'],
+  ['intake', '6. Its form is short and gets an answer'],
+  ['fees', '7. It says what the firm charges'],
+  ['reviews', '8. It shows reviews the firm does not control'],
+  ['local', '9. It matches the Business Profile and says what it is'],
+  ['titles', '10. Each page has its own title and summary'],
+  ['access', '11. It can be used by everyone'],
+  ['rules', '12. It follows the advertising and privacy rules'],
+];
+---
+<Article slug="what-a-law-firm-website-needs" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Visitors most want the price.</strong> Pricing and fees was what consumers most often said they wanted to know before contacting an attorney (58%), and only a small minority of the law firm sites we measured say what they charge in their own words.</li>
+    <li><strong>Several popular additions do little for Google.</strong> FAQ markup no longer earns a law firm a rich result, and Google says no llms.txt or other special file is needed for its AI features.</li>
+    <li><strong>The rules depend on the state.</strong> New York dropped its "Attorney Advertising" label in June 2026. Other states may still require theirs. Read your own bar's rule.</li>
+    <li><strong>Some things are unproven.</strong> We found no independent evidence that a click-to-call button or a visible phone number brings enquiries, and no count of accessibility suits against law firm sites.</li>
+  </ul>
+
+  <p>Advice on what a law firm website needs comes mostly from people who build them. This page goes the other way. For each of twelve things we set out what a client, Google and the bars say about it, who said it, and whether that source sells to law firms. The twelve are the things we could put evidence behind, in the order a visitor meets them. Where we could not, the page says so.</p>
+  <p>We read each source on {longDate(READ)}, or at the date its page carries. Most of what Google says has no date on the page, so it is the text as it stood that day. If you want the measured side of the same subject, we ran Google's speed test on every law firm site we could read and <a href="/blog/best-law-firm-websites/">ranked the twenty fastest</a>.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#read">How to read the evidence</a></li>
+      {items.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+      <li><a href="#told">Things you will be told to add</a></li>
+      <li><a href="#not-used">What we could not use</a></li>
+      <li><a href="#do">What to do first</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="read">How to read the evidence</h2>
+  <p>There are three kinds of source on this page, and they are not worth the same.</p>
+  <ul>
+    <li><strong>What Google says.</strong> Its documents tell you what it promises and what it will not. They do not tell you what happens in a ranking it does not describe, so where Google is silent we say it is silent.</li>
+    <li><strong>What a regulator says.</strong> A bar rule or a federal agency is the last word on what is permitted, for the state or the field it covers and nowhere else.</li>
+    <li><strong>What a survey says.</strong> Clio, FindLaw, Martindale-Avvo, BrightLocal and Whitespark all sell to law firms or to local businesses. Their surveys are real and their samples are named, and they have an interest in the answer. The last column says which is which.</li>
+  </ul>
+  <p>"No" in the last column means the source is not selling this to a firm. It does not mean the source sells nothing. Nothing here is legal advice.</p>
+
+  <h2 id="speed">1. It loads fast on a phone</h2>
+  <p>Google measures three things and calls the result Core Web Vitals: how long the main content takes to appear, how quickly the page responds to a tap, and whether it jumps around while loading. The thresholds are public. The uncertain part is how much ranking they carry, because Google says they are used and gives no weight.</p>
+  <StatTable rows={SPEED} heading={HEAD} caption="Google's own documents are the evidence on what it measures and what it promises. The pass rate is across all websites, not law firms." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {vitals.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${r.value}%`}></i>
+          <b>{r.value}%</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Share of websites with a good score on each measure, on mobile, July 2025. HTTP Archive Web Almanac 2025, sites with Chrome field data. All websites, not law firms.</p>
+  </div>
+  <p>Mobile matters because nine in ten US adults own a smartphone and one in six has no home broadband, and because Google indexes the mobile version of a page. A page that hides content on a phone is, for Google, a page without it. Google also retired its standalone Mobile Friendly Test on 1 December 2023 and points to Lighthouse elsewhere.</p>
+  <p>One caution. The field data in PageSpeed Insights comes from Chrome users over the previous 28 days, so a site with few visits may show only a lab result. That result is a simulation and it is still useful, but it is not what real visitors had.</p>
+
+  <h2 id="secure">2. It is secure and kept up to date</h2>
+  <p>Almost every site is on HTTPS now, so the only question is whether yours is, and the fix is a certificate and a redirect. What is less obvious is what it is for. Google said in 2014 that it was a very light ranking signal, and its current page experience documentation does not describe it as helping a site rank. The reason to have it is that a browser warns the visitor without it. Google announced that Chrome would warn before opening a plain HTTP site by default from Chrome 154, due in October 2026. We found the announcement and no report that it shipped.</p>
+  <StatTable rows={SECURE} heading={HEAD} caption="W3Techs and Patchstack both sell to website owners. We found no measure of how many law firm sites run WordPress, so the share is for all websites." />
+  <p>The risk that is measured is a site that is out of date. WordPress is on more than a third of all websites, and most of the vulnerabilities reported in 2025 were in plugins. Patchstack sells security for it, so read its figures as a vendor's, but the direction is plain: the more plugins a law firm site has, the more there is to patch. A hacked site is also a spam problem in Google's own terms, because injected pages and redirects are named as hacked content.</p>
+
+  <h2 id="pages">3. It has a page for each area of law</h2>
+  <p>A client searching for a divorce lawyer wants a page about divorce, and in FindLaw's 2024 survey expertise and specialization led every other factor in choosing a lawyer. A home page that lists ten areas in a sentence each is not that page.</p>
+  <StatTable rows={PAGES} heading={HEAD} caption="The Whitespark row is an opinion survey of local search specialists. It ranks what they think helps, and it is not a measurement." />
+  <p>What Google warns about is the opposite habit. Its spam policies treat as doorway abuse pages made to rank for similar queries, and list several pages aimed at different cities that send visitors to the same place. One real page per area of law, written for someone who has that problem, is not that. Our reading is that a page for a city is defensible where the firm has an office there and something specific to say about it.</p>
+
+  <h2 id="lawyers">4. It has a page for each lawyer</h2>
+  <p>Clients choose a person. The survey figure to hold onto is that 48% wanted to know more about years of experience before making contact. A page for each lawyer with their experience, where they are licensed and their bar number answers that. A page that says "our attorneys" does not.</p>
+  <StatTable rows={LAWYERS} heading={HEAD} caption="Only one of these four sources sells to law firms. Google and the Texas bar do not." />
+  <p>Google's documents point the same way without promising a ranking. It says it helps to make clear who wrote something and where to learn about them, and it says E-E-A-T is not itself a ranking factor. The profile rules tell you where the line is on the Google side: a lawyer can have their own Business Profile only when they are public-facing at the verified address, so the firm's profile comes first. The bar number is an evidence point we look for on every firm in our own directory, and <a href="/methodology/">how we weigh it is on our methodology page</a>.</p>
+
+  <h2 id="contact">5. It has a phone number that reaches someone</h2>
+  <p>This is the item with the least independent evidence, and it is also the most obvious. We found no independent study showing that a visible phone number or a click-to-call button brings more enquiries. Every figure we found belonged to a call-tracking or marketing company. What we can show is what happens after the call starts.</p>
+  <StatTable rows={CONTACT} heading={HEAD} caption="Clio's audit is from 2019. It is the only test of law firms answering the phone that we could read in full." />
+  <div class="post-wide">
+    <div class="post-bars">
+      {calls.map(r => (
+        <div class="post-bar">
+          <span>{r.label}</span>
+          <i style={`width:${r.value}%`}></i>
+          <b>{r.value}%</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">What happened when researchers phoned 500 US law firms. Clio, Legal Trends Report 2019. Of the calls that went to voicemail, 57% were not returned within 72 hours.</p>
+  </div>
+  <p>Put the number where a phone user can tap it, on every page, and make sure it connects to a person during the hours the site says. Google's profile rules want a local number and allow no premium-rate one,</p>
+
+  <h2 id="intake">6. Its form is short and gets an answer</h2>
+  <p>The form is where a visitor becomes a lead, and the evidence there is about what happens next. In the 2019 audit 60% of law firms never answered an email. Of the rest, four in five replied within a day. Consumers in the same report expected a reply within 24 hours, and more than half of those who had shopped for a lawyer had contacted more than one firm.</p>
+  <StatTable rows={INTAKE} heading={HEAD} caption="Clio's figures are from 2019. The Baymard row is about online shops and we include it only because no one has published the equivalent for legal forms." />
+  <p>There is no study of legal intake forms we could read, so the field count is borrowed from shopping. What the Baymard result supports is asking for less: name, a way to reach the person and a line about what happened. Anything else can be asked on the call.</p>
+  <p>The form is also a place where a bar has a view. Wisconsin's ethics opinion wants a visible warning that sending a message does not create a lawyer-client relationship and is not confidential. It is one state's opinion, and others differ, but the reasoning is sound everywhere: a person who types their story into a box is not your client and may be telling a firm it does not represent them something that matters.</p>
+
+  <h2 id="fees">7. It says what the firm charges</h2>
+  <p>The clearest gap between what visitors want and what sites publish is the price. In Martindale-Avvo's survey pricing and fees was the thing consumers most wanted to know before they made contact, and in Clio's three in four called it important to get a clear sense of what their issue could cost.</p>
+  <StatTable rows={FEES} heading={HEAD} caption="Both consumer surveys are by companies that sell to law firms. The Texas rule is the only regulator's text here, and it covers Texas." />
+  <p>On our own measurement of <a href="/blog/best-law-firm-websites/">the law firm websites in our directory</a>, a page about fees was the rarest of the eight things we looked for at the last reading, and a fee stated in the firm's own words was second rarest. You do not need a price list. A contingency percentage, a range, or a sentence on how the firm bills answers the question a visitor came with. If the fee is contingent and you advertise it, check your own bar's rule on expenses, because Texas requires the advertisement to say whether they are owed on top.</p>
+
+  <h2 id="reviews">8. It shows reviews the firm does not control</h2>
+  <p>Reviews have the strongest consumer evidence on this page, and the limits on them are mostly rules. Where a reviewer goes, and what a firm may ask for, is covered in <a href="/blog/google-reviews-for-law-firms/">our guide to Google reviews for law firms</a>. What belongs in this list is the website side.</p>
+  <StatTable rows={REVIEWS} heading={HEAD} caption="BrightLocal's survey is of local businesses in general. FindLaw's is the legal one, and both sell to businesses like yours." />
+  <p>Two rules bear on what you put on your own pages. Google does not show star ratings in search for a business's own page when the business controls the reviews on it, including through an embedded widget, so marking up your own testimonials does not earn stars. And the FTC's 2024 rule bans fake reviews, paying for a chosen sentiment and suppressing negative reviews by threat. The practical version is to link to your Google profile and show what is there, rather than choose.</p>
+
+  <h2 id="local">9. It matches the Business Profile and says what it is</h2>
+  <p>Google says local results rest on relevance, distance and prominence. The site's part is the first: be clear about what the firm does and where. It is also where the profile and the site have to agree, because Google wants the profile name to match the name on the storefront, website and stationery, and forbids taglines and service descriptions in it.</p>
+  <StatTable rows={LOCAL} heading={HEAD} caption="The Whitespark row is experts' opinion. The Schema.org and Google rows are documentation, and Google's does not say markup helps a page rank." />
+  <p>Structured data tells a search engine what a page is. Schema.org has a type for law firms, LegalService, and Google's own page on business markup asks only for a name and an address. It does not name LegalService, and it does not say the markup helps a page rank. Half of all pages already carry some. It is cheap to add and there is no evidence it moves a ranking, so add it for the accuracy and do not expect more.</p>
+
+  <h2 id="titles">10. Each page has its own title and summary</h2>
+  <p>A search result shows a title and a few lines. Those are what a person reads before deciding to click, and the advice on them is simple and dull. Make each unique, make the title short, and say what the page is about.</p>
+  <StatTable rows={TITLES} heading={HEAD} caption="All three rows come from Google or from a crawl, and none comes from someone selling a fix." />
+  <p>Google does not say that titles or descriptions are ranking factors, and it often rewrites them. Two thirds of pages already have a description and nearly all have a title, so the gain, if any, is in the pages that repeat one across the whole site, which Google calls unhelpful.</p>
+
+  <h2 id="access">11. It can be used by everyone</h2>
+  <p>Accessibility is where the evidence is plentiful and the law is unsettled. Nearly every home page has a detectable failure, and the Department of Justice has not written a technical standard for private businesses, so the reference people use is WCAG, the W3C's guidelines.</p>
+  <StatTable rows={ACCESS} heading={HEAD} caption="WebAIM and the Web Almanac measure the whole web, not law firms. We found no count of suits against law firm websites in particular." />
+  <p>The most common failures are cheap to fix: text that is too pale against its background, images with no description, and form fields with no label. The last one matters most for the contact form from item 6. The legal exposure is real for businesses in general and we could not put a number on it for law firms, so we have not. What a firm can do is pick WCAG 2.2 AA as its target, test the home page and the contact form with a keyboard and a screen reader, and treat an overlay product with care, since the ABA article notes that about a quarter of the suits it counted were against sites that used one.</p>
+
+  <h2 id="rules">12. It follows the advertising and privacy rules</h2>
+  <p>A law firm website is advertising, and the rule that governs it is your own state's. The rules differ on the same point, and they have been changing. This is the item where a blog's summary is least safe, so the table names the state each time.</p>
+  <StatTable rows={RULES} heading={HEAD} caption="We could not read the ABA Model Rules or Florida's rules from their own sites, so neither is quoted. Every row is the rule of the state named." />
+  <p>Three things stand out. A disclaimer you are told is mandatory may not be in your state, and one you have never heard of may be. A claim to be a specialist or an expert is regulated in the states we read, and so is a promise of results. And a privacy policy is not only a courtesy: a firm that publishes one has made promises the FTC expects it to keep, and the growing list of state privacy laws may apply to a firm that collects data through forms and trackers. Whether the California law reaches a small firm depends on a revenue threshold we could not confirm is current.</p>
+
+  <h2 id="told">Things you will be told to add</h2>
+  <p>A firm that asks how to be found by AI gets a list. We checked each against what the company that runs the system says.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>The claim</th><th>What the source says</th><th>Source</th></tr></thead>
+        <tbody>
+          {CLAIMS.map(c => (
+            <tr>
+              <td><strong>{c.claim}</strong></td>
+              <td>{c.finding}</td>
+              <td><a href={c.url} rel="nofollow noopener" target="_blank">{c.who}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Each is the company's own documentation, except the llms.txt statement by a Google employee, which was on social media and is reported by Search Engine Roundtable.</p>
+  </div>
+  <p>The pattern is that the company that runs the system says it needs nothing special. We go further into this in <a href="/blog/get-your-law-firm-cited-by-ai/">how a law firm gets cited by AI</a>.</p>
+
+  <h2 id="not-used">What we could not use</h2>
+  <p>These are the claims we wanted and could not support, and why.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What we looked for</th><th>Why it is not in the tables</th></tr></thead>
+        <tbody>
+          {NOT_USED.map(n => (
+            <tr><td><strong>{n.claim}</strong></td><td>{n.why}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 id="do">What to do first</h2>
+  <ol class="post-steps">
+    {STEPS.map(s => (
+      <li><strong>{s.title}.</strong> <span set:html={s.body}></span></li>
+    ))}
+  </ol>
+
+  <h2 id="faq">Questions firms ask</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <div class="post-note"><strong>How we built this.</strong> Every source was opened and read. Google's pages were read as they stood on {longDate(READ)}, and regulators' rules as the bar published them. Where a page was summarised by a tool rather than read whole, we kept to claims we could check against the document. Nothing here is legal advice, and a rule that matters to your firm is worth reading in your own bar's words.</div>
+</Article>

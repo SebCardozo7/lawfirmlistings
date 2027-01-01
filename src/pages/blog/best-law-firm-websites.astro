@@ -103,8 +103,13 @@ const signalRows = SIGNALS.map(s => ({
   label: s.label,
   value: measured.filter(r => r.has[s.key]).length,
   display: `${measured.filter(r => r.has[s.key]).length} of ${measured.length}`,
-  emphasis: s.key === 'statement',
-})).sort((a, b) => b.value - a.value);
+  key: s.key,
+})).sort((a, b) => b.value - a.value)
+  .map((r, i, all) => ({ ...r, emphasis: i === all.length - 1 }));
+const commonest = signalRows[0];
+const rarest = signalRows[signalRows.length - 1];
+const statementRow = signalRows.find(r => r.key === 'statement')!;
+const pct = (n: number) => Math.round((n / measured.length) * 100);
 
 const captured = new Date(screens.measured_at).toLocaleDateString('en-US',
   { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -181,7 +186,7 @@ const readOn = new Date(measuredOn).toISOString().slice(0, 10);
       );
     })}
   </ol>
-  <p class="post-caption">{withShot.length} of the {TOP} have a screenshot. Where one is missing, Lighthouse measured the page and kept no final frame, which happens on a site that never finishes painting.</p>
+  <p class="post-caption">{withShot.length} of the {TOP} have a screenshot. Where one is missing, Lighthouse measured the page and kept no final frame.</p>
 
   <h2 id="rest">What the other {measured.length - TOP} look like</h2>
   <p>The top {TOP} is not the market. It is the tail of it.</p>
@@ -194,11 +199,11 @@ const readOn = new Date(measuredOn).toISOString().slice(0, 10);
       caption="The bands are Lighthouse's, not ours: 90 and above is good, 50 to 89 needs improvement, below 50 is poor."
     />
   </div>
-  <p><strong>{underFifty.length}</strong> of these sites score under 50. The median is <strong>{median}</strong>. And <strong>{passing.length}</strong> pass Core Web Vitals, the standard Google actually uses in ranking, because a good performance score is not the same test. The same gap shows in <a href="/blog/law-firm-marketing-statistics/">the wider marketing statistics</a>: fewer than half of all websites pass the three checks on a phone.</p>
+  <p><strong>{underFifty.length}</strong> of these sites score under 50. The median is <strong>{median}</strong>. And <strong>{passing.length}</strong> pass Core Web Vitals, the standard Google actually uses in ranking, because a good performance score is not the same test. The same gap shows in <a href="/blog/what-a-law-firm-website-needs/">what a law firm website needs</a>: across the whole web, 48% of sites passed all three checks on a phone in July 2025, by HTTP Archive's count.</p>
 
   <h2 id="fast-and-empty">Fast is not the same as good</h2>
   <p>This is the thing a ranking on one number makes visible, and a composite would have hidden.</p>
-  <p><strong>{thin.name}</strong> scores <strong>{thin.performance}</strong> out of 100, which puts it in the top {TOP} of the whole directory. It carries <strong>{thin.signals}</strong> of the {SIGNALS.length} publishing signals. A site can be near perfect on the measure Google publishes and still not tell you who works there or what it charges.</p>
+  <p><strong>{thin.name}</strong> scores <strong>{thin.performance}</strong> out of 100, which puts it in the top {TOP} of the whole directory. It carries <strong>{thin.signals}</strong> of the {SIGNALS.length} publishing signals. A site can be near perfect on the measure Google publishes and still leave out most of what a client came to find.</p>
   {fullHouse.length > 0 && (
     <p>At the other end, <strong>{fullHouse.map(r => r.name).join(' and ')}</strong> {fullHouse.length === 1 ? 'carries' : 'carry'} all {SIGNALS.length}. That is the combination worth copying: a site that loads fast and answers the questions a client came with.</p>
   )}
@@ -210,17 +215,17 @@ const readOn = new Date(measuredOn).toISOString().slice(0, 10);
       heading={`Publishing signals across ${measured.length} law firm websites`}
       rows={signalRows}
       max={measured.length}
-      caption="Highlighted is the one almost nobody does. A fees page is a page about fees; a fee in its own words is a sentence saying what the firm charges."
+      caption="Highlighted is the rarest. A fees page is a page about fees; a fee in its own words is a sentence saying what the firm charges."
     />
   </div>
-  <p>The order is the interesting part. A privacy policy is nearly universal because a template ships with one. A sentence stating what the firm charges is the rarest thing on the list.</p>
-  <p>These twenty are the fastest sites in the directory, so the order above is the best case rather than the typical one. Counted across every firm website we could read, the ranking holds: the blog comes first and the price comes last everywhere, not only here.</p>
+  <p>The most common is <strong>{commonest.label.toLowerCase()}</strong>, on {commonest.value} of {measured.length} sites ({pct(commonest.value)}%). The rarest is the <strong>{rarest.label.toLowerCase()}</strong>, on {rarest.value} ({pct(rarest.value)}%). The two that say what a client will pay are both near the bottom: {statementRow.value} sites state a fee in their own words, and {rarest.value} have a fees page. A client who came to find out what a lawyer costs is, on most of these sites, not told.</p>
+  <p>These counts cover every site we measured, not only the twenty above, and they come from the firm profiles in this directory.</p>
 
   <h2 id="method">How we ranked them</h2>
   <p>Google's PageSpeed Insights API, mobile strategy, against each firm's home page. The score is Lighthouse's performance category, out of 100, and the Core Web Vitals result is its own pass or fail on largest contentful paint, layout shift and blocking time.</p>
   <p>The screenshot is the final frame of that same run, which is why it can be trusted next to the number: it is not a picture somebody chose, it is what Google saw.</p>
   <p><strong>We did not build a composite.</strong> The first version of this page weighted performance against the eight signals, and every weight in it was ours. A reader cannot check an opinion that structured data is worth eight points and a privacy policy three, so the ranking is one measured number with two measured tiebreaks, and the signals sit beside each site as evidence.</p>
-  <div class="post-note"><strong>What this does not measure.</strong> Not design, not copy, not whether the site converts, and not whether the firm is any good. A fast site is a well built site and nothing more. What the firm publishes about itself is a different question and <a href="/methodology/">it is the one the score on each profile answers</a>. {measured.length} of the firms in this directory have a reading. The rest either answer our crawler with a 403 or could not be rendered, and a site we could not measure is left out rather than ranked last.</div>
+  <div class="post-note"><strong>What this does not measure.</strong> Not design, not copy, not whether the site converts, and not whether the firm is any good. A fast site is a well built site and nothing more. What the firm publishes about itself is a different question and <a href="/methodology/">it is the one the score on each profile answers</a>. {measured.length} of the firms in this directory have a reading. The rest we have no reading for, and a site we could not measure is left out rather than ranked last.</div>
 </Article>
 
 <style>
