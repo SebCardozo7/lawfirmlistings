@@ -270,9 +270,51 @@ function canonicalRedirect(url: URL, method: string): Response | null {
  *
  * A 404 would throw away what the address has earned, so it is a permanent redirect to the
  * ranking that includes everybody.
+ *
+ * The whole of /guides/ is retired here too, on 1 January 2027. In the last quarter of 2026 the
+ * thirty-odd guides drew no clicks from Search Console; the one that drew impressions, the
+ * measured list of law firm websites, moved to the blog. Every other address goes to the blog
+ * index, except the two that explain the scoring, which go to the methodology page.
  */
 const RETIRED: Record<string, string> = {
   '/guides/best-personal-injury-law-firms-nyc': '/cities/new-york-ny/personal-injury/',
+  '/guides': '/blog/',
+  '/guides/are-google-reviews-reliable': '/blog/',
+  '/guides/att-data-breach-settlement': '/blog/',
+  '/guides/attorney-advertising-disclaimers': '/blog/',
+  '/guides/average-lawyer-hourly-rate': '/blog/',
+  '/guides/average-settlement-for-back-and-neck-injury': '/blog/',
+  '/guides/best-law-firm-websites': '/blog/best-law-firm-websites/',
+  '/guides/california-statute-of-limitations': '/blog/',
+  '/guides/core-web-vitals-new-york-injury-firms': '/blog/',
+  '/guides/do-lawyers-have-malpractice-insurance': '/blog/',
+  '/guides/do-lawyers-offer-free-consultations': '/blog/',
+  '/guides/does-a-medical-malpractice-page-mean-anything': '/blog/',
+  '/guides/does-law-firm-size-matter': '/methodology/',
+  '/guides/florida-statute-of-limitations': '/blog/',
+  '/guides/google-reviews-new-york-injury-firms': '/blog/',
+  '/guides/green-card-lottery': '/blog/',
+  '/guides/green-card-renewal': '/blog/',
+  '/guides/how-law-firm-ratings-are-calculated': '/methodology/',
+  '/guides/how-many-lawyers-in-new-york': '/blog/',
+  '/guides/how-much-does-a-divorce-cost-in-new-york': '/blog/',
+  '/guides/how-to-choose-a-criminal-defense-lawyer': '/blog/',
+  '/guides/indiana-statute-of-limitations': '/blog/',
+  '/guides/law-firm-hierarchy': '/blog/',
+  '/guides/law-firm-statistics-new-york': '/blog/',
+  '/guides/maryland-statute-of-limitations': '/blog/',
+  '/guides/massachusetts-statute-of-limitations': '/blog/',
+  '/guides/new-york-statute-of-limitations': '/blog/',
+  '/guides/oregon-statute-of-limitations': '/blog/',
+  '/guides/statute-of-limitations-by-state': '/blog/',
+  '/guides/texas-statute-of-limitations': '/blog/',
+  '/guides/types-of-personal-injury-case-firms-advertise': '/blog/',
+  '/guides/what-injury-firms-publish-about-fees-by-state': '/blog/',
+  '/guides/what-law-firm-websites-publish': '/blog/',
+  '/guides/what-law-firms-publish-in-spanish': '/blog/',
+  '/guides/what-new-york-injury-firms-publish-about-fees': '/blog/',
+  '/guides/what-search-traffic-says-about-a-law-firm': '/blog/',
+  '/guides/what-you-can-check-about-a-lawyer-by-state': '/blog/',
 };
 
 /**

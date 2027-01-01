@@ -82,6 +82,15 @@ export const POSTS: Post[] = [
     updated: '2026-12-18',
     minutes: 30,
   },
+  {
+    slug: 'best-law-firm-websites',
+    title: '20 Best Law Firm Websites, Measured',
+    description:
+      "We ran Google's own speed test on every law firm website we could read and ranked the 20 fastest, with the screenshot Google took of each one.",
+    topic: 'Websites',
+    updated: '2026-12-26',
+    minutes: 7,
+  },
 ];
 
 export const postBySlug = (slug: string): Post => {

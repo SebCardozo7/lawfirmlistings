@@ -1,10 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import GuideCover from '../../components/GuideCover.astro';
+import Article from '../../layouts/Article.astro';
 import BarChart from '../../components/BarChart.astro';
 import ColumnChart from '../../components/ColumnChart.astro';
-import Takeaways from '../../components/Takeaways.astro';
 import screens from '../../data/research/site-screens.json';
 import { firmLinkRel } from '../../lib/outbound';
 
@@ -117,37 +115,24 @@ const measuredOn = psiDates.length ? psiDates.sort().at(-1)! : screens.measured_
 const updated = new Date(measuredOn).toLocaleDateString('en-US',
   { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-// Computed, so the count in it can never be stale, and declared as a snapshot so check_meta
-// allows the figure at all. The keyword stays in front of the finding.
-const title = `${TOP} Best Law Firm Websites, Measured (${passing.length} of ${measured.length} Pass Google)`;
-const description = `We ran Google's own speed test on ${measured.length} law firm websites. ${passing.length} passed. Here are the ${TOP} fastest, with the screenshot Google took of each one.`;
+// Date of the reading, passed to the layout so the page never claims a stale one.
+const readOn = new Date(measuredOn).toISOString().slice(0, 10);
 ---
-<Base title={title} description={description} nav="guides"
-  figuresFrom={`PageSpeed Insights, mobile, ${measured.length} law firm sites, read ${updated}`}
-  image="/og/speed.png"
-  imageAlt="A grid of twenty phone screens, each with a speed gauge along its top edge, most of them barely filled">
-<article>
-<header class="article-head">
-  <div class="narrow">
-    <ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">Best law firm websites</li></ol>
-    <span class="eyebrow" style="margin-top:18px">Method · Measured</span>
-    <h1>{title}</h1>
-    <p class="lede">Every other list of the best law firm websites is a design agency showing you its portfolio. We do not design websites, so we did the other thing: ran Google's own test on <b>{measured.length}</b> law firm sites and ranked them on the number it gave back. <b>{passing.length}</b> passed Core Web Vitals. The median score was <b>{median}</b>. Here are the {TOP} at the top, with the screenshot Google took while it was measuring them.</p>
-    <div class="byline">
-      <div class="who"><span class="av" aria-hidden="true"></span><div><b>By the Law Firm Listings Editorial Team</b>Measured data, no legal content</div></div>
-      <span class="sep" aria-hidden="true"></span><span>Measured {updated}</span>
-      <span class="sep" aria-hidden="true"></span><span>7 min read</span>
-    </div>
-  </div>
-</header>
+<Article slug="best-law-firm-websites" updated={readOn}>
+  <ul slot="summary">
+    <li><strong>{passing.length} of {measured.length}</strong> law firm websites pass Core Web Vitals. That is {Math.round((passing.length / measured.length) * 100)}%.</li>
+    <li><strong>{best.name}</strong> scores {best.performance} out of 100 and carries {best.signals} of the {SIGNALS.length} publishing signals we check, which no other site in the {TOP} manages.</li>
+    <li><strong>{underFifty.length}</strong> sites score under 50, which Google labels poor. Only <strong>{ninetyPlus.length}</strong> reach 90.</li>
+    <li>Speed and substance come apart: <strong>{thin.name}</strong> scores {thin.performance} and carries {thin.signals} of {SIGNALS.length}.</li>
+  </ul>
 
-<GuideCover name="screens" />
+  <p>Every other list of the best law firm websites is a design agency showing you its portfolio. We do not design websites, so we did the other thing: ran Google's own test on <strong>{measured.length}</strong> law firm sites and ranked them on the number it gave back. <strong>{passing.length}</strong> passed Core Web Vitals. The median score was <strong>{median}</strong>. Here are the {TOP} at the top, with the screenshot Google took while it was measuring them.</p>
+  <p>Scores read {updated}, screenshots captured {captured}. Google PageSpeed Insights, mobile, over {measured.length} published law firm websites.</p>
 
-<div class="container article-grid">
-  <nav class="toc" aria-label="On this page">
-    <h4>On this page</h4>
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
     <ol>
-      <li><a href="#ranking" class="is-active">The {TOP}, with screenshots</a></li>
+      <li><a href="#ranking">The {TOP}, with screenshots</a></li>
       <li><a href="#rest">What the other {measured.length - TOP} look like</a></li>
       <li><a href="#fast-and-empty">Fast is not the same as good</a></li>
       <li><a href="#signals">What these sites publish</a></li>
@@ -155,61 +140,52 @@ const description = `We ran Google's own speed test on ${measured.length} law fi
     </ol>
   </nav>
 
-  <div class="prose">
-    <Takeaways
-      scope={`Google PageSpeed Insights, mobile, over ${measured.length} published law firm websites. Scores read ${updated}, screenshots captured ${captured}.`}
-      items={[
-        `<b>${passing.length} of ${measured.length}</b> law firm websites pass Core Web Vitals. That is ${Math.round((passing.length / measured.length) * 100)}%.`,
-        `<b>${best.name}</b> scores ${best.performance} out of 100 and carries ${best.signals} of the ${SIGNALS.length} publishing signals we check, which no other site in the ${TOP} manages.`,
-        `<b>${underFifty.length}</b> sites score under 50, which Google labels poor. Only <b>${ninetyPlus.length}</b> reach 90.`,
-        `Speed and substance come apart: <b>${thin.name}</b> scores ${thin.performance} and carries ${thin.signals} of ${SIGNALS.length}.`,
-      ]}
-    />
-    <div class="callout"><b>How to read this.</b> The rank is Google's performance score for the site's home page on a mobile connection, and the screenshot is the frame Lighthouse kept from the same run, so the picture and the number are the same render. This measures how a site is built, not how it looks and not how good the firm is. Nothing here is legal information or advice.</div>
+  <div class="post-note"><strong>How to read this.</strong> The rank is Google's performance score for the site's home page on a mobile connection, and the screenshot is the frame Lighthouse kept from the same run, so the picture and the number are the same render. This measures how a site is built, not how it looks and not how good the firm is. Nothing here is legal information or advice.</div>
 
-    <h2 id="ranking">The {TOP} fastest law firm websites</h2>
-    <p>Ranked on Google's score. Where two sites tie, the one that passes Core Web Vitals goes first, and after that the one publishing more of the eight signals below. Every number is measured and none of them is weighted by us.</p>
+  <h2 id="ranking">The {TOP} fastest law firm websites</h2>
+  <p>Ranked on Google's score. Where two sites tie, the one that passes Core Web Vitals goes first, and after that the one publishing more of the eight signals below. Every number is measured and none of them is weighted by us.</p>
 
-    <ol class="sitelist">
-      {top.map(r => {
-        const shot = shotFor(r.slug);
-        return (
-          <li class="site">
-            <div class="site-shot">
-              {shot ? (
-                <img src={shot.file} width={shot.width} height={shot.height} loading="lazy"
-                  alt={`The home page of ${r.domain} as Google's Lighthouse rendered it on a phone`} />
-              ) : (
-                <span class="site-noshot">No screenshot: Lighthouse could not keep a frame for this site</span>
-              )}
-            </div>
-            <div class="site-body">
-              <p class="site-rank">#{r.rank}</p>
-              <h3><a href={`/firms/${r.slug}/`}>{r.name}</a></h3>
-              <p class="site-meta">
-                <a href={r.website} rel={r.linkRel}
-                  target="_blank">{r.domain} ↗</a>
-                <span> · {r.city}, {r.state}</span>
-              </p>
-              <p class="site-score">
-                <b>{r.performance}</b><span>/100</span>
-                <em class={r.cwv ? 'ok' : 'no'}>{r.cwv ? 'Core Web Vitals pass' : 'Core Web Vitals fail'}</em>
-              </p>
-              {r.note && <p class="site-note">{r.note}</p>}
-              <ul class="site-signals">
-                {SIGNALS.map(s => (
-                  <li class={r.has[s.key] ? 'on' : 'off'}>{s.label}</li>
-                ))}
-              </ul>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-    <p class="muted" style="font-size:.86rem">{withShot.length} of the {TOP} have a screenshot. Where one is missing, Lighthouse measured the page and kept no final frame, which happens on a site that never finishes painting.</p>
+  <ol class="sitelist">
+    {top.map(r => {
+      const shot = shotFor(r.slug);
+      return (
+        <li class="site">
+          <div class="site-shot">
+            {shot ? (
+              <img src={shot.file} width={shot.width} height={shot.height} loading="lazy"
+                alt={`The home page of ${r.domain} as Google's Lighthouse rendered it on a phone`} />
+            ) : (
+              <span class="site-noshot">No screenshot: Lighthouse could not keep a frame for this site</span>
+            )}
+          </div>
+          <div class="site-body">
+            <p class="site-rank">#{r.rank}</p>
+            <h3><a href={`/firms/${r.slug}/`}>{r.name}</a></h3>
+            <p class="site-meta">
+              <a href={r.website} rel={r.linkRel}
+                target="_blank">{r.domain} ↗</a>
+              <span> · {r.city}, {r.state}</span>
+            </p>
+            <p class="site-score">
+              <b>{r.performance}</b><span>/100</span>
+              <em class={r.cwv ? 'ok' : 'no'}>{r.cwv ? 'Core Web Vitals pass' : 'Core Web Vitals fail'}</em>
+            </p>
+            {r.note && <p class="site-note">{r.note}</p>}
+            <ul class="site-signals">
+              {SIGNALS.map(s => (
+                <li class={r.has[s.key] ? 'on' : 'off'}>{s.label}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="post-caption">{withShot.length} of the {TOP} have a screenshot. Where one is missing, Lighthouse measured the page and kept no final frame, which happens on a site that never finishes painting.</p>
 
-    <h2 id="rest">What the other {measured.length - TOP} look like</h2>
-    <p>The top {TOP} is not the market. It is the tail of it.</p>
+  <h2 id="rest">What the other {measured.length - TOP} look like</h2>
+  <p>The top {TOP} is not the market. It is the tail of it.</p>
+  <div class="post-wide">
     <ColumnChart
       heading={`All ${measured.length} sites, in Google's own bands`}
       columns={bands}
@@ -217,35 +193,35 @@ const description = `We ran Google's own speed test on ${measured.length} law fi
       quietLabel="the rest"
       caption="The bands are Lighthouse's, not ours: 90 and above is good, 50 to 89 needs improvement, below 50 is poor."
     />
-    <p><b>{underFifty.length}</b> of these sites score under 50. The median is <b>{median}</b>. And <b>{passing.length}</b> pass Core Web Vitals, the standard Google actually uses in ranking, because a good performance score is not the same test: <a href="/guides/core-web-vitals-new-york-injury-firms/">we wrote about that difference here</a>.</p>
+  </div>
+  <p><strong>{underFifty.length}</strong> of these sites score under 50. The median is <strong>{median}</strong>. And <strong>{passing.length}</strong> pass Core Web Vitals, the standard Google actually uses in ranking, because a good performance score is not the same test. The same gap shows in <a href="/blog/law-firm-marketing-statistics/">the wider marketing statistics</a>: fewer than half of all websites pass the three checks on a phone.</p>
 
-    <h2 id="fast-and-empty">Fast is not the same as good</h2>
-    <p>This is the thing a ranking on one number makes visible, and a composite would have hidden.</p>
-    <p><b>{thin.name}</b> scores <b>{thin.performance}</b> out of 100, which puts it in the top {TOP} of the whole directory. It carries <b>{thin.signals}</b> of the {SIGNALS.length} publishing signals. A site can be near perfect on the measure Google publishes and still not tell you who works there or what it charges.</p>
-    {fullHouse.length > 0 && (
-      <p>At the other end, <b>{fullHouse.map(r => r.name).join(' and ')}</b> {fullHouse.length === 1 ? 'carries' : 'carry'} all {SIGNALS.length}. That is the combination worth copying: a site that loads fast and answers the questions a client came with.</p>
-    )}
+  <h2 id="fast-and-empty">Fast is not the same as good</h2>
+  <p>This is the thing a ranking on one number makes visible, and a composite would have hidden.</p>
+  <p><strong>{thin.name}</strong> scores <strong>{thin.performance}</strong> out of 100, which puts it in the top {TOP} of the whole directory. It carries <strong>{thin.signals}</strong> of the {SIGNALS.length} publishing signals. A site can be near perfect on the measure Google publishes and still not tell you who works there or what it charges.</p>
+  {fullHouse.length > 0 && (
+    <p>At the other end, <strong>{fullHouse.map(r => r.name).join(' and ')}</strong> {fullHouse.length === 1 ? 'carries' : 'carry'} all {SIGNALS.length}. That is the combination worth copying: a site that loads fast and answers the questions a client came with.</p>
+  )}
 
-    <h2 id="signals">What these sites publish</h2>
-    <p>Across all {measured.length} of them, how many do each of the eight things.</p>
+  <h2 id="signals">What these sites publish</h2>
+  <p>Across all {measured.length} of them, how many do each of the eight things.</p>
+  <div class="post-wide">
     <BarChart
       heading={`Publishing signals across ${measured.length} law firm websites`}
       rows={signalRows}
       max={measured.length}
       caption="Highlighted is the one almost nobody does. A fees page is a page about fees; a fee in its own words is a sentence saying what the firm charges."
     />
-    <p>The order is the interesting part. A privacy policy is nearly universal because a template ships with one. A sentence stating what the firm charges is the rarest thing on the list, which is <a href="/guides/what-new-york-injury-firms-publish-about-fees/">the subject of its own study</a>.</p>
-    <p>These twenty are the fastest sites in the directory, so the order above is the best case rather than the typical one. <a href="/guides/what-law-firm-websites-publish/">We ran the same count across every firm website we could read</a>, and the ranking holds: the blog comes first and the price comes last everywhere, not only here.</p>
-
-    <h2 id="method">How we ranked them</h2>
-    <p>Google's PageSpeed Insights API, mobile strategy, against each firm's home page. The score is Lighthouse's performance category, out of 100, and the Core Web Vitals result is its own pass or fail on largest contentful paint, layout shift and blocking time.</p>
-    <p>The screenshot is the final frame of that same run, which is why it can be trusted next to the number: it is not a picture somebody chose, it is what Google saw.</p>
-    <p><b>We did not build a composite.</b> The first version of this page weighted performance against the eight signals, and every weight in it was ours. A reader cannot check an opinion that structured data is worth eight points and a privacy policy three, so the ranking is one measured number with two measured tiebreaks, and the signals sit beside each site as evidence.</p>
-    <p><b>What this does not measure.</b> Not design, not copy, not whether the site converts, and not whether the firm is any good. A fast site is a well built site and nothing more. What the firm publishes about itself is a different question and <a href="/methodology/">it is the one the score on each profile answers</a>.</p>
-    <p>{measured.length} of the firms in this directory have a reading. The rest either answer our crawler with a 403 or could not be rendered, and a site we could not measure is left out rather than ranked last.</p>
   </div>
-</div>
-</article>
+  <p>The order is the interesting part. A privacy policy is nearly universal because a template ships with one. A sentence stating what the firm charges is the rarest thing on the list.</p>
+  <p>These twenty are the fastest sites in the directory, so the order above is the best case rather than the typical one. Counted across every firm website we could read, the ranking holds: the blog comes first and the price comes last everywhere, not only here.</p>
+
+  <h2 id="method">How we ranked them</h2>
+  <p>Google's PageSpeed Insights API, mobile strategy, against each firm's home page. The score is Lighthouse's performance category, out of 100, and the Core Web Vitals result is its own pass or fail on largest contentful paint, layout shift and blocking time.</p>
+  <p>The screenshot is the final frame of that same run, which is why it can be trusted next to the number: it is not a picture somebody chose, it is what Google saw.</p>
+  <p><strong>We did not build a composite.</strong> The first version of this page weighted performance against the eight signals, and every weight in it was ours. A reader cannot check an opinion that structured data is worth eight points and a privacy policy three, so the ranking is one measured number with two measured tiebreaks, and the signals sit beside each site as evidence.</p>
+  <div class="post-note"><strong>What this does not measure.</strong> Not design, not copy, not whether the site converts, and not whether the firm is any good. A fast site is a well built site and nothing more. What the firm publishes about itself is a different question and <a href="/methodology/">it is the one the score on each profile answers</a>. {measured.length} of the firms in this directory have a reading. The rest either answer our crawler with a 403 or could not be rendered, and a site we could not measure is left out rather than ranked last.</div>
+</Article>
 
 <style>
   .sitelist { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 22px; }
@@ -298,4 +274,3 @@ const description = `We ran Google's own speed test on ${measured.length} law fi
     .site-score em.no { background: rgba(255, 255, 255, .08); }
   }
 </style>
-</Base>

@@ -130,8 +130,7 @@ export const PRACTICES: Record<string, PracticeNotes> = {
             'New York regulates contingency fees in injury matters, and one third of the ' +
             'recovery is the ordinary arrangement, with a statutory sliding scale in medical ' +
             'malpractice. We can tell you that much from the rules, though not from the firms, ' +
-            'because <a href="/guides/what-new-york-injury-firms-publish-about-fees/">none of ' +
-            'the firms in this directory publishes its percentage</a>. Nor does any of them say ' +
+            'because none of the firms in this directory publishes its percentage. Nor does any of them say ' +
             'whether case expenses come out before or after the fee is calculated, which is ' +
             'worth five figures on a mid-size settlement. Ask both questions on the free call.',
           ],

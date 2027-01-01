@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import DeadlineData from '../components/DeadlineData.astro';
 import { rankFirms } from '../lib/ranking';
-import { publishedGuides } from '../data/guides';
+import { POSTS } from '../data/blog';
 import { PRACTICES, PRACTICE_SLUGS, hasPractice } from '../data/practices';
 import { buildEngine, CLAIMS, TILE, TILE_COLS, TILE_ROWS, inYears, editionLabel } from '../lib/deadline';
 
@@ -160,7 +160,7 @@ for (const f of scored) {
 const wallA = wallFirms.slice(0, 12);
 const wallB = wallFirms.slice(12, 24);
 
-const guides = publishedGuides(published);
+const posts = POSTS.slice(0, 4);
 const engine = buildEngine();
 const edition = editionLabel();
 const today = new Date().toLocaleDateString('en-US',
@@ -338,7 +338,7 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
       <div><b class="num" data-to={attorneys}>0</b><span>attorneys named</span></div>
       <div><b class="num" data-to={registered}>0</b><span>matched to a register</span></div>
       <div><b class="num" data-to="51">0</b><span>state deadlines cited</span></div>
-      <div><b class="num" data-to={guides.length}>0</b><span>studies published</span></div>
+      <div><b class="num" data-to={POSTS.length}>0</b><span>articles for law firms</span></div>
     </div>
   </section>
 
@@ -652,25 +652,25 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
   <section class="v3-sec v3-studies">
     <div class="v3-in">
       <div class="v3-head v3-rv">
-        <span class="v3-eyebrow">From the register</span>
-        <h2 class="v3-h2">Studies <span class="v3-grad">nobody else can run.</span></h2>
+        <span class="v3-eyebrow">The blog</span>
+        <h2 class="v3-h2">Written for the firm, <span class="v3-grad">with the source of every figure.</span></h2>
         <p class="v3-sub">
-          We hold the only file of its kind: every firm read the same way, on the same scale, in
-          the same month. These come out of it.
+          How directories, links, reviews, AI search and marketing budgets work for a law firm, and
+          who measured each number and what they sell.
         </p>
       </div>
       <div class="v3-guides">
-        {guides.slice(0, 4).map((g, i) => (
+        {posts.map((g, i) => (
           <a class={i === 0 ? 'v3-guide v3-guide--lead v3-rv' : 'v3-guide v3-rv'}
-             href={`/guides/${g.slug}/`}>
-            <span class="v3-gkicker">{g.kicker}</span>
+             href={`/blog/${g.slug}/`}>
+            <span class="v3-gkicker">{g.topic}</span>
             <h3>{g.title}</h3>
-            {i === 0 && <p>{g.summary}</p>}
-            {g.meta && <span class="v3-gmeta">{g.meta}</span>}
+            {i === 0 && <p>{g.description}</p>}
+            <span class="v3-gmeta">{g.minutes} min read</span>
           </a>
         ))}
       </div>
-      <p class="v3-micro"><a href="/guides/">All {guides.length} studies &rarr;</a></p>
+      <p class="v3-micro"><a href="/blog/">All {POSTS.length} articles &rarr;</a></p>
     </div>
   </section>
 
@@ -731,7 +731,7 @@ const desc = 'Compare US law firms on public records: licensure, discipline, cli
       </p>
       <p class="v3-footlinks">
         <a href="/cities/">Cities</a><a href="/practice-areas/">Practice areas</a>
-        <a href="/guides/">Studies</a><a href="/methodology/">Methodology</a>
+        <a href="/blog/">Blog</a><a href="/methodology/">Methodology</a>
         <a href="/certified/">Certified firms</a><a href="/list-your-firm/">For law firms</a>
       </p>
     </div>

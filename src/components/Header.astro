@@ -35,7 +35,7 @@ const LINKS: { href: string; label: string; icon: string; key: string }[] = [
   { href: '/practice-areas/', label: 'Practice Areas', icon: 'scale', key: 'practice' },
   { href: '/cities/', label: 'Cities', icon: 'pin', key: 'cities' },
   { href: '/methodology/', label: 'Methodology', icon: 'shield', key: 'method' },
-  { href: '/guides/', label: 'Guides', icon: 'doc', key: 'guides' },
+  { href: '/blog/', label: 'Blog', icon: 'doc', key: 'blog' },
 ];
 
 const published = await getCollection('firms', f =>
@@ -92,7 +92,6 @@ const lastUpdated = (() => {
       <nav class="tb-links" aria-label="Secondary">
         <a href="/list-your-firm/">For law firms</a>
         <a href="/blog/">Blog</a>
-        <a href="/guides/">Research</a>
         <a href="/badge/">The badge</a>
       </nav>
     </div>

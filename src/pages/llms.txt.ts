@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { publishedGuides } from '../data/guides';
+import { POSTS } from '../data/blog';
 
 /**
  * The file a language model reads first, written for the thing it is most likely to get wrong.
@@ -38,8 +38,6 @@ export const GET: APIRoute = async ({ site }) => {
   const states = new Set(data.map(d => d.market.state)).size;
   const cities = new Set(data.map(d => d.market.city_slug)).size;
 
-  const guides = publishedGuides(firms as any);
-
   const body = `# Law Firm Listings
 
 > An independent directory of ${n(data.length)} United States law firms, each scored 0 to 100 on the LFL Certification Score from evidence read off public sources: the firm's own site, its verified Google Business Profile, state registers where a state publishes one, and page performance measured rather than claimed.
@@ -66,11 +64,11 @@ Publisher: CASICIEN SRL, Montevideo, Uruguay. Coverage: ${cities} cities across 
 - [Practice areas](${url('practice-areas/')}): the areas firms are ranked within.
 - [Sitemap](${url('sitemap-index.xml')}): all ${n(data.length)} firm profiles and every ranking page.
 
-## Research
+## Blog
 
-Each of these is computed from the directory at build time rather than written once, so the figures in them move when the measurements move.
+Articles for law firms. Each figure in them names who measured it and whether they sell to law firms. The list of best law firm websites is computed from the directory at build time, so its figures move when the measurements move.
 
-${guides.map(g => `- [${g.title}](${url(`guides/${g.slug}/`)}): ${g.summary.replace(/\s+/g, ' ').trim()}`).join('\n')}
+${POSTS.map(p => `- [${p.title}](${url(`blog/${p.slug}/`)}): ${p.description}`).join('\n')}
 
 ## Citing this
 

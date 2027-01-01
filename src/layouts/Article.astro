@@ -22,9 +22,11 @@ interface Props {
   slug: string;
   /** More structured data for this page, beside the Article block: an FAQ, usually. */
   extraSchema?: Record<string, unknown>[];
+  /** For a piece computed from the directory, the date of the reading, which moves every month. */
+  updated?: string;
 }
-const { slug, extraSchema = [] } = Astro.props;
-const post = postBySlug(slug);
+const { slug, extraSchema = [], updated } = Astro.props;
+const post = { ...postBySlug(slug), ...(updated ? { updated } : {}) };
 const others = POSTS.filter(p => p.slug !== slug).slice(0, 3);
 const cover = coverOf(slug);
 for (const f of [cover.webp, cover.jpg])

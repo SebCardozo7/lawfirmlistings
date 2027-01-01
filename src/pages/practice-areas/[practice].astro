@@ -191,15 +191,6 @@ const heading = notes.name.endsWith('Law')
         {/* No matching service exists yet, so the panel describes it without a dead button. */}
         <span class="btn btn--white soon">Get matched in 2 minutes</span>
       </div>
-      <div class="panel">
-        <h4>Related guides</h4>
-        <ul>
-          {practice === 'personal-injury' && (
-            <li><a href="/guides/core-web-vitals-new-york-injury-firms/">Almost every New York injury firm fails Core Web Vitals</a></li>
-          )}
-          {notes.plannedGuides.map(t => <li><span class="soon">{t}</span></li>)}
-        </ul>
-      </div>
     </aside>
   </div>
 </section>
