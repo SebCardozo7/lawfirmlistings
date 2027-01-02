@@ -230,5 +230,33 @@
         "tone": "warn"
       }
     ]
+  },
+  "law-firm-seo-cost": {
+    "topic": "Marketing",
+    "headline": "How much law firm SEO costs",
+    "ground": "dark",
+    "tilt": "left",
+    "glyph": "SEO",
+    "alt": "The letters SEO beside three price rows: a monthly retainer, a one-time audit and an hour of consulting.",
+    "rows": [
+      {
+        "label": "Monthly retainer",
+        "meta": "Per month",
+        "tag": "$1,995+",
+        "tone": "good"
+      },
+      {
+        "label": "One-time audit",
+        "meta": "Once",
+        "tag": "$2,000",
+        "tone": "warn"
+      },
+      {
+        "label": "Consulting",
+        "meta": "Per hour",
+        "tag": "$200",
+        "tone": "mute"
+      }
+    ]
   }
 }

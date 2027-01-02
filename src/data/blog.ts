@@ -24,7 +24,6 @@ export interface Post {
 
 /** Decided and not written yet. Shown on the index as what is coming, never linked. */
 export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
-  { topic: 'Marketing', title: 'How Much Does Law Firm SEO Cost? Prices by What You Buy' },
   { topic: 'Marketing', title: 'Google Local Services Ads for Lawyers: Cost, Rules and Results' },
   { topic: 'Directories', title: 'How to Set Up a Law Firm Google Business Profile, Step by Step' },
   { topic: 'Websites', title: 'Law Firm Advertising Rules: What Your Website Can Say, in 10 States' },
@@ -35,6 +34,15 @@ export const PLANNED: Pick<Post, 'title' | 'topic'>[] = [
 ];
 
 export const POSTS: Post[] = [
+  {
+    slug: 'law-firm-seo-cost',
+    title: 'How Much Does Law Firm SEO Cost? Prices by What You Buy',
+    description:
+      "What law firm SEO costs, from the prices eight agencies print: retainers, audits, hourly work and tools, plus what sellers' surveys and the rules say.",
+    topic: 'Marketing',
+    updated: '2027-01-02',
+    minutes: 20,
+  },
   {
     slug: 'legal-crm-and-intake-software',
     title: 'Best Legal CRM and Intake Software: 11 Compared, With Prices',

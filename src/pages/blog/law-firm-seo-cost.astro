@@ -1,0 +1,242 @@
+---
+/**
+ * What law firm SEO costs, by what you buy.
+ *
+ * Every figure in the prose and the tables comes from src/data/blog/law-firm-seo-cost.ts, so
+ * correcting a row corrects the sentence that leans on it. Each agency gets a section written from
+ * its row, with a screenshot of its own page. Prices are the agencies' own, read in a browser on
+ * READ. Seller surveys are marked as seller surveys, and the page says plainly that no independent
+ * measure of what law firms pay for SEO was found.
+ */
+import Article from '../../layouts/Article.astro';
+import StatTable from '../../components/StatTable.astro';
+import { AGENCIES, GROUPS, SELLERS, TIME, TOOLS, GUIDANCE, NOT_USED, STEPS, FAQ, READ } from '../../data/blog/law-firm-seo-cost';
+import { longDate } from '../../data/blog';
+
+const n = AGENCIES.length;
+const legal = AGENCIES.filter(a => a.group === 'legal');
+const num = (a: typeof AGENCIES[number]) => AGENCIES.indexOf(a) + 1;
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const w = (k: number) => words[k] ?? String(k);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+
+// A year of each agency's cheapest printed monthly price. Arithmetic on "from" prices, not data.
+const years = AGENCIES.filter(a => a.startMonthly).map(a => ({ name: a.name, legal: a.group === 'legal', year: (a.startMonthly as number) * 12, monthly: a.startMonthly as number }))
+  .sort((a, b) => a.year - b.year);
+const topYear = Math.max(...years.map(r => r.year));
+const k = (v: number) => '$' + (v / 1000).toFixed(1) + 'k';
+const dollars = (v: number) => '$' + v.toLocaleString('en-US');
+
+const BUY: { what: string; cost: string; from: string }[] = [
+  { what: 'A monthly retainer from a law firm agency', cost: '$500 to $5,000 a month to start, and $15,000 to $20,000 or more at the top of a range', from: 'FWD, Webkey, Grow Law, Webris, Juris Digital, eSEOspace' },
+  { what: 'A monthly retainer from a general agency', cost: '$1,500 to $5,000 a month in fixed packages, and $750 to $75,000 or more by budget tier', from: 'Digitaleer, SEO.co' },
+  { what: 'A monthly retainer sold by hours of work', cost: '$750 to $4,000 a month for up to 5 to 30 hours, which is $120 to $150 an hour if every hour is used', from: 'eSEOspace' },
+  { what: 'A one-time audit and fixes', cost: '$500 for quick fixes and $2,000 for a full audit and fixes at one agency, and $5,000 to $50,000 for audits, migrations and relaunches in another\'s "typical" range', from: 'eSEOspace, SEO.co' },
+  { what: 'Consulting by the hour', cost: '$200 an hour at one agency and $100 to $300 in another\'s range. Sellers\' surveys average $71.59 for freelancers, $98.90 for agencies and $171.18 for consultancies', from: 'Digitaleer, SEO.co, Ahrefs' },
+  { what: 'Paid search management, which is not SEO', cost: 'From $1,150 a month plus ad budget at one agency, $2,500 a month per platform at another, and 25% of budget up to $7,499 of spend at a third', from: 'Grow Law, Webris, FWD' },
+  { what: 'SEO and local listing software', cost: '$31 to $549 a month, depending on the tool and plan', from: 'Ahrefs, Semrush, BrightLocal, Clearscope' },
+  { what: 'An in-house hire', cost: 'Median pay of $78,760 a year for the group of analysts that includes search marketing strategists, or about $6,563 a month before benefits', from: 'US Bureau of Labor Statistics' },
+];
+---
+<Article slug="law-firm-seo-cost" extraSchema={[faqSchema]}>
+  <ul slot="summary">
+    <li><strong>Six law firm agencies print their prices, and they start between $500 and $5,000 a month.</strong> FWD Lawyer Marketing starts at $1,995, Webkey Digital at $2,500, Grow Law at $3,600 and Juris Digital at $5,000. The dearest ends of their ranges reach $15,000 to $20,000 or more.</li>
+    <li><strong>There is no independent number for what firms pay.</strong> Every survey we found is of SEO sellers, they disagree (averages from $1,000 to $3,250 a month), and none is about lawyers. Ahrefs and Backlinko sell SEO software, and Clutch is a directory of agencies.</li>
+    <li><strong>Results are slow and unguaranteed.</strong> Ahrefs found 6.11% of new pages reached Google's top 10 within a year in one sample. Google says no one can guarantee first place, and California's Rule 7.1 treats an express guarantee of a result as misleading.</li>
+    <li><strong>Compare units, not prices.</strong> Grow Law counts words and backlinks, FWD counts keyphrases and articles, and eSEOspace counts hours. Two quotes for "SEO" rarely contain the same work.</li>
+  </ul>
+
+  <p>Ask five agencies what law firm SEO costs and you get five answers, and most of them end with "it depends". It does, but not as much as the answers suggest. Some agencies print what they charge, and a few print what is in each plan. Those pages are where a firm can start.</p>
+  <p>So we opened the pricing page of {w(n)} agencies that print a price, and the pricing pages of the tools firms are sold alongside them, in a browser on {longDate(READ)}. Then we set them next to what sellers' surveys say and what Google, the Federal Trade Commission and a state bar rule say about buying SEO. Where an agency printed only a floor we say so, and where no independent figure exists we say that too.</p>
+
+  <nav class="post-toc" aria-label="In this article">
+    <h2>In this article</h2>
+    <ol>
+      <li><a href="#buy">What you can buy, and what it costs</a></li>
+      <li><a href="#year">A year of the cheapest printed plans</a></li>
+      {GROUPS.map(g => <li><a href={`#${g.id}`}>{g.title}</a></li>)}
+      <li><a href="#sellers">What sellers' surveys say</a></li>
+      <li><a href="#time">How long it takes</a></li>
+      <li><a href="#tools">Software</a></li>
+      <li><a href="#inhouse">Hiring in-house</a></li>
+      <li><a href="#flags">Red flags, and what the rules say</a></li>
+      <li><a href="#before">Before you sign</a></li>
+      <li><a href="#faq">Questions firms ask</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="buy">What you can buy, and what it costs</h2>
+  <p>SEO is sold in several shapes, and the price means different things in each. This table sorts the printed prices by what is being bought. Every range comes from a page we read, and the last column says whose.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What you buy</th><th>What it costs</th><th>From</th></tr></thead>
+        <tbody>
+          {BUY.map(r => (
+            <tr><td><strong>{r.what}</strong></td><td>{r.cost}</td><td>{r.from}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Prices read on {longDate(READ)}. "From" prices are floors, and a range is the agency's own. Nothing here is an average, because {w(n)} agencies that chose to print a price are not a sample of the market.</p>
+  </div>
+
+  <h2 id="year">A year of the cheapest printed plans</h2>
+  <p>A monthly price hides how much a year costs. This is each agency's cheapest printed monthly figure times twelve. It is arithmetic on "from" prices and not data, and it leaves out one-time fees, ad spend and anything the plan does not include. It is also not a like-for-like price: the plans contain different amounts of work.</p>
+  <div class="post-wide">
+    <div class="post-bars">
+      {years.map(r => (
+        <div class="post-bar">
+          <span>{r.name}{r.legal ? '' : ' (general)'}</span>
+          <i style={`width:${Math.max(4, Math.round((r.year / topYear) * 100))}%`}></i>
+          <b>{k(r.year)}</b>
+        </div>
+      ))}
+    </div>
+    <p class="post-caption">Twelve months of the cheapest printed monthly figure at each agency. Webris uses the low end of its range for practice areas other than personal injury. Our sums, not the agencies'.</p>
+  </div>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Agency</th><th>Cheapest monthly price printed</th><th>Twelve months</th><th>Term</th></tr></thead>
+        <tbody>
+          {years.map(r => {
+            const a = AGENCIES.find(x => x.name === r.name)!;
+            return <tr><td><a href={`#${a.slug}`}>{a.name}</a></td><td>{dollars(r.monthly)}</td><td>{dollars(r.year)}</td><td>{a.terms}</td></tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">A six-month term at Grow Law means the first commitment is $21,600 at its floor. Webris and Digitaleer say month to month.</p>
+  </div>
+
+  {GROUPS.map(g => (
+    <>
+      <h2 id={g.id}>{g.title}</h2>
+      <p>{g.intro}</p>
+      {AGENCIES.filter(a => a.group === g.id).map(a => (
+        <section class="post-entry" id={a.slug}>
+          <h3><span>{num(a)}.</span>{a.name}</h3>
+          <p class="post-entry-kind">{a.tagline}</p>
+          <figure class="post-shot">
+            <img src={`/blog/seo-cost/${a.slug}.webp`} width={a.shot.w} height={a.shot.h} alt={`The ${a.name} website`} loading="lazy" decoding="async" />
+            <figcaption>{a.shot.caption}</figcaption>
+          </figure>
+          <dl class="post-facts">
+            <div><dt>Printed price</dt><dd>{a.costShort}</dd></div>
+            <div><dt>Term</dt><dd>{a.terms}</dd></div>
+          </dl>
+          {a.about.map(t => <p>{t}</p>)}
+          <h4>The prices</h4>
+          <ul>
+            {a.plans.map(t => <li>{t}</li>)}
+          </ul>
+          <p class="post-src">Sources: {a.sources.map((x, i) => <>{i > 0 && ', '}<a href={x.url} rel="nofollow noopener" target="_blank">{x.label}</a></>)}.</p>
+          <div class="post-verdict">
+            <div class="is-for"><b>Who it suits</b>{a.bestFor}</div>
+            <div class="is-watch"><b>Watch out for</b>{a.watch}</div>
+          </div>
+        </section>
+      ))}
+    </>
+  ))}
+
+  <h2 id="sellers">What sellers' surveys say</h2>
+  <p>Agency pages are prices for one firm. To see the market, people quote surveys, and four are quoted most. Each is a poll of people who sell SEO or a listing of agencies that pay to be on a directory. None is about law firms, and none is a poll of buyers.</p>
+  <StatTable rows={SELLERS} heading="Sells SEO?" caption="Ahrefs sells SEO software, Backlinko is owned by Semrush, Clutch is a directory of agencies and SE Ranking sells SEO software. Each figure is what providers charge or say they charge, not what buyers paid." />
+  <p>The two largest disagree by a factor of two: Backlinko's average is $1,000 to $2,500 a month and Ahrefs' is $3,209 for agencies. Both are self-reports with no stated recruitment, and Ahrefs does not say when it collected its data. Clutch's own page says most projects cost under $10,000 and prints an average of $37,158.66, which tells you the average is pulled up by a handful of large projects.</p>
+  <p><strong>We found no independent measure of what law firms pay for SEO.</strong> We looked for a buyer-side survey from the bodies that usually publish them for lawyers, including Clio, Lawyerist, the ABA, the Legal Marketing Association and Thomson Reuters, and found total marketing budgets and vendor price pages. Our articles on <a href="/blog/how-much-law-firms-spend-on-marketing/">what law firms spend on marketing</a> and <a href="/blog/law-firm-marketing-statistics/">law firm marketing statistics</a> hold the budget figures that exist.</p>
+
+  <h2 id="time">How long it takes</h2>
+  <p>The price of SEO is the price of waiting. The largest study we found of how long ranking takes comes from Ahrefs, which sells SEO software.</p>
+  <StatTable rows={TIME} heading="Sells SEO?" caption="Ahrefs measured new pages on any site, in any industry. An established firm site adding a page is a different case, and no study we found measures a law firm campaign." />
+  <p>That is a reason to be suspicious of a timetable from anyone who is paid by the month. Webkey Digital says traffic usually rises in months 3 to 4 and new clients appear in months 6 to 9, which is the agency's claim and not a measurement. A six-month minimum term, like Grow Law's, is a commitment to pay before you can tell.</p>
+
+  <h2 id="tools">Software</h2>
+  <p>Agencies bring their own tools and do not bill you for them, so a firm buying a retainer rarely needs to buy software as well. A firm doing its own SEO, or checking an agency's work, does. These are the plans printed by the four tools we could read in full.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>Tool</th><th>Plan</th><th>Monthly price</th><th>Billed annually, per month</th><th>What is included</th></tr></thead>
+        <tbody>
+          {TOOLS.flatMap(t => t.plans.map((p, i) => (
+            <tr>
+              <td>{i === 0 ? <a href={t.url} rel="nofollow noopener" target="_blank"><strong>{t.name}</strong></a> : ''}</td>
+              <td>{p.plan}</td>
+              <td>{p.monthly}</td>
+              <td>{p.annual ?? 'Not shown'}</td>
+              <td>{p.note}</td>
+            </tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Read on {longDate(READ)} from each tool's pricing page. BrightLocal prices are per location. Moz, Screaming Frog and others are left out because we could not read their pages.</p>
+  </div>
+
+  <h2 id="inhouse">Hiring in-house</h2>
+  <p>The Bureau of Labor Statistics reports median pay of $78,760 a year for market research analysts, the group that includes search marketing strategists, in May 2025. That is about $6,563 a month before benefits, equipment and software, and it is for a broad group and not for SEOs alone. It buys one person, who still needs content and links. SEO.co makes the same comparison on its pricing page, saying an in-house SEO costs more than $5,000 a month plus benefits.</p>
+  <p>So an in-house hire costs more than most printed agency entry prices and less than the top ones. What it changes is control: the person works only for you and knows your cases. What it does not change is that nobody can promise results.</p>
+
+  <h2 id="flags">Red flags, and what the rules say</h2>
+  <p>Buying SEO is one of the few purchases a lawyer makes where a regulator has said something about the seller, and where a bar rule may apply to what the seller writes for you.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What it says</th><th>Who said it</th><th>When</th></tr></thead>
+        <tbody>
+          {GUIDANCE.map(e => (
+            <tr>
+              <td>{e.claim}{e.note && <><br /><small>{e.note}</small></>}</td>
+              <td><a href={e.url} rel="nofollow noopener" target="_blank">{e.who}</a></td>
+              <td>{e.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="post-caption">Rules differ by state. This is not legal advice, and your own bar's rule is the one that binds you.</p>
+  </div>
+  <p>Three things follow. Do not pay for a promised ranking or number of cases. Own your site, content and accounts from day one. And read what the agency publishes in your name, because a vendor's words on your site are your communication. Our article on <a href="/blog/what-a-law-firm-website-needs/">what a law firm website needs</a> covers what the page itself should carry.</p>
+
+  <h2 id="before">Before you sign</h2>
+  <ol class="post-steps">
+    {STEPS.map(s => (
+      <li><strong>{s.title}.</strong> <span set:html={s.body}></span></li>
+    ))}
+  </ol>
+  <p>We are a directory of law firms and not an SEO agency, and none of the links on this page is an affiliate link. If you want to see what a client sees when they look your firm up before you buy anything, start with our directory.</p>
+
+  <h2 id="faq">Questions firms ask about law firm SEO cost</h2>
+  <div class="post-faq">
+    {FAQ.map(f => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+
+  <h2 id="method">How we checked, and what we could not</h2>
+  <p>We opened each agency's and tool's pricing page in a browser on {longDate(READ)} and copied the prices, plans and terms as printed. Where a page gives a floor or a range we print that and nothing else. Survey figures are as the publisher states them, with the sample it gives. Agencies change prices, so check the page before you sign.</p>
+  <div class="post-wide">
+    <div class="post-table-wrap">
+      <table class="post-table post-table--bands">
+        <thead><tr><th>What we looked for</th><th>Why it is not in the tables</th></tr></thead>
+        <tbody>
+          {NOT_USED.map(x => (
+            <tr><td><strong>{x.claim}</strong></td><td>{x.why}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="post-note">
+    <strong>The limits.</strong> Prices are the agencies' own and can change, and the agencies that print a price are those that chose to, which is not the whole market. The surveys are of sellers. We did not buy from any agency, so nothing here says how well one performs. If a figure is out of date, <a href="/contact/">tell us</a> and we will fix it.
+  </div>
+</Article>
